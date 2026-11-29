@@ -616,6 +616,12 @@ a.host-card-mini:hover {
   top: 14px;
   right: 14px;
 }
+@media (max-width: 720px) {
+  .ev-page:not(.fav-page) .ev-card > .fav-actions,
+  .ev-card .ev-card-img .ev-category {
+    display: none;
+  }
+}
 /* Share button from ShareMenu, styled like the heart beside it. */
 .fav-actions .share-menu-btn {
   width: 34px;

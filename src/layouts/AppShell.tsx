@@ -159,6 +159,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   <Link to="/privacy">Privacy</Link>
                 </li>
                 <li>
+                  <Link to="/service-terms">Service agreement</Link>
+                </li>
+                <li>
                   <Link to="/host-agreement">Host agreement</Link>
                 </li>
               </ul>

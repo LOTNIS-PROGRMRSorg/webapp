@@ -17,6 +17,7 @@ import {
   ExitCasePage,
   HostAccommodation,
   HostAgreementPage,
+  ServiceTermsPage,
   HostApplicationPage,
   HostBookings,
   HostComingSoon,
@@ -247,6 +248,7 @@ export default function App() {
                 <Route path="/refund-policy" element={<RefundPolicyPage />} />
                 <Route path="/ticket-terms" element={<TicketTermsPage />} />
                 <Route path="/host-agreement" element={<HostAgreementPage />} />
+                <Route path="/service-terms" element={<ServiceTermsPage />} />
                 <Route path="/food" element={<LineLanding lineKey="food" />} />
                 <Route path="/events" element={<EventsPage />} />
                 <Route path="/services" element={<ServicesPage />} />

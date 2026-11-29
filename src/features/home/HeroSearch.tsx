@@ -69,12 +69,14 @@ export function HeroSearch() {
         label="What are you looking for?"
         value={tab}
         onChange={(k) => setTab(k)}
-        tabs={LINES.map((l) => ({
-          key: l.key,
-          label: l.label,
-          icon: `/images/nav/${l.key}.png`,
-          soon: l.status === 'soon',
-        }))}
+        tabs={[...LINES]
+          .sort((a, b) => Number(a.key === 'food') - Number(b.key === 'food'))
+          .map((l) => ({
+            key: l.key,
+            label: l.label,
+            icon: `/images/nav/${l.key}.png`,
+            soon: l.status === 'soon',
+          }))}
       />
       <form className="lp-search" role="search" onSubmit={submit}>
         {tab === 'spaces' ? (

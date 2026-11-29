@@ -34,6 +34,7 @@ export const PrivacyPage = lazyNamed(() => import('@/features/legal'), 'PrivacyP
 export const RefundPolicyPage = lazyNamed(() => import('@/features/legal'), 'RefundPolicyPage');
 export const TicketTermsPage = lazyNamed(() => import('@/features/legal'), 'TicketTermsPage');
 export const HostAgreementPage = lazyNamed(() => import('@/features/legal'), 'HostAgreementPage');
+export const ServiceTermsPage = lazyNamed(() => import('@/features/legal'), 'ServiceTermsPage');
 export const HostServicesPage = lazyNamed(() => import('@/features/host/services'), 'HostServicesPage');
 export const ServiceStatsPage = lazyNamed(() => import('@/features/host/services'), 'ServiceStatsPage');
 export const HostReportsPage = lazyNamed(() => import('@/features/host/reports'), 'HostReportsPage');
