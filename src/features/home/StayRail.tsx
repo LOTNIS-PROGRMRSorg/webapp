@@ -1,17 +1,23 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { BadgeCheck, Building2, ChevronLeft, ChevronRight, Star } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Building2, ChevronLeft, ChevronRight, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { formatPrice, periodLabel, primaryImage } from '@/lib/format';
 import type { Property } from '@/types';
-import { PERIODS, Period, StaySource } from './homeShared';
 
-export function StayRail({ stays, source, loading }: { stays: Property[]; source: StaySource; loading: boolean }) {
-  const [period, setPeriod] = useState<Period | 'all'>('all');
+/** One Airbnb-style row of small space cards, e.g. "Popular spaces in Accra". */
+export function StayRail({
+  stays,
+  title,
+  to,
+  loading,
+}: {
+  stays: Property[];
+  title: string;
+  to: string;
+  loading: boolean;
+}) {
   const railRef = useRef<HTMLDivElement>(null);
   const [edges, setEdges] = useState({ atStart: true, atEnd: true });
-  const periodOf = (stay: Property) => (stay.pricing_period || 'day') as Period;
-  const periods = PERIODS.filter(({ value }) => stays.some((stay) => periodOf(stay) === value));
-  const visible = period === 'all' ? stays : stays.filter((stay) => periodOf(stay) === period);
 
   const updateEdges = useCallback(() => {
     const rail = railRef.current;
@@ -19,9 +25,8 @@ export function StayRail({ stays, source, loading }: { stays: Property[]; source
     setEdges({ atStart: rail.scrollLeft <= 4, atEnd: rail.scrollLeft + rail.clientWidth >= rail.scrollWidth - 4 });
   }, []);
   useEffect(() => {
-    railRef.current?.scrollTo({ left: 0 });
     updateEdges();
-  }, [period, visible.length, loading, updateEdges]);
+  }, [stays.length, loading, updateEdges]);
   useEffect(() => {
     window.addEventListener('resize', updateEdges);
     return () => window.removeEventListener('resize', updateEdges);
@@ -32,30 +37,15 @@ export function StayRail({ stays, source, loading }: { stays: Property[]; source
   };
 
   return (
-    <section className="lp-section lp-container reveal" aria-labelledby="lp-stays-title">
+    <section className="lp-section lp-container lp-stayrow" aria-label={title}>
       <div className="lp-section-head">
-        <div>
-          <span className="lp-eyebrow">{source === 'featured' ? 'Featured spaces' : 'New spaces'}</span>
-          <h2 id="lp-stays-title">
-            {source === 'featured' ? 'Hand-picked spaces to rent' : 'Freshly listed spaces to rent'}
-          </h2>
-        </div>
+        <Link className="lp-rowtitle" to={to}>
+          <h2>{title}</h2>
+          <span className="lp-rowgo" aria-hidden="true">
+            <ArrowRight size={16} />
+          </span>
+        </Link>
         <div className="lp-head-tools">
-          {periods.length > 1 && (
-            <div className="lp-segmented" role="group" aria-label="Filter by length of stay">
-              <button type="button" aria-pressed={period === 'all'} onClick={() => setPeriod('all')}>
-                All
-              </button>
-              {periods.map(({ value, label }) => (
-                <button type="button" key={value} aria-pressed={period === value} onClick={() => setPeriod(value)}>
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
-          <Link className="lp-text-link" to={period === 'all' ? '/explore' : `/explore?pricingPeriod=${period}`}>
-            See all
-          </Link>
           <button
             type="button"
             className="lp-arrow"
@@ -76,16 +66,16 @@ export function StayRail({ stays, source, loading }: { stays: Property[]; source
           </button>
         </div>
       </div>
-      <div className="lp-rail" ref={railRef} onScroll={updateEdges} aria-busy={loading}>
+      <div className="lp-rail lp-rail-sm" ref={railRef} onScroll={updateEdges} aria-busy={loading}>
         {loading
-          ? Array.from({ length: 4 }, (_, index) => (
+          ? Array.from({ length: 7 }, (_, index) => (
               <div className="lp-stay lp-skeleton" key={index} aria-hidden="true">
                 <div className="lp-stay-media" />
                 <i />
                 <i />
               </div>
             ))
-          : visible.map((stay) => <StayCard key={stay.id} stay={stay} />)}
+          : stays.map((stay) => <StayCard key={stay.id} stay={stay} />)}
       </div>
     </section>
   );

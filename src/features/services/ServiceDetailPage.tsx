@@ -1,8 +1,9 @@
-import { BadgeCheck, MapPin, Star } from 'lucide-react';
+import { BadgeCheck, BriefcaseBusiness, Languages, MapPin, Star, Tag, Truck, UserRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { HostCard } from '@/components/cards';
 import { emojiFor } from '@/components/maps/categoryIcons';
+import { LazyMount } from '@/components/maps/LazyMount';
 import { MarkerMap } from '@/components/maps/MarkerMap';
 import { ErrorState, LoadingState } from '@/components/ui';
 import { ReportSection } from '@/features/reports/ReportSection';
@@ -10,6 +11,7 @@ import { marketApi, UNIT_NOUN, type ServiceDetail } from '@/lib/api/market';
 import { money } from '@/lib/format';
 import { Seo } from '@/lib/seo/seo';
 import { useTrackView } from '@/lib/track';
+import { rememberItem } from '@/features/favorites/recentItems';
 import { RequestForm } from './RequestForm';
 import './services.css';
 
@@ -23,12 +25,35 @@ export default function ServiceDetailPage() {
   const [photo, setPhoto] = useState(0);
   useTrackView('service', s?.id);
   useEffect(() => {
+    if (s)
+      rememberItem({
+        kind: 'service',
+        id: s.id,
+        title: s.title,
+        image: s.photos[0],
+        meta: s.city ?? undefined,
+        href: `/services/${s.id}`,
+      });
+  }, [s]);
+  useEffect(() => {
+    let active = true;
     setS(null);
     setError('');
+    setPhoto(0);
     marketApi
       .detail(id)
-      .then(setS)
-      .catch((e) => setError(e.message));
+      .then((service) => {
+        if (active) {
+          setS(service);
+          if (!window.location.hash) window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+        }
+      })
+      .catch((e) => {
+        if (active) setError(e instanceof Error ? e.message : 'Could not load this service.');
+      });
+    return () => {
+      active = false;
+    };
   }, [id]);
 
   if (error)
@@ -67,50 +92,70 @@ export default function ServiceDetailPage() {
           </div>
         </div>
       )}
+      <header className="svc-detail-header">
+        <span className="eyebrow">
+          {emojiFor(s.category?.icon)} {s.category?.name ?? 'Service'}
+        </span>
+        <h1>{s.title}</h1>
+        <p className="svc-meta">
+          <span>
+            <MapPin size={15} /> {s.city || 'Ghana'} · covers {s.service_radius_km} km
+          </span>
+          {s.rating != null && (
+            <span>
+              <Star size={14} fill="currentColor" /> {s.rating.toFixed(1)} ({s.review_count})
+            </span>
+          )}
+          {s.jobs_completed > 0 && (
+            <span>
+              {s.jobs_completed} job{s.jobs_completed === 1 ? '' : 's'} done on Lotnis
+            </span>
+          )}
+        </p>
+        {!s.is_owner && !s.is_paused && (
+          <a className="button button-primary svc-mobile-request" href="#request-service">
+            Check availability
+          </a>
+        )}
+      </header>
+
       <div className="svc-layout">
         <div className="svc-main">
-          <header>
-            <span className="eyebrow">
-              {emojiFor(s.category?.icon)} {s.category?.name}
-            </span>
-            <h1>{s.title}</h1>
-            <p className="svc-meta">
-              <MapPin size={15} /> {s.city || 'Ghana'} · covers {s.service_radius_km} km
-              {s.rating != null && (
-                <span>
-                  <Star size={14} fill="currentColor" /> {s.rating.toFixed(1)} ({s.review_count})
+          <div className={`svc-gallery${s.photos.length > 1 ? ' has-thumbs' : ''}`}>
+            <div className="svc-hero-wrap">
+              {s.photos.length ? (
+                <img
+                  className="svc-hero"
+                  src={s.photos[photo]}
+                  alt={`${s.title}, photo ${photo + 1} of ${s.photos.length}`}
+                />
+              ) : (
+                <div className="svc-hero svc-hero-ph">
+                  <span>{emojiFor(s.category?.icon)}</span>
+                  <small>No photos provided yet</small>
+                </div>
+              )}
+              {s.photos.length > 1 && (
+                <span className="svc-photo-count">
+                  {photo + 1} / {s.photos.length}
                 </span>
               )}
-              {s.jobs_completed > 0 && (
-                <span>
-                  {s.jobs_completed} job{s.jobs_completed === 1 ? '' : 's'} done on Lotnis
-                </span>
-              )}
-            </p>
-          </header>
-
-          <div className="svc-gallery">
-            {s.photos.length ? (
-              <>
-                <img className="svc-hero" src={s.photos[photo]} alt={s.title} />
-                {s.photos.length > 1 && (
-                  <div className="svc-thumbs">
-                    {s.photos.map((p, i) => (
-                      <button
-                        key={p}
-                        type="button"
-                        className={i === photo ? 'on' : ''}
-                        onClick={() => setPhoto(i)}
-                        aria-label={`Photo ${i + 1}`}
-                      >
-                        <img src={p} alt="" />
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </>
-            ) : (
-              <div className="svc-hero svc-hero-ph">{emojiFor(s.category?.icon)}</div>
+            </div>
+            {s.photos.length > 1 && (
+              <div className="svc-thumbs" role="group" aria-label="Service photos">
+                {s.photos.map((p, i) => (
+                  <button
+                    key={`${p}-${i}`}
+                    type="button"
+                    className={i === photo ? 'on' : ''}
+                    onClick={() => setPhoto(i)}
+                    aria-label={`Show photo ${i + 1} of ${s.photos.length}`}
+                    aria-pressed={i === photo}
+                  >
+                    <img src={p} alt="" loading="lazy" />
+                  </button>
+                ))}
+              </div>
             )}
           </div>
 
@@ -126,20 +171,61 @@ export default function ServiceDetailPage() {
                 ))}
               </ul>
             )}
-            <ul className="trust-list">
+          </section>
+
+          <section className="svc-section">
+            <h2>Service at a glance</h2>
+            <ul className="svc-facts">
               <li>
-                <BadgeCheck size={16} /> {s.provider?.verified ? 'Verified provider' : 'Provider on Lotnis'}
+                {s.provider?.verified ? <BadgeCheck size={19} /> : <UserRound size={19} />}
+                <span>
+                  <b>Provider</b>
+                  <small>{s.provider?.verified ? 'Verified provider' : 'Provider on Lotnis'}</small>
+                </span>
               </li>
+              {(s.travels_to_customer || s.works_at_own_place) && (
+                <li>
+                  {s.travels_to_customer ? <Truck size={19} /> : <MapPin size={19} />}
+                  <span>
+                    <b>Service location</b>
+                    <small>
+                      {s.travels_to_customer ? 'Travels to you' : ''}
+                      {s.travels_to_customer && s.works_at_own_place ? ' · ' : ''}
+                      {s.works_at_own_place ? 'Works from their own place' : ''}
+                    </small>
+                  </span>
+                </li>
+              )}
+              {s.languages.length > 0 && (
+                <li>
+                  <Languages size={19} />
+                  <span>
+                    <b>Languages</b>
+                    <small>{s.languages.join(', ')}</small>
+                  </span>
+                </li>
+              )}
               <li>
-                {s.travels_to_customer ? 'Travels to you' : ''}
-                {s.travels_to_customer && s.works_at_own_place ? ' · ' : ''}
-                {s.works_at_own_place ? 'Works from their own place' : ''}
+                <Tag size={19} />
+                <span>
+                  <b>Pricing</b>
+                  <small>
+                    {money(s.currency, s.rate)} per {UNIT_NOUN[s.pricing_unit]}
+                    {s.allow_negotiation ? ` — open to offers (up to ${100 - s.min_offer_percent}% less)` : ''}
+                  </small>
+                </span>
               </li>
-              {s.languages.length > 0 && <li>Speaks {s.languages.join(', ')}</li>}
-              <li>
-                {money(s.currency, s.rate)} per {UNIT_NOUN[s.pricing_unit]}
-                {s.allow_negotiation ? ` — open to offers (up to ${100 - s.min_offer_percent}% less)` : ''}
-              </li>
+              {s.jobs_completed > 0 && (
+                <li>
+                  <BriefcaseBusiness size={19} />
+                  <span>
+                    <b>Experience on Lotnis</b>
+                    <small>
+                      {s.jobs_completed} completed job{s.jobs_completed === 1 ? '' : 's'}
+                    </small>
+                  </span>
+                </li>
+              )}
             </ul>
           </section>
 
@@ -157,18 +243,24 @@ export default function ServiceDetailPage() {
 
           <section className="svc-section">
             <h2>When they work</h2>
-            <ul className="svc-hours">
-              {hours.map(({ d, w }) => (
-                <li key={d}>
-                  <span>{d}</span>
-                  <b>
-                    {w.length
-                      ? w.map((x) => `${x.start_time.slice(0, 5)}–${x.end_time.slice(0, 5)}`).join(', ')
-                      : 'Closed'}
-                  </b>
-                </li>
-              ))}
-            </ul>
+            {s.availability.length === 0 ? (
+              <p className="muted-inline">
+                The provider has not listed working hours. Check the request form for available times.
+              </p>
+            ) : (
+              <ul className="svc-hours">
+                {hours.map(({ d, w }) => (
+                  <li key={d}>
+                    <span>{d}</span>
+                    <b>
+                      {w.length
+                        ? w.map((x) => `${x.start_time.slice(0, 5)}–${x.end_time.slice(0, 5)}`).join(', ')
+                        : 'Closed'}
+                    </b>
+                  </li>
+                ))}
+              </ul>
+            )}
             <p className="muted-inline">Times are Ghana time. Pick a free time in the box to ask for it.</p>
           </section>
 
@@ -176,26 +268,28 @@ export default function ServiceDetailPage() {
             <section className="svc-section">
               <h2>Where they cover</h2>
               <div className="svc-areamap">
-                <MarkerMap
-                  markers={[
-                    {
-                      kind: 'service',
-                      id: s.id,
-                      lat: s.latitude,
-                      lng: s.longitude,
-                      title: s.title,
-                      subtitle: s.city ?? '',
-                      price: s.rate,
-                      currency: s.currency,
-                      unit: s.pricing_unit,
-                      icon: s.category?.icon,
-                      radius_km: s.service_radius_km,
-                      href: `/services/${s.id}`,
-                    },
-                  ]}
-                  selectedKey={`service:${s.id}`}
-                  initialCentre={{ lat: s.latitude, lng: s.longitude, zoom: s.service_radius_km > 25 ? 8 : 10 }}
-                />
+                <LazyMount>
+                  <MarkerMap
+                    markers={[
+                      {
+                        kind: 'service',
+                        id: s.id,
+                        lat: s.latitude,
+                        lng: s.longitude,
+                        title: s.title,
+                        subtitle: s.city ?? '',
+                        price: s.rate,
+                        currency: s.currency,
+                        unit: s.pricing_unit,
+                        icon: s.category?.icon,
+                        radius_km: s.service_radius_km,
+                        href: `/services/${s.id}`,
+                      },
+                    ]}
+                    selectedKey={`service:${s.id}`}
+                    initialCentre={{ lat: s.latitude, lng: s.longitude, zoom: s.service_radius_km > 25 ? 8 : 10 }}
+                  />
+                </LazyMount>
               </div>
             </section>
           )}

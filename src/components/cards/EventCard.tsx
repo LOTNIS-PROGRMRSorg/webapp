@@ -2,6 +2,7 @@ import { Ticket, Trophy } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { EventCard as EventCardData } from '@/lib/api/events';
 import { cedisShort, fmtDate, fmtTime } from '@/lib/dates';
+import { eventPhase, PHASE_LABEL } from '@/features/events/eventPhase';
 import { FavoriteButton } from '@/features/favorites/Favorites';
 import { track } from '@/lib/track';
 import { ShareMenu } from '@/components/share/ShareMenu';
@@ -10,19 +11,23 @@ import { eventShare } from '@/lib/shareCopy';
 
 /** A complete, image-led event card linking to the public event page. */
 export function EventCard({ ev }: { ev: EventCardData }) {
-  const price = ev.sold_out
-    ? 'Sold out'
-    : ev.sales_paused
-      ? 'Sales paused'
-      : ev.from_price == null
-        ? 'Tickets'
-        : ev.from_price === 0
-          ? 'Free'
-          : `From ${cedisShort(ev.from_price, ev.currency)}`;
+  const phase = eventPhase(ev);
+  const price =
+    phase === 'past'
+      ? 'Ended'
+      : ev.sold_out
+        ? 'Sold out'
+        : ev.sales_paused
+          ? 'Sales paused'
+          : ev.from_price == null
+            ? 'Tickets'
+            : ev.from_price === 0
+              ? 'Free'
+              : `From ${cedisShort(ev.from_price, ev.currency)}`;
   const url = `${SITE_URL}/events/${ev.slug}`;
   const share = eventShare(ev, url);
   return (
-    <Link className="ev-card" to={`/events/${ev.slug}`}>
+    <Link className={`ev-card${phase === 'past' ? ' ev-card-ended' : ''}`} to={`/events/${ev.slug}`}>
       <div className="fav-actions">
         <ShareMenu
           url={url}
@@ -48,6 +53,7 @@ export function EventCard({ ev }: { ev: EventCardData }) {
           </div>
         )}
         <span className="ev-category">{ev.category}</span>
+        <span className={`ev-phase ev-phase-${phase}`}>{PHASE_LABEL[phase]}</span>
         <div className="ev-flags">
           {ev.postponed && <span className="ev-flag ev-flag-warn">Postponed</span>}
           {ev.status === 'cancelled' && <span className="ev-flag ev-flag-bad">Cancelled</span>}

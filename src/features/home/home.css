@@ -492,6 +492,86 @@
 .lp-rail::-webkit-scrollbar {
   display: none;
 }
+.lp-stayrow {
+  padding-block: 18px 6px;
+}
+.lp-rowtitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+.lp-rowtitle h2 {
+  margin: 0;
+  font-size: clamp(1.15rem, 2vw, 1.4rem);
+  letter-spacing: -0.01em;
+}
+.lp-rowgo {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--lp-surface);
+}
+.lp-rail.lp-rail-sm {
+  grid-auto-columns: 168px;
+  gap: 8px;
+}
+.lp-phase {
+  color: var(--c-white);
+  background: var(--c-ink);
+}
+.lp-phase-upcoming {
+  background: var(--c-good-ink);
+}
+.lp-phase-ongoing {
+  background: var(--c-danger);
+}
+.lp-phase-past {
+  background: color-mix(in srgb, var(--c-ink) 70%, transparent);
+}
+.lp-rail-sm .lp-stay-media {
+  aspect-ratio: 1/1;
+  border-radius: 18px;
+}
+.lp-rail-sm .lp-stay-body {
+  padding-top: 9px;
+}
+.lp-rail-sm .lp-stay h3 {
+  font-size: 0.9rem;
+}
+.lp-rail-sm .lp-stay-meta,
+.lp-rail-sm .lp-rating,
+.lp-rail-sm .lp-price {
+  font-size: 0.82rem;
+}
+.lp-rail-sm .lp-price {
+  margin-top: 3px !important;
+}
+.lp-rail-sm .lp-badge {
+  top: 8px;
+  left: 8px;
+  padding: 3px 8px;
+  font-size: 0.7rem;
+}
+@media (min-width: 1081px) {
+  .lp-rail.lp-rail-sm {
+    grid-auto-columns: 200px;
+  }
+}
+@media (max-width: 1080px) {
+  .lp-rail.lp-rail-sm {
+    grid-auto-columns: 168px;
+  }
+}
+@media (max-width: 700px) {
+  .lp-rail.lp-rail-sm {
+    grid-auto-columns: 148px;
+    gap: 8px;
+  }
+}
 .lp-stay {
   scroll-snap-align: start;
   min-width: 0;
@@ -1688,13 +1768,13 @@ a.lp-line:hover,
   background-image: url('/images/landing/categories/spaces.webp');
 }
 .lp-lines-sec .lp-line-events {
-  background-image: url('/images/landing/categories/events.webp');
+  background-image: url('/images/landing/categories/events.png');
 }
 .lp-lines-sec .lp-line-food {
-  background-image: url('/images/landing/categories/food.webp');
+  background-image: url('/images/landing/categories/food.png');
 }
 .lp-lines-sec .lp-line-services {
-  background-image: url('/images/landing/categories/services.webp');
+  background-image: url('/images/landing/categories/service.png');
 }
 .lp-lines-sec .lp-line > p,
 .lp-lines-sec .lp-line ul {

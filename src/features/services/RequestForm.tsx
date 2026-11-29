@@ -32,6 +32,7 @@ export function RequestForm({ s }: { s: ServiceDetail }) {
     [dates, s, minutes],
   );
   const slots = date ? (slotsByDate[date] ?? []) : [];
+  const hasAvailableDates = dates.some((d) => slotsByDate[d].length > 0);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -65,24 +66,28 @@ export function RequestForm({ s }: { s: ServiceDetail }) {
 
   const unavailable = s.is_paused;
   return (
-    <form className="svc-ask" onSubmit={submit}>
+    <form id="request-service" className="svc-ask" onSubmit={submit}>
+      <div className="svc-ask-heading">
+        <h2>Request this service</h2>
+        <p>Choose a time and tell the provider what you need.</p>
+      </div>
       <div className="svc-ask-price">
         <strong>{money(s.currency, s.rate)}</strong> <span>/ {UNIT_NOUN[s.pricing_unit]}</span>
         {s.allow_negotiation && <em>Negotiable</em>}
       </div>
 
       <fieldset disabled={unavailable}>
-        <label className="fld">
-          <span>Day</span>
-          <div className="svc-days" role="listbox" aria-label="Day">
+        <div className="fld">
+          <span>Choose a day</span>
+          <div className="svc-days" role="group" aria-label="Choose a day">
             {dates.map((d) => {
               const n = slotsByDate[d].length;
               return (
                 <button
                   key={d}
                   type="button"
-                  role="option"
-                  aria-selected={date === d}
+                  aria-pressed={date === d}
+                  aria-label={`${prettyDate(d)}${n ? '' : ', unavailable'}`}
                   disabled={!n}
                   className={date === d ? 'on' : ''}
                   onClick={() => {
@@ -97,7 +102,12 @@ export function RequestForm({ s }: { s: ServiceDetail }) {
               );
             })}
           </div>
-        </label>
+          <small>
+            {hasAvailableDates
+              ? 'Scroll to see more dates. Times are shown in Ghana time.'
+              : 'No times available in the next 21 days for this duration.'}
+          </small>
+        </div>
 
         {!perJob && (
           <label className="fld">
@@ -122,8 +132,7 @@ export function RequestForm({ s }: { s: ServiceDetail }) {
         {date && (
           <div className="fld">
             <span>
-              Start time{' '}
-              <small>{slots.length ? 'Providers are paid for the whole job' : 'Nothing free that day'}</small>
+              Start time <small>{slots.length ? prettyDate(date) : 'Nothing free that day'}</small>
             </span>
             <div className="svc-times">
               {slots.map((t) => (
@@ -196,6 +205,7 @@ export function RequestForm({ s }: { s: ServiceDetail }) {
 
       <div className="svc-ask-total">
         <span>
+          Estimated total ·{' '}
           {minutes >= 60 ? `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${minutes % 60}m` : ''}` : `${minutes} min`}{' '}
           job
         </span>

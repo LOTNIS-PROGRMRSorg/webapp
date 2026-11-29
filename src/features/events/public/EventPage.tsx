@@ -6,6 +6,7 @@ import { eventApi, EventDetail } from '@/lib/api/events';
 import { VoteShowcase } from '@/features/voting';
 import { ReportSection } from '@/features/reports/ReportSection';
 import { track, useTrackView } from '@/lib/track';
+import { rememberItem } from '@/features/favorites/recentItems';
 import { errText } from './eventShared';
 import { TicketBuyer } from './TicketBuyer';
 import {
@@ -28,6 +29,17 @@ export function EventPage() {
   const [query] = useSearchParams();
   const wanted = query.get('tab');
   useTrackView('event', ev?.id);
+  useEffect(() => {
+    if (ev)
+      rememberItem({
+        kind: 'event',
+        id: ev.id,
+        title: ev.title,
+        image: ev.cover_image_url,
+        meta: ev.city ?? undefined,
+        href: `/events/${ev.slug}`,
+      });
+  }, [ev]);
   const theme = useEventPalette(ev?.cover_image_url, ev?.slug ?? slug);
   const [reviews, setReviews] = useState<Awaited<ReturnType<typeof eventApi.reviews>>>([]);
   useEffect(() => {
@@ -47,7 +59,13 @@ export function EventPage() {
 
   // Links like ?tab=vote land on that section.
   useEffect(() => {
-    if (!ev || !wanted) return;
+    if (!ev) return;
+    // Without an explicit ?tab= the page always opens at the top, never on the map/sidebar.
+    if (!wanted && !window.location.hash) {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' as ScrollBehavior });
+      return;
+    }
+    if (!wanted) return;
     const id = wanted === 'tickets' || wanted === 'about' || wanted === 'vote' || wanted === 'reviews' ? wanted : null;
     if (id) window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }), 50);
   }, [ev, wanted]);

@@ -477,6 +477,9 @@
   font-size: 0.86rem;
 }
 
+.sp-split.sp-rails-only {
+  display: none;
+}
 /* List + map */
 .sp-split {
   display: grid;
@@ -1280,6 +1283,24 @@
 }
 
 /* Recently viewed */
+.sp-recent-link {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  margin: 18px 0 0;
+  color: var(--c-ink);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+}
+@media (max-width: 720px) {
+  .sp-recent-link {
+    display: inline-flex;
+  }
+  .sp-recent-desktop {
+    display: none;
+  }
+}
 .sp-recent {
   margin-top: 56px;
 }

@@ -8,6 +8,7 @@ import {
   Compass,
   Music2,
   Search,
+  SlidersHorizontal,
   Ticket,
   Trophy,
   Utensils,
@@ -15,6 +16,7 @@ import {
 import { Link, useSearchParams } from 'react-router-dom';
 import { Seo, SITE_URL } from '@/lib/seo/seo';
 import { eventApi, EventCard as EventCardData } from '@/lib/api/events';
+import { groupEventsByCity, listByPriority } from '../eventPhase';
 import { EventCard } from '@/components/cards';
 import { errText } from './eventShared';
 
@@ -25,6 +27,7 @@ export function EventsPage() {
   const [categories, setCategories] = useState<string[]>([]);
   const [cities, setCities] = useState<Array<{ city: string; count: number }>>([]);
   const [error, setError] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
   const [query, setQuery] = useState(params.get('query') || '');
   const category = params.get('category') || '',
     city = params.get('city') || '',
@@ -55,25 +58,28 @@ export function EventsPage() {
   }, [when]);
   useEffect(() => {
     setEvents(null);
-    eventApi
-      .list({
+    // Upcoming first, then happening now, then past. A "today / this week" filter only makes sense for what is ahead.
+    listByPriority(
+      {
         query: params.get('query') || undefined,
         category: category || undefined,
         city: city || undefined,
         free: free ? 'true' : undefined,
         ...range,
-        limit: 36,
-      })
-      .then((r) => {
-        setEvents(r.data);
-        setTotal(r.total);
+      },
+      { upcoming: 36, ongoing: 12, past: 12 },
+      when ? ['past'] : [],
+    )
+      .then((data) => {
+        setEvents(data);
+        setTotal(data.length);
         setError('');
       })
       .catch((e) => {
         setError(errText(e, 'Unable to load events'));
         setEvents([]);
       });
-  }, [params, category, city, free, range]);
+  }, [params, category, city, free, range, when]);
 
   const set = (key: string, value: string) => {
     const next = new URLSearchParams(params);
@@ -131,8 +137,17 @@ export function EventsPage() {
           <button className="button button-primary" type="submit">
             Search events <ArrowRight size={16} aria-hidden="true" />
           </button>
+          <button
+            type="button"
+            className="ev-filters-toggle"
+            aria-expanded={filtersOpen}
+            aria-label="Show filters"
+            onClick={() => setFiltersOpen((v) => !v)}
+          >
+            <SlidersHorizontal size={18} />
+          </button>
         </div>
-        <div className="ev-filter-row">
+        <div className={`ev-filter-row${filtersOpen ? ' is-open' : ''}`}>
           <label className="ev-select">
             <span>Location</span>
             <select value={city} onChange={(e) => set('city', e.target.value)}>
@@ -184,34 +199,22 @@ export function EventsPage() {
       </form>
 
       {categories.length > 0 && (
-        <nav className="ev-category-browse" aria-label="Browse events by category">
-          <div className="ev-category-rail">
-            <button
-              type="button"
-              className={`ev-category-shortcut${category ? '' : ' is-active'}`}
-              aria-pressed={!category}
-              onClick={() => set('category', '')}
-            >
-              <CalendarDays size={17} aria-hidden="true" />
-              All events
-            </button>
-            {categories.map((value) => {
-              const Icon = categoryIcon(value);
-              return (
-                <button
-                  type="button"
-                  key={value}
-                  className={`ev-category-shortcut${category === value ? ' is-active' : ''}`}
-                  aria-pressed={category === value}
-                  onClick={() => set('category', value)}
-                >
-                  <Icon size={17} aria-hidden="true" />
-                  {value}
-                </button>
-              );
-            })}
-          </div>
-        </nav>
+        <div className="ev-category-browse">
+          <PillTabs
+            role="group"
+            label="Browse events by category"
+            className="ev-category-tabs"
+            value={category}
+            onChange={(v) => set('category', v)}
+            tabs={[
+              { key: '', label: 'All events', icon: <CalendarDays size={17} strokeWidth={1.9} /> },
+              ...categories.map((value) => {
+                const Icon = categoryIcon(value);
+                return { key: value, label: value, icon: <Icon size={17} strokeWidth={1.9} /> };
+              }),
+            ]}
+          />
+        </div>
       )}
 
       {error ? (
@@ -251,11 +254,26 @@ export function EventsPage() {
               <span>event{total === 1 ? '' : 's'}</span>
             </div>
           </div>
-          <div className="ev-grid">
-            {events.map((ev) => (
-              <EventCard key={ev.id} ev={ev} />
-            ))}
-          </div>
+          {city || params.get('query') ? (
+            <div className="ev-grid">
+              {events.map((ev) => (
+                <EventCard key={ev.id} ev={ev} />
+              ))}
+            </div>
+          ) : (
+            groupEventsByCity(events).map((row) => (
+              <div className="ev-row" key={row.key}>
+                <div className="ev-row-head">
+                  <h2>{row.title}</h2>
+                </div>
+                <div className="ev-rail">
+                  {row.events.map((ev) => (
+                    <EventCard key={ev.id} ev={ev} />
+                  ))}
+                </div>
+              </div>
+            ))
+          )}
         </section>
       ) : (
         <div className="empty-state ev-empty" id="events-results">
