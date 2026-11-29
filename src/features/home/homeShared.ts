@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Building2, Ticket, UtensilsCrossed, Wrench } from 'lucide-react';
 import { api } from '@/lib/api';
 import { type LineKey } from '@/lib/lines';
-import { eventApi, type EventCard } from '@/lib/api/events';
+import { type EventCard } from '@/lib/api/events';
+import { listByPriority } from '@/features/events/eventPhase';
 import type { Property } from '@/types';
 
 export const IMAGES = '/images/landing';
@@ -42,9 +43,8 @@ export function useHomeEvents() {
   const [state, setState] = useState<{ events: EventCard[]; loading: boolean }>({ events: [], loading: true });
   useEffect(() => {
     let live = true;
-    eventApi
-      .list({ limit: 8 })
-      .then((r) => live && setState({ events: r.data, loading: false }))
+    listByPriority({}, { upcoming: 12, ongoing: 6, past: 6 })
+      .then((data) => live && setState({ events: data, loading: false }))
       .catch(() => live && setState({ events: [], loading: false }));
     return () => {
       live = false;
@@ -63,10 +63,10 @@ export function useHomeStays() {
   useEffect(() => {
     let cancelled = false;
     const load = async (): Promise<{ stays: Property[]; source: StaySource }> => {
-      const featured = await api.getFeaturedProperties(8).catch(() => [] as Property[]);
+      const featured = await api.getFeaturedProperties(30).catch(() => [] as Property[]);
       if (featured.length) return { stays: featured, source: 'featured' };
       const newest = await api
-        .searchProperties(new URLSearchParams({ page: '1', limit: '8', sortBy: 'created_at', sortOrder: 'desc' }))
+        .searchProperties(new URLSearchParams({ page: '1', limit: '40', sortBy: 'created_at', sortOrder: 'desc' }))
         .catch(() => null);
       return { stays: newest?.data || [], source: 'newest' };
     };

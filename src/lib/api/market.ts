@@ -85,6 +85,7 @@ export type SearchQuery = {
   max_price?: number;
   sort?: string;
   page?: number;
+  limit?: number;
   host_id?: string;
 };
 

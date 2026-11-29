@@ -1,8 +1,10 @@
 import { PillTabs } from '@/components/tabs';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
   BadgeCheck,
   ChevronRight,
+  Clock,
   Heart,
   List,
   Map as MapIcon,
@@ -38,6 +40,7 @@ import {
 } from './exploreFilters';
 import { AboutSection } from './AboutSection';
 import { BrowseLinks } from './BrowseLinks';
+import { CityRows } from './CityRows';
 import { FilterSheet } from './FilterSheet';
 import { ResultsPagination } from './ResultsPagination';
 import { SearchBar } from './SearchBar';
@@ -308,6 +311,7 @@ export function ExplorePage() {
     });
   const closePanel = useCallback(() => setPanelOpen(false), []);
   // After a search: flash the result count, and bring the results into view if they're below.
+  const railsOnly = !filters.city && !filters.subType && !filters.query && filters.page === 1;
   const resultsTop = useRef<HTMLElement>(null);
   const [flash, setFlash] = useState(0);
   const showResults = () => {
@@ -411,7 +415,7 @@ export function ExplorePage() {
         </div>
       </div>
 
-      <div className="sp-split">
+      <div className={`sp-split${railsOnly ? ' sp-rails-only' : ''}`}>
         <section className="sp-results" aria-live="polite" aria-busy={loading} ref={resultsTop}>
           <>
             <div className="sp-bar" key={flash} data-flash={flash > 0 || undefined}>
@@ -565,7 +569,13 @@ export function ExplorePage() {
       )}
 
       {recent.length > 0 && (
-        <section className="sp-recent reveal" aria-labelledby="sp-recent-title">
+        <Link to="/recent" className="sp-recent-link">
+          <Clock size={16} aria-hidden="true" /> Recently viewed
+          <ArrowRight size={15} aria-hidden="true" />
+        </Link>
+      )}
+      {recent.length > 0 && (
+        <section className="sp-recent sp-recent-desktop reveal" aria-labelledby="sp-recent-title">
           <div className="sp-recent-head">
             <h2 id="sp-recent-title">Recently viewed</h2>
             <small>Kept on this device</small>
@@ -588,6 +598,8 @@ export function ExplorePage() {
           </div>
         </section>
       )}
+
+      {railsOnly && <CityRows />}
 
       <AboutSection space={space} city={city} />
 

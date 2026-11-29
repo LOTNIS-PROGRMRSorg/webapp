@@ -3,6 +3,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, Ticket } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { cedisShort, fmtDate } from '@/features/events/eventUi';
 import { type EventCard } from '@/lib/api/events';
+import { eventPhase, PHASE_LABEL } from '@/features/events/eventPhase';
 
 export function EventRail({ events, loading }: { events: EventCard[]; loading: boolean }) {
   const railRef = useRef<HTMLDivElement>(null);
@@ -24,16 +25,15 @@ export function EventRail({ events, loading }: { events: EventCard[]; loading: b
     rail?.scrollBy({ left: direction * rail.clientWidth * 0.8, behavior: 'smooth' });
   };
   return (
-    <section className="lp-section lp-container reveal" aria-labelledby="lp-events-title">
+    <section className="lp-section lp-container lp-stayrow" aria-label="Events">
       <div className="lp-section-head">
-        <div>
-          <span className="lp-eyebrow">Upcoming events</span>
-          <h2 id="lp-events-title">What's on in Ghana</h2>
-        </div>
+        <Link className="lp-rowtitle" to="/events">
+          <h2>What's on in Ghana</h2>
+          <span className="lp-rowgo" aria-hidden="true">
+            <ArrowRight size={16} />
+          </span>
+        </Link>
         <div className="lp-head-tools">
-          <Link className="lp-text-link" to="/events">
-            See all
-          </Link>
           <button
             type="button"
             className="lp-arrow"
@@ -54,48 +54,53 @@ export function EventRail({ events, loading }: { events: EventCard[]; loading: b
           </button>
         </div>
       </div>
-      <div className="lp-rail" ref={railRef} onScroll={updateEdges} aria-busy={loading}>
+      <div className="lp-rail lp-rail-sm" ref={railRef} onScroll={updateEdges} aria-busy={loading}>
         {loading
-          ? Array.from({ length: 4 }, (_, index) => (
+          ? Array.from({ length: 7 }, (_, index) => (
               <div className="lp-stay lp-skeleton" key={index} aria-hidden="true">
                 <div className="lp-stay-media" />
                 <i />
                 <i />
               </div>
             ))
-          : events.map((ev) => (
-              <Link className="lp-stay" to={`/events/${ev.slug}`} key={ev.id}>
-                <div className="lp-stay-media">
-                  {ev.cover_image_url ? (
-                    <img src={ev.cover_image_url} alt={`${ev.title} in ${ev.city}`} loading="lazy" />
-                  ) : (
-                    <div className="lp-stay-noimage">
-                      <Ticket size={26} />
-                    </div>
-                  )}
-                  <span className="lp-badge">{fmtDate(ev.starts_at, { day: 'numeric', month: 'short' })}</span>
-                </div>
-                <div className="lp-stay-body">
-                  <div className="lp-stay-row">
-                    <h3>{ev.title}</h3>
+          : events.map((ev) => {
+              const phase = eventPhase(ev);
+              return (
+                <Link className="lp-stay" to={`/events/${ev.slug}`} key={ev.id}>
+                  <div className="lp-stay-media">
+                    {ev.cover_image_url ? (
+                      <img src={ev.cover_image_url} alt={`${ev.title} in ${ev.city}`} loading="lazy" />
+                    ) : (
+                      <div className="lp-stay-noimage">
+                        <Ticket size={26} />
+                      </div>
+                    )}
+                    <span className={`lp-badge lp-phase lp-phase-${phase}`}>{PHASE_LABEL[phase]}</span>
                   </div>
-                  <p className="lp-stay-meta">
-                    {ev.category} · {ev.venue_name}, {ev.city}
-                  </p>
-                  <p className="lp-price">
-                    <strong>
-                      {ev.sold_out
-                        ? 'Sold out'
-                        : ev.from_price == null
-                          ? 'Tickets'
-                          : ev.from_price === 0
-                            ? 'Free'
-                            : `From ${cedisShort(ev.from_price, ev.currency)}`}
-                    </strong>
-                  </p>
-                </div>
-              </Link>
-            ))}
+                  <div className="lp-stay-body">
+                    <div className="lp-stay-row">
+                      <h3>{ev.title}</h3>
+                    </div>
+                    <p className="lp-stay-meta">
+                      {fmtDate(ev.starts_at, { day: 'numeric', month: 'short' })} · {ev.venue_name}, {ev.city}
+                    </p>
+                    <p className="lp-price">
+                      <strong>
+                        {phase === 'past'
+                          ? 'Ended'
+                          : ev.sold_out
+                            ? 'Sold out'
+                            : ev.from_price == null
+                              ? 'Tickets'
+                              : ev.from_price === 0
+                                ? 'Free'
+                                : `From ${cedisShort(ev.from_price, ev.currency)}`}
+                      </strong>
+                    </p>
+                  </div>
+                </Link>
+              );
+            })}
         <Link className="lp-stay lp-more" to="/events">
           <div className="lp-more-inner">
             <ArrowRight size={22} />
