@@ -309,6 +309,27 @@
 .svc-detail-header {
   margin-top: 24px;
 }
+.svc-detail-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.svc-hero-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  border-radius: var(--r-xl);
+}
+.svc-hero-track::-webkit-scrollbar {
+  display: none;
+}
+.svc-hero-track .svc-hero {
+  flex: none;
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+}
 .svc-detail .svc-detail-header h1 {
   margin: 8px 0 12px;
   font-size: clamp(2rem, 3.3vw, 3rem);
@@ -718,10 +739,10 @@
     min-height: 30px;
   }
   .svc-rail {
-    grid-auto-columns: 150px;
+    grid-auto-columns: 164px;
     gap: 8px;
-    margin-inline: calc(var(--gutter) * -0.6);
-    padding-inline: calc(var(--gutter) * 0.6);
+    margin-inline: calc(6px - var(--gutter));
+    padding-inline: 6px;
   }
   .svc .svc-rail .svc-card-img {
     border-radius: 14px;

@@ -1370,3 +1370,40 @@
 .evd-terms {
   margin-top: 28px;
 }
+
+/* Phones: nothing in the page may be wider than the screen (grid items default to min-content width). */
+@media (max-width: 1080px) {
+  .evd-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .evd-main,
+  .evd-side,
+  .evd-ticket-wrap,
+  .evd-ticket > * {
+    min-width: 0;
+  }
+}
+@media (max-width: 560px) {
+  .evd-ticket {
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 100%;
+  }
+  .evd-ticket-stub {
+    min-width: 0;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 860px) {
+  .evd-hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .evd-poster-wrap {
+    margin-bottom: 52px;
+  }
+  .evd-poster-wrap > .fav-actions {
+    position: absolute;
+    top: auto;
+    bottom: -48px;
+    right: 0;
+  }
+}

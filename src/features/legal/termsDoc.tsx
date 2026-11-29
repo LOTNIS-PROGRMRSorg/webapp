@@ -32,8 +32,8 @@ export const TERMS: Doc = {
             booking, payment, refund and dispute process described here.
           </P>
           <P>
-            Lotnis also sells event tickets and paid votes (see section 12a), and is planning Food and Service-provider
-            offerings. Extra terms will be published before any new service launches.
+            Lotnis also sells event tickets and paid votes (see section 12a) and lets you hire local service providers
+            (see section 12b). Food ordering is planned, and extra terms will be published before it launches.
           </P>
         </>
       ),
@@ -341,6 +341,17 @@ export const TERMS: Doc = {
             The full rules are in our <Link to="/ticket-terms">Terms for Tickets, Events &amp; Voting</Link>.
           </P>
         </>
+      ),
+    },
+    {
+      id: 'services',
+      title: '12b. Services',
+      body: (
+        <P>
+          You can also hire independent local professionals through Lotnis. You send a request, pay only after the
+          provider accepts, and Lotnis holds the money until the job is confirmed. The full rules are in our{' '}
+          <Link to="/service-terms">Service Agreement</Link>.
+        </P>
       ),
     },
     {

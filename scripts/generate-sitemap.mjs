@@ -47,6 +47,7 @@ const entries = [
   url('/terms', { priority: '0.4', changefreq: 'monthly' }),
   url('/privacy', { priority: '0.4', changefreq: 'monthly' }),
   url('/host-agreement', { priority: '0.5', changefreq: 'monthly' }),
+  url('/service-terms', { priority: '0.5', changefreq: 'monthly' }),
   url('/food', { priority: '0.3', changefreq: 'monthly' }),
   url('/events', { priority: '0.8', changefreq: 'daily' }),
   url('/services', { priority: '0.3', changefreq: 'monthly' }),

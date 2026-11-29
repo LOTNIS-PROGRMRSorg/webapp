@@ -8,8 +8,9 @@ import { REFUNDS } from './refundsDoc';
 import { PRIVACY } from './privacyDoc';
 import { HOSTS } from './hostsDoc';
 import { TICKETS } from './ticketsDoc';
+import { SERVICES } from './servicesDoc';
 
-export const LEGAL_DOCS = [TERMS, TICKETS, REFUNDS, PRIVACY, HOSTS];
+export const LEGAL_DOCS = [TERMS, TICKETS, SERVICES, REFUNDS, PRIVACY, HOSTS];
 
 export function LegalPage({ doc }: { doc: Doc }) {
   useEffect(() => {
@@ -116,3 +117,4 @@ export const RefundPolicyPage = () => <LegalPage doc={REFUNDS} />;
 export const TicketTermsPage = () => <LegalPage doc={TICKETS} />;
 export const PrivacyPage = () => <LegalPage doc={PRIVACY} />;
 export const HostAgreementPage = () => <LegalPage doc={HOSTS} />;
+export const ServiceTermsPage = () => <LegalPage doc={SERVICES} />;

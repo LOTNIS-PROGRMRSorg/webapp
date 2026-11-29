@@ -1,0 +1,5 @@
+/* Tailwind utilities only: no preflight reset, so the existing design system is untouched.
+   `important` lets a utility win over the older unlayered component CSS it sits beside. */
+@layer theme, utilities;
+@import 'tailwindcss/theme.css' layer(theme);
+@import 'tailwindcss/utilities.css' layer(utilities) important;

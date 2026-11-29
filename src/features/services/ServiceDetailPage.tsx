@@ -1,5 +1,5 @@
 import { BadgeCheck, BriefcaseBusiness, Languages, MapPin, Star, Tag, Truck, UserRound } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { HostCard } from '@/components/cards';
 import { emojiFor } from '@/components/maps/categoryIcons';
@@ -9,7 +9,8 @@ import { ErrorState, LoadingState } from '@/components/ui';
 import { ReportSection } from '@/features/reports/ReportSection';
 import { marketApi, UNIT_NOUN, type ServiceDetail } from '@/lib/api/market';
 import { money } from '@/lib/format';
-import { Seo } from '@/lib/seo/seo';
+import { Seo, SITE_URL } from '@/lib/seo/seo';
+import { ShareMenu } from '@/components/share/ShareMenu';
 import { useTrackView } from '@/lib/track';
 import { rememberItem } from '@/features/favorites/recentItems';
 import { RequestForm } from './RequestForm';
@@ -23,6 +24,7 @@ export default function ServiceDetailPage() {
   const [s, setS] = useState<ServiceDetail | null>(null);
   const [error, setError] = useState('');
   const [photo, setPhoto] = useState(0);
+  const track = useRef<HTMLDivElement>(null);
   useTrackView('service', s?.id);
   useEffect(() => {
     if (s)
@@ -93,9 +95,18 @@ export default function ServiceDetailPage() {
         </div>
       )}
       <header className="svc-detail-header">
-        <span className="eyebrow">
-          {emojiFor(s.category?.icon)} {s.category?.name ?? 'Service'}
-        </span>
+        <div className="svc-detail-top">
+          <span className="eyebrow">
+            {emojiFor(s.category?.icon)} {s.category?.name ?? 'Service'}
+          </span>
+          <ShareMenu
+            url={`${SITE_URL}/services/${s.id}`}
+            title={s.title}
+            text={`${s.title}${s.city ? ` in ${s.city}` : ''} on Lotnis`}
+            heading="Share this service"
+            label="Share"
+          />
+        </div>
         <h1>{s.title}</h1>
         <p className="svc-meta">
           <span>
@@ -124,11 +135,24 @@ export default function ServiceDetailPage() {
           <div className={`svc-gallery${s.photos.length > 1 ? ' has-thumbs' : ''}`}>
             <div className="svc-hero-wrap">
               {s.photos.length ? (
-                <img
-                  className="svc-hero"
-                  src={s.photos[photo]}
-                  alt={`${s.title}, photo ${photo + 1} of ${s.photos.length}`}
-                />
+                <div
+                  className="svc-hero-track"
+                  ref={track}
+                  onScroll={(e) => {
+                    const el = e.currentTarget;
+                    setPhoto(Math.round(el.scrollLeft / el.clientWidth));
+                  }}
+                >
+                  {s.photos.map((src, i) => (
+                    <img
+                      key={`${src}-${i}`}
+                      className="svc-hero"
+                      src={src}
+                      alt={`${s.title}, photo ${i + 1} of ${s.photos.length}`}
+                      loading={i === 0 ? 'eager' : 'lazy'}
+                    />
+                  ))}
+                </div>
               ) : (
                 <div className="svc-hero svc-hero-ph">
                   <span>{emojiFor(s.category?.icon)}</span>
@@ -148,7 +172,7 @@ export default function ServiceDetailPage() {
                     key={`${p}-${i}`}
                     type="button"
                     className={i === photo ? 'on' : ''}
-                    onClick={() => setPhoto(i)}
+                    onClick={() => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: 'smooth' })}
                     aria-label={`Show photo ${i + 1} of ${s.photos.length}`}
                     aria-pressed={i === photo}
                   >

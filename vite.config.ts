@@ -3,6 +3,7 @@ import * as tls from 'node:tls';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, loadEnv, type ProxyOptions } from 'vite';
 import react from '@vitejs/plugin-react';
+import tailwindcss from '@tailwindcss/vite';
 import { codeInspectorPlugin } from 'code-inspector-plugin';
 
 export default defineConfig(({ command, mode }) => {
@@ -43,6 +44,7 @@ export default defineConfig(({ command, mode }) => {
     plugins: [
       codeInspectorPlugin({ bundler: 'vite', editor: 'code', openIn: 'reuse', hotKeys: ['altKey', 'shiftKey'] }),
       react(),
+      tailwindcss(),
     ],
     // `@/lib/format` instead of `../../../lib/format` — files can move without breaking their imports.
     // fileURLToPath (not `.pathname`) so folders with spaces, like "Lotnis project", resolve on Windows.

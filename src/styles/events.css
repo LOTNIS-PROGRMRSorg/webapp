@@ -206,8 +206,8 @@
   .ev-rail {
     grid-auto-columns: 150px;
     gap: 8px;
-    margin-inline: calc(var(--gutter) * -0.6);
-    padding-inline: calc(var(--gutter) * 0.6);
+    margin-inline: calc(6px - var(--gutter));
+    padding-inline: 6px;
   }
 }
 .ev-card-body {

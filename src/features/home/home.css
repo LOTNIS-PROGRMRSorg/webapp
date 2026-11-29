@@ -2394,3 +2394,71 @@ a.lp-line:hover,
 .lp-lines.lp-providers {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
 }
+
+@media (max-width: 700px) {
+  .lp-hero {
+    min-height: 470px;
+  }
+  .lp-search-wrap {
+    margin-top: -84px;
+  }
+  .lp-section.lp-stayrow {
+    width: calc(100% - 12px);
+    padding-block: 8px 0;
+  }
+  .lp-stayrow .lp-section-head {
+    margin-bottom: 8px;
+  }
+  .lp-stayrow .lp-head-tools {
+    display: none;
+  }
+  .lp-lines-sec {
+    width: 100%;
+    padding-block: 0;
+  }
+  .lp-lines-pin {
+    height: 200vh;
+  }
+  .lp-lines-stick {
+    position: sticky;
+    top: 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    height: auto;
+    overflow: hidden;
+    padding: 8px 12px 12px;
+  }
+  .lp-lines-stick .lp-section-head {
+    margin: 0;
+  }
+  .lp-lines-sec .lp-lines {
+    display: flex;
+    width: max-content;
+    gap: 12px;
+    padding: 0;
+    will-change: transform;
+  }
+  .lp-lines-sec .lp-line {
+    flex: none;
+    width: calc(100vw - 48px);
+    max-width: 340px;
+    min-height: 0;
+    padding: 20px;
+  }
+}
+@media (min-width: 701px) {
+  .lp-lines-stick {
+    display: contents;
+  }
+}
+@media (max-width: 700px) and (prefers-reduced-motion: reduce) {
+  .lp-lines-pin {
+    height: auto;
+  }
+  .lp-lines-stick {
+    position: static;
+    height: auto;
+    overflow-x: auto;
+  }
+}
