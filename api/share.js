@@ -2,12 +2,13 @@
 //
 // WhatsApp, Facebook, X, Telegram and Google read a page's Open Graph tags from the raw HTML —
 // they don't run JavaScript — so the single-page app's own tags never reach them. vercel.json routes
-// /events/:slug, /events/:slug/vote/:category and /events/:slug/vote/:category/:contestant and /stays/:id here. This
+// /events/:slug, /events/:slug/vote/:category, /events/:slug/vote/:category/:contestant, /stays/:id and
+// /services/:id here. This
 // function loads the normal app shell (index.html), swaps in tags for that exact page (the contestant's
 // picture, "Vote for {name} as {category}", the price of a vote…) and returns it. Browsers then boot the
 // app as usual. If the API is slow or down the untouched shell is returned, so pages never break.
 
-import { eventShare, propertyShare } from '../src/lib/shareCopy.js';
+import { eventShare, propertyShare, serviceShare } from '../src/lib/shareCopy.js';
 
 const API = (process.env.API_URL || process.env.VITE_API_URL || '').replace(/\/$/, '');
 const SITE = (process.env.SITE_URL || process.env.VITE_SITE_URL || '').replace(/\/$/, '');
@@ -80,8 +81,21 @@ function stayPrice(p) {
 }
 
 /** Build the preview for a request, or null to serve the app shell unchanged. */
-export async function previewFor({ slug, cat, nominee, stay }, origin, fetchData = get) {
+export async function previewFor({ slug, cat, nominee, stay, service }, origin, fetchData = get) {
   const site = SITE || origin;
+  if (service) {
+    const sv = await fetchData(`/services/${encodeURIComponent(service)}`);
+    if (!sv) return null;
+    const url = `${site}/services/${service}`;
+    const copy = serviceShare(sv, url);
+    return {
+      title: copy.title,
+      description: clip(copy.description, 200),
+      image: sv.photos?.[0],
+      imageAlt: sv.title,
+      url,
+    };
+  }
   if (stay) {
     const p = await fetchData(`/property/${encodeURIComponent(stay)}`);
     if (!p) return null;
@@ -150,7 +164,7 @@ export default async function handler(req, res) {
   let html = shell;
   try {
     const preview = API
-      ? await previewFor({ slug: q.slug, cat: q.cat, nominee: q.nominee, stay: q.stay }, origin)
+      ? await previewFor({ slug: q.slug, cat: q.cat, nominee: q.nominee, stay: q.stay, service: q.service }, origin)
       : null;
     if (preview) html = applyPreview(shell, preview);
   } catch {

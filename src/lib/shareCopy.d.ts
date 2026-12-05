@@ -17,3 +17,16 @@ export function propertyShare(
   price?: string,
   url?: string,
 ): ShareCopy;
+export function serviceShare(
+  sv: {
+    title: string;
+    city?: string | null;
+    category?: { name?: string | null } | null;
+    rate?: number | null;
+    currency?: string | null;
+    pricing_unit?: string | null;
+    rating?: number | null;
+    provider?: { verified?: boolean } | null;
+  },
+  url?: string,
+): ShareCopy;

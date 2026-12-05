@@ -13,6 +13,10 @@
       "destination": "/api/share?stay=:id"
     },
     {
+      "source": "/services/:id",
+      "destination": "/api/share?service=:id"
+    },
+    {
       "source": "/events/:slug",
       "destination": "/api/share?slug=:slug"
     },

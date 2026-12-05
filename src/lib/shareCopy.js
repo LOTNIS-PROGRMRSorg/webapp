@@ -74,3 +74,23 @@ export function propertyShare(p, price = '', url = '') {
     text: `${hook} ${facts}${url ? `\n${url}` : ''}`.trim(),
   };
 }
+
+const UNIT_WORD = { per_30min: '30 min', per_hour: 'hour', per_day: 'day', per_job: 'job' };
+
+/** Words for sharing a service: who does it, where, and what it costs. */
+export function serviceShare(sv, url = '') {
+  const where = sv.city || 'Ghana';
+  const kind = sv.category?.name ? sv.category.name.toLowerCase() : 'service';
+  const hook = `Book ${kind} in ${where} on Lotnis: ${sv.title}.`;
+  const price = sv.rate != null ? `${cedis(sv.currency, sv.rate)} / ${UNIT_WORD[sv.pricing_unit] || 'job'}` : '';
+  const facts = join([
+    price,
+    sv.provider?.verified ? 'Verified provider' : '',
+    sv.rating ? `★ ${Number(sv.rating).toFixed(1)}` : '',
+  ]);
+  return {
+    title: `${sv.title} — ${sv.category?.name || 'Service'} in ${where}`,
+    description: `${hook} ${facts}`.trim(),
+    text: `${hook} ${facts}${url ? `\n${url}` : ''}`.trim(),
+  };
+}
