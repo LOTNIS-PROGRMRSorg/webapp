@@ -3,7 +3,7 @@ import { api } from '@/lib/api';
 import { type EventCard } from '@/lib/api/events';
 import type { ServiceCard } from '@/lib/api/market';
 import { experienceServices, isExperienceEvent, mix } from '@/lib/experiences';
-import { listByPriority } from '@/features/events/eventPhase';
+import { eventPhase, listByPriority } from '@/features/events/eventPhase';
 import type { Property } from '@/types';
 
 export const IMAGES = '/images/landing';
@@ -59,7 +59,8 @@ export function useHomeExperiences(events: EventCard[], ready: boolean) {
     };
   }, []);
   const loading = !ready || !services;
-  const items = loading ? [] : mix(events.filter(isExperienceEvent), services).slice(0, 12);
+  const open = events.filter((ev) => isExperienceEvent(ev) && eventPhase(ev) !== 'past');
+  const items = loading ? [] : mix(open, services).slice(0, 12);
   return { items, loading };
 }
 
