@@ -8,23 +8,23 @@ const when = (iso) =>
     : '';
 const cedis = (currency, n) =>
   `${!currency || currency === 'GHS' ? 'GH₵' : `${currency} `}${Number(n).toLocaleString('en-GH', { maximumFractionDigits: 2 })}`;
-const join = (parts) => parts.filter(Boolean).join(' · ');
+const join = (parts) => parts.filter(Boolean).join(', ');
 
 // One hook line per event category. {title} is filled in.
 const EVENT_HOOKS = {
-  'Concert & music': 'Live music you will not want to miss — {title}.',
+  'Concert & music': 'Live music you will not want to miss: {title}.',
   'Party & nightlife': 'The night is set: {title}. Tag your crew.',
-  Festival: 'A whole festival of good times — {title}.',
+  Festival: 'A whole festival of good times: {title}.',
   Conference: 'Learn from the best in the room at {title}.',
-  'Workshop & class': 'Learn something new at {title}. Seats are limited — reserve yours.',
+  'Workshop & class': 'Learn something new at {title}. Seats are limited, so reserve yours.',
   Networking: 'Meet people worth knowing at {title}. Come ready to connect.',
   'Sports & fitness': 'Get moving with {title}. Bring a friend.',
-  'Comedy & theatre': 'Come for the laughs and the stage — {title}.',
+  'Comedy & theatre': 'Come for the laughs and the stage: {title}.',
   'Faith & community': 'You are invited to {title}. Come together with us.',
-  'Food & drink': 'Come hungry — {title}.',
-  'Arts & exhibition': 'Art worth stepping out for — {title}.',
+  'Food & drink': 'Come hungry: {title}.',
+  'Arts & exhibition': 'Art worth stepping out for: {title}.',
   'Awards & pageant': 'Back your favourites at {title}. Every vote counts.',
-  'Wedding & private': 'You are invited — {title}.',
+  'Wedding & private': 'You are invited: {title}.',
   'Charity & fundraiser': 'Show up for a good cause at {title}.',
 };
 
@@ -40,7 +40,7 @@ export function eventShare(ev, url = '') {
         : '';
   const facts = join([when(ev.starts_at), [ev.venue_name, ev.city].filter(Boolean).join(', '), price]);
   return {
-    title: `${ev.title}${ev.city ? ` — ${ev.city}` : ''}`,
+    title: `${ev.title}${ev.city ? `, ${ev.city}` : ''}`,
     description: `${hook} ${facts}`.trim(),
     text: `${hook} ${facts}${url ? `\n${url}` : ''}`.trim(),
   };
@@ -69,7 +69,7 @@ export function propertyShare(p, price = '', url = '') {
     .replace('{name}', p.name);
   const facts = join([price, p.verified ? 'Verified host' : '']);
   return {
-    title: `${p.name} — for rent in ${city}`,
+    title: `${p.name}, for rent in ${city}`,
     description: `${hook} ${facts}`.trim(),
     text: `${hook} ${facts}${url ? `\n${url}` : ''}`.trim(),
   };
@@ -86,10 +86,10 @@ export function serviceShare(sv, url = '') {
   const facts = join([
     price,
     sv.provider?.verified ? 'Verified provider' : '',
-    sv.rating ? `★ ${Number(sv.rating).toFixed(1)}` : '',
+    sv.rating ? `Rated ${Number(sv.rating).toFixed(1)}` : '',
   ]);
   return {
-    title: `${sv.title} — ${sv.category?.name || 'Service'} in ${where}`,
+    title: `${sv.title} in ${where}`,
     description: `${hook} ${facts}`.trim(),
     text: `${hook} ${facts}${url ? `\n${url}` : ''}`.trim(),
   };

@@ -4,8 +4,8 @@
 import { writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { SITE } from './site-url.mjs';
 
-const SITE = (process.env.SITE_URL || process.env.VITE_SITE_URL || 'https://lotnis.com').replace(/\/$/, '');
 const API = (process.env.API_URL || process.env.VITE_API_URL || 'http://localhost:3000/api').replace(/\/$/, '');
 const OUT = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'sitemap.xml');
 

@@ -5,6 +5,7 @@ import { defineConfig, loadEnv, type ProxyOptions } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { codeInspectorPlugin } from 'code-inspector-plugin';
+import { PLACEHOLDER, SITE } from './scripts/site-url.mjs';
 
 export default defineConfig(({ command, mode }) => {
   // Dev only: when VITE_API_URL points at a deployed backend (e.g. Render), the browser would be
@@ -45,12 +46,16 @@ export default defineConfig(({ command, mode }) => {
       codeInspectorPlugin({ bundler: 'vite', editor: 'code', openIn: 'reuse', hotKeys: ['altKey', 'shiftKey'] }),
       react(),
       tailwindcss(),
+      { name: 'site-url', transformIndexHtml: (html) => html.split(PLACEHOLDER).join(SITE) },
     ],
     // `@/lib/format` instead of `../../../lib/format` — files can move without breaking their imports.
     // fileURLToPath (not `.pathname`) so folders with spaces, like "Lotnis project", resolve on Windows.
     resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
     server: { proxy },
     // Point the app at the dev server's proxy instead of the remote backend.
-    define: api ? { 'import.meta.env.VITE_API_URL': JSON.stringify(apiPath) } : undefined,
+    define: {
+      'import.meta.env.VITE_SITE_URL': JSON.stringify(SITE),
+      ...(api ? { 'import.meta.env.VITE_API_URL': JSON.stringify(apiPath) } : {}),
+    },
   };
 });

@@ -14,12 +14,10 @@ import { sortedImages } from '@/features/stays/bookingUi';
 // • Private pages (account, host dashboard, payment, move-outs) are noindex.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const SITE_URL = ((import.meta.env.VITE_SITE_URL as string | undefined) || 'https://lotnis.com').replace(
-  /\/$/,
-  '',
-);
+/** Set at build time by scripts/site-url.mjs. */
+export const SITE_URL = import.meta.env.VITE_SITE_URL as string;
 export const SITE_NAME = 'Lotnis';
-export const DEFAULT_IMAGE = `${SITE_URL}/og-default.jpg`;
+export const DEFAULT_IMAGE = `${SITE_URL}/og-lotnis.png`;
 export const DEFAULT_DESCRIPTION =
   'Spaces to rent, events to go to, experiences to try and people to hire, all across Ghana. Verified hosts, the full price up front, and payment by mobile money or card.';
 

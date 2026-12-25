@@ -1,4 +1,16 @@
 {
+  "images": {
+    "sizes": [1200],
+    "qualities": [75],
+    "minimumCacheTTL": 2678400,
+    "remotePatterns": [
+      {
+        "protocol": "https",
+        "hostname": "ektuaiotewrughwlmssu.supabase.co",
+        "pathname": "/storage/v1/object/public/**"
+      }
+    ]
+  },
   "rewrites": [
     {
       "source": "/events/:slug/vote/:cat/:nominee",
@@ -7,6 +19,10 @@
     {
       "source": "/events/:slug/vote/:cat",
       "destination": "/api/share?slug=:slug&cat=:cat"
+    },
+    {
+      "source": "/stays/:id/photos",
+      "destination": "/api/share?stay=:id"
     },
     {
       "source": "/stays/:id",
@@ -19,6 +35,22 @@
     {
       "source": "/events/:slug",
       "destination": "/api/share?slug=:slug"
+    },
+    {
+      "source": "/hosts/:id",
+      "destination": "/api/share?host=:id"
+    },
+    {
+      "source": "/rent/:type",
+      "destination": "/api/share?type=:type"
+    },
+    {
+      "source": "/in/:city",
+      "destination": "/api/share?city=:city"
+    },
+    {
+      "source": "/:section(explore|events|experiences|services|map|food|how-it-works)",
+      "destination": "/_previews/:section.html"
     },
     {
       "source": "/(.*)",
