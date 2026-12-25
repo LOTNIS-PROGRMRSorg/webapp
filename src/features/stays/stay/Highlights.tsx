@@ -35,7 +35,7 @@ export function Highlights({ property: p }: { property: Property }) {
   ].filter(Boolean);
   const items: Item[] = [
     { icon: Home, title: kind, detail: p.size_sqm ? `${p.size_sqm} m²` : undefined },
-    ...(rooms.length ? [{ icon: BedDouble, title: rooms.join(' · ') }] : []),
+    ...(rooms.length ? [{ icon: BedDouble, title: rooms.join(', ') }] : []),
     ...(p.max_guests ? [{ icon: Users, title: `Up to ${p.max_guests} people` }] : []),
     {
       icon: CalendarClock,
@@ -70,9 +70,7 @@ export function Highlights({ property: p }: { property: Property }) {
     <ul className="st-highlights" aria-label="Key facts">
       {items.map(({ icon: Icon, title, detail }) => (
         <li key={title}>
-          <span>
-            <Icon size={20} />
-          </span>
+          <Icon size={22} aria-hidden="true" />
           <div>
             <b>{title}</b>
             {detail && <small>{detail}</small>}

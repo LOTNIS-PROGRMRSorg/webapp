@@ -156,7 +156,7 @@ export function ShareMenu({
                 setOpen(false);
               }}
             >
-              <span className={`share-ic share-${label.toLowerCase()}`}>
+              <span className="share-ic">
                 <Icon size={17} />
               </span>
               {label}

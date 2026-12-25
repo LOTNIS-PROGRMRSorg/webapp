@@ -24,7 +24,9 @@ export async function listByPriority(
     phases.map((phase) => eventApi.list({ ...params, phase, limit: sizes[phase] }).catch(() => null)),
   );
   if (results.every((r) => r === null)) throw new Error('Unable to load events');
-  return results.flatMap((r) => r?.data ?? []);
+  // An event can start or end between the three requests, so keep the first copy of each.
+  const seen = new Set<string>();
+  return results.flatMap((r) => r?.data ?? []).filter((ev) => !seen.has(ev.id) && seen.add(ev.id));
 }
 
 /** Cities with enough events get their own row; the rest share one row so nothing sits alone. */
@@ -41,7 +43,7 @@ export function groupEventsByCity(events: EventCard[], minPerCity = 4, maxRows =
   if (rest.length) {
     rows.push({
       key: '__more',
-      title: rows.length ? 'More events across Ghana' : "What's on in Ghana",
+      title: rows.length ? 'More events across Ghana' : 'Coming up',
       city: '',
       events: rest,
     });

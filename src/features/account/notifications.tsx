@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { Bell } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
 import { api, getSession } from '@/lib/api';
+import { LoadingState, PageHeader } from '@/components/ui';
 import { timeAgo } from '@/lib/format';
 import type { AppNotification } from '@/types';
 
@@ -107,30 +108,28 @@ export function NotificationsPage({
   };
 
   return (
-    <section className={embedded ? 'host-page' : 'section dashboard-page'}>
-      <span className="eyebrow">Stay in the loop</span>
-      <h1>Notifications</h1>
-      <p className="lead">Updates on your trips, refunds and — if you host — your listings and verification.</p>
-      <div className="notif-toolbar">
-        <PillTabs
-          label="Notifications"
-          value={tab}
-          onChange={setTab}
-          tabs={[
-            { key: 'all', label: 'All' },
-            { key: 'user', label: 'My trips' },
-            { key: 'host', label: 'Hosting' },
-          ]}
-        />
-        <span className="grow" />
-        <button className="chip" onClick={readAll}>
-          Mark all read
-        </button>
-      </div>
+    <section className={embedded ? 'host-page' : 'page page-narrow'}>
+      <PageHeader title="Notifications">
+        {items.some((n) => !n.read_at) && (
+          <button type="button" className="button button-quiet" onClick={readAll}>
+            Mark all read
+          </button>
+        )}
+      </PageHeader>
+      <PillTabs
+        label="Notifications"
+        value={tab}
+        onChange={setTab}
+        tabs={[
+          { key: 'all', label: 'All' },
+          { key: 'user', label: 'My trips' },
+          { key: 'host', label: 'Hosting' },
+        ]}
+      />
       {error ? (
         <div className="error-state">{error}</div>
       ) : loading && !items.length ? (
-        <div className="empty-state">Loading…</div>
+        <LoadingState />
       ) : items.length ? (
         <div className="notif-list">
           {items.map((n) => (
@@ -141,13 +140,18 @@ export function NotificationsPage({
                 {n.body && <span>{n.body}</span>}
                 <small>
                   {timeAgo(n.created_at)}
-                  {n.audience === 'host' ? ' · Hosting' : ''}
+                  {n.audience === 'host' ? ', hosting' : ''}
                 </small>
               </span>
             </button>
           ))}
           {!done && (
-            <button className="chip" disabled={loading} onClick={() => load(items[items.length - 1].created_at)}>
+            <button
+              type="button"
+              className="button button-secondary notif-more"
+              disabled={loading}
+              onClick={() => load(items[items.length - 1].created_at)}
+            >
               {loading ? 'Loading…' : 'Load older'}
             </button>
           )}

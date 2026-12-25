@@ -39,7 +39,7 @@ export function HostBookings() {
   const list = groups[tab];
   return (
     <section className="host-page">
-      <PageHeader eyebrow="Bookings" title="Reservations" />
+      <PageHeader title="Reservations" />
       {actionError && <Notice tone="danger">{actionError}</Notice>}
       <PillTabs
         label="Reservations"
@@ -68,11 +68,11 @@ export function HostBookings() {
               <div>
                 <strong>{b.property?.name || 'Reservation'}</strong>
                 <p>
-                  {guestName(b)} · {fmtStay(b.start_date, b.end_date)}
+                  {guestName(b)}, {fmtStay(b.start_date, b.end_date)}
                 </p>
                 <small>
                   {b.status === 'cancelled'
-                    ? `${b.cancellation_reason ? `Cancelled: ${b.cancellation_reason}. ` : 'Cancelled. '}${b.refund ? `Guest refund ${money(b.refund.currency, b.refund.refund_amount)} · you receive ${money(b.refund.currency, b.refund.host_receives)}.` : ''}`
+                    ? `${b.cancellation_reason ? `Cancelled: ${b.cancellation_reason}. ` : 'Cancelled. '}${b.refund ? `Guest refund ${money(b.refund.currency, b.refund.refund_amount)}, you receive ${money(b.refund.currency, b.refund.host_receives)}.` : ''}`
                     : `Your payout: ${money(b.currency_snapshot, b.landlord_payout)} after check-in`}
                 </small>
               </div>

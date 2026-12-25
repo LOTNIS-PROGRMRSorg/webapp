@@ -225,9 +225,8 @@ export function NewPropertyPage() {
   return (
     <section className="host-page host-form-page">
       <Link className="back-link" to="/host/accommodation">
-        ← Accommodation
+        Accommodation
       </Link>
-      <span className="eyebrow">New listing</span>
       <h1>Tell guests about your space.</h1>
       <StepIndicator
         steps={STEPS as unknown as Array<{ key: StepKey; label: string }>}

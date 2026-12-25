@@ -1,6 +1,6 @@
 import { FormEvent, ReactNode, useState } from 'react';
 import { PhotoField } from '@/components/forms/PhotoField';
-import { Modal } from './Modal';
+import { Modal, ModalCloseButton } from './Modal';
 
 export type Field =
   | {
@@ -151,9 +151,7 @@ export function FieldDialog({
           </div>
         )}
         <div className="form-actions">
-          <button type="button" className="button button-quiet" onClick={onClose}>
-            Cancel
-          </button>
+          <ModalCloseButton onClose={onClose} />
           <button className={`button ${danger ? 'button-danger' : 'button-primary'}`} disabled={busy}>
             {busy ? 'Saving…' : submitLabel}
           </button>

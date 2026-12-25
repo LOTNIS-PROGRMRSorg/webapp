@@ -5,9 +5,9 @@ export const STATUS_COPY: Record<JobStatus, { label: string; tone: 'good' | 'war
   {
     requested: { label: 'Waiting for the provider', tone: 'warn' },
     negotiating: { label: 'Agreeing a price', tone: 'info' },
-    accepted: { label: 'Accepted — waiting for payment', tone: 'warn' },
-    paid: { label: 'Paid — job booked', tone: 'good' },
-    awaiting_confirmation: { label: 'Done — waiting for the customer', tone: 'info' },
+    accepted: { label: 'Waiting for payment', tone: 'warn' },
+    paid: { label: 'Booked', tone: 'good' },
+    awaiting_confirmation: { label: 'Waiting for the customer', tone: 'info' },
     completed: { label: 'Completed', tone: 'good' },
     disputed: { label: 'Under review by Lotnis', tone: 'danger' },
     declined: { label: 'Declined', tone: 'neutral' },
@@ -56,8 +56,7 @@ export function JobSteps({ status }: { status: JobStatus }) {
   return (
     <ol className="job-steps" aria-label="Progress">
       {STEPS.map((l, i) => (
-        <li key={l} className={i < at ? 'done' : i === at ? 'now' : ''}>
-          <span>{i < at ? '✓' : i + 1}</span>
+        <li key={l} className={i < at ? 'done' : i === at ? 'now' : ''} aria-current={i === at ? 'step' : undefined}>
           {l}
         </li>
       ))}

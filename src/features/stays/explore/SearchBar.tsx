@@ -6,7 +6,8 @@ import { norm } from '@/lib/maps/places';
 import { CITY_COPY, SPACE_COPY } from '@/lib/seo/content';
 import type { CatalogCity, Property } from '@/types';
 import { Filters } from './exploreFilters';
-import { areaOf, kindOf, priceOf } from './SpaceCard';
+import { areaOf, kindOf } from './SpaceCard';
+import { priceOf } from './spacePrice';
 import { rememberViewed } from './spaceMemory';
 
 type Option =
@@ -341,7 +342,7 @@ export function SearchBar({
                           : o.kind === 'space'
                             ? [kindOf(o.property), areaOf(o.property, cities) ?? o.property.city]
                                 .filter(Boolean)
-                                .join(' · ')
+                                .join(', ')
                             : o.kind === 'area'
                               ? `Area in ${o.city.name}`
                               : o.kind === 'city'

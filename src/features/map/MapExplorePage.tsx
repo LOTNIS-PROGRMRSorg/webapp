@@ -2,7 +2,7 @@ import { Building2, Search, Ticket, Wrench, X } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { MarkerMap, markerKey, pinLabel } from '@/components/maps/MarkerMap';
-import { emojiFor } from '@/components/maps/categoryIcons';
+import { CategoryIcon } from '@/components/maps/CategoryIcon';
 import { PillTabs, PillToggles } from '@/components/tabs';
 import { Seo } from '@/lib/seo/seo';
 import { mapApi, marketApi, type MapArea, type MapMarker, type ServiceCategory } from '@/lib/api/market';
@@ -24,6 +24,12 @@ const kmBetween = (a: { lat: number; lng: number }, b: { lat: number; lng: numbe
   return 12742 * Math.asin(Math.sqrt(h));
 };
 const KIND_LABEL = { stay: 'Stay', event: 'Event', service: 'Service' } as const;
+
+function KindIcon({ marker }: { marker: MapMarker }) {
+  if (marker.kind === 'service') return <CategoryIcon icon={marker.icon} size={24} />;
+  const Icon = marker.kind === 'event' ? Ticket : Building2;
+  return <Icon size={24} strokeWidth={1.5} aria-hidden="true" />;
+}
 
 /** One map for everything Lotnis offers near you: places to stay, events and people who can do a job. */
 export default function MapExplorePage() {
@@ -119,7 +125,7 @@ export default function MapExplorePage() {
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Search stays, events, plumbers, photographers…"
+            placeholder="Search the map"
             aria-label="Search the map"
           />
           {q && (
@@ -149,7 +155,7 @@ export default function MapExplorePage() {
             onChange={(v) => set({ category: v || null })}
             tabs={[
               { key: '', label: 'All services' },
-              ...categories.map((c) => ({ key: c.slug, label: c.name, icon: <span>{emojiFor(c.icon)}</span> })),
+              ...categories.map((c) => ({ key: c.slug, label: c.name, icon: <CategoryIcon icon={c.icon} /> })),
             ]}
           />
         )}
@@ -185,17 +191,12 @@ export default function MapExplorePage() {
                 }}
               >
                 <span className="mx-item-img">
-                  {m.image ? (
-                    <img src={m.image} alt="" loading="lazy" />
-                  ) : (
-                    <span>{m.kind === 'service' ? emojiFor(m.icon) : m.kind === 'event' ? '🎟️' : '🏠'}</span>
-                  )}
+                  {m.image ? <img src={m.image} alt="" loading="lazy" /> : <KindIcon marker={m} />}
                 </span>
                 <span className="mx-item-text">
-                  <small className={`mx-kind mx-kind-${m.kind}`}>{KIND_LABEL[m.kind]}</small>
                   <strong>{m.title}</strong>
-                  <span>{m.subtitle}</span>
-                  <b>{pinLabel(m).replace(/^[^\w₵]+/u, '')}</b>
+                  <span>{[KIND_LABEL[m.kind], m.subtitle].filter(Boolean).join(', ')}</span>
+                  <b>{pinLabel(m)}</b>
                 </span>
               </Link>
             );
@@ -221,7 +222,7 @@ export default function MapExplorePage() {
         )}
         {!mapDown && (
           <button type="button" className="mx-toggle" onClick={() => setSheet((v) => !v)}>
-            {sheet ? 'Show map' : `Show list · ${sorted.length}`}
+            {sheet ? 'Show map' : `Show list (${sorted.length})`}
           </button>
         )}
       </div>

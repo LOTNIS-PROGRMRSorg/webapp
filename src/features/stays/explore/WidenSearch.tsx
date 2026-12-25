@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '@/lib/api';
 import type { SpaceCopy } from '@/lib/seo/content';
@@ -138,7 +137,7 @@ export function WidenSearch({
                   {total ? '+' : ''}
                   {more.toLocaleString()} {more === 1 ? 'space' : 'spaces'}
                 </em>{' '}
-                · {o.detail}
+                , {o.detail}
               </small>
             </button>
           );
@@ -161,7 +160,6 @@ export function HostPrompt({ city, space, empty }: { city?: string; space?: Spac
   return (
     <aside className="sp-host">
       <div>
-        <small>For landlords and businesses</small>
         <h2>{title}</h2>
         <p>
           {empty
@@ -169,8 +167,8 @@ export function HostPrompt({ city, space, empty }: { city?: string; space?: Spac
             : 'List it on Lotnis for free. You set the price and the house rules, and get paid by mobile money or bank.'}
         </p>
       </div>
-      <Link to="/host">
-        List your space <ArrowRight size={16} />
+      <Link to="/host" className="button button-primary">
+        List your space
       </Link>
     </aside>
   );

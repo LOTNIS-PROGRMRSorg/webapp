@@ -55,7 +55,7 @@ export function TicketsTab({ data, reload }: { data: HostEventOverview; reload: 
                   {t.sales_end ? ` Sales close ${fmtDateTime(t.sales_end)}.` : ''}
                 </p>
                 <small>
-                  {t.sold} sold{t.reserved ? ` · ${t.reserved} held in checkouts` : ''} ·{' '}
+                  {t.sold} sold{t.reserved ? `, ${t.reserved} held in checkouts` : ''},{' '}
                   {t.quantity == null
                     ? 'unlimited'
                     : `${Math.max(0, t.quantity - t.sold - t.reserved)} left of ${t.quantity}`}

@@ -35,15 +35,15 @@ export default function MyJobsPage({ as }: { as: 'customer' | 'host' }) {
       ? ['requested', 'negotiating'].includes(r.status) && r.offer_by === 'customer'
       : r.status === 'accepted' || (r.status === 'negotiating' && r.offer_by === 'host');
   return (
-    <section className={host ? 'host-page' : 'page'}>
+    <section className={host ? 'host-page' : 'page page-narrow'}>
       <Seo title={host ? 'Service jobs' : 'My jobs'} description="Your service jobs." noindex />
-      <PageHeader eyebrow="Services" title={host ? 'Service jobs' : 'My service jobs'}>
+      <PageHeader title={host ? 'Service jobs' : 'My jobs'}>
         {host ? (
           <Link className="button button-secondary" to="/host/services">
             My services
           </Link>
         ) : (
-          <Link className="button button-primary" to="/services">
+          <Link className="button button-secondary" to="/services">
             Find someone
           </Link>
         )}
@@ -61,7 +61,7 @@ export default function MyJobsPage({ as }: { as: 'customer' | 'host' }) {
               to={to(r.id)}
               thumb={<Thumb src={r.service.photos?.[0]} fallback={<Wrench size={18} />} />}
               title={r.service.title}
-              subtitle={`${fmtWhen(r.starts_at)}${host && r.customer_name ? ` · ${r.customer_name}` : ''}`}
+              subtitle={`${fmtWhen(r.starts_at)}${host && r.customer_name ? `, ${r.customer_name}` : ''}`}
               meta={needsYou(r) ? 'Needs your answer' : undefined}
               figure={money(r.currency, r.agreed_total ?? r.current_offer)}
               status={<JobPill status={r.status} />}

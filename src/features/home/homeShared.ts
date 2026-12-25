@@ -1,19 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Building2, Ticket, UtensilsCrossed, Wrench } from 'lucide-react';
 import { api } from '@/lib/api';
-import { type LineKey } from '@/lib/lines';
 import { type EventCard } from '@/lib/api/events';
+import type { ServiceCard } from '@/lib/api/market';
+import { experienceServices, isExperienceEvent, mix } from '@/lib/experiences';
 import { listByPriority } from '@/features/events/eventPhase';
 import type { Property } from '@/types';
 
 export const IMAGES = '/images/landing';
-
-export const LINE_ICON: Record<LineKey, typeof Building2> = {
-  spaces: Building2,
-  food: UtensilsCrossed,
-  services: Wrench,
-  events: Ticket,
-};
 
 export type Period = 'day' | 'week' | 'month' | 'year';
 export const PERIODS: { value: Period; label: string }[] = [
@@ -51,6 +44,23 @@ export function useHomeEvents() {
     };
   }, []);
   return state;
+}
+
+/** Experiences for the home page: dated ones from the events already loaded, plus a few people to go with. */
+export function useHomeExperiences(events: EventCard[], ready: boolean) {
+  const [services, setServices] = useState<ServiceCard[] | null>(null);
+  useEffect(() => {
+    let live = true;
+    experienceServices(['tour-guide', 'music-lessons', 'massage'], 6)
+      .then((list) => live && setServices(list))
+      .catch(() => live && setServices([]));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const loading = !ready || !services;
+  const items = loading ? [] : mix(events.filter(isExperienceEvent), services).slice(0, 12);
+  return { items, loading };
 }
 
 /** Featured stays, falling back to the newest approved stays when nothing is featured yet. */

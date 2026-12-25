@@ -32,7 +32,7 @@ export function HostAccommodation() {
   }, []);
   return (
     <section className="host-page">
-      <PageHeader eyebrow="Accommodation" title="Your spaces">
+      <PageHeader title="Your spaces">
         <Link className="button button-primary" to="/host/accommodation/new">
           Add a space <ArrowRight size={16} />
         </Link>
@@ -58,11 +58,11 @@ export function HostAccommodation() {
                   )}
                   <div>
                     <strong>{p.name}</strong>
-                    <p>{[p.sub_type, p.city].filter(Boolean).join(' · ')}</p>
+                    <p>{[p.sub_type, p.city].filter(Boolean).join(', ')}</p>
                     <small>
                       {MODE_LABEL[mode]}
-                      {rooms.length ? ` · ${rooms.length} room${rooms.length === 1 ? '' : 's'}` : ''}
-                      {p.price != null ? ` · ${money(p.currency, p.price)} / ${periodLabel(p.pricing_period)}` : ''}
+                      {rooms.length ? `, ${rooms.length} room${rooms.length === 1 ? '' : 's'}` : ''}
+                      {p.price != null ? `, ${money(p.currency, p.price)} / ${periodLabel(p.pricing_period)}` : ''}
                     </small>
                   </div>
                 </div>

@@ -73,12 +73,9 @@ export function ServiceStatsPage() {
     <div className="host-page">
       <Seo title="Statistics" description="Views, clicks and bookings." noindex />
       <Link className="back-link" to="/host/listings">
-        ← Services
+        Services
       </Link>
-      <PageHeader
-        eyebrow={isEvent ? 'Event statistics' : isService ? 'Service statistics' : 'Listing statistics'}
-        title={name ?? 'Statistics'}
-      >
+      <PageHeader title={name ?? 'Statistics'}>
         <PillTabs
           role="group"
           label="Period"

@@ -26,8 +26,8 @@ export function ReportSection({
         <div>
           <b>See something wrong with this {noun}?</b>
           <p>
-            Tell Lotnis if it looks fake, misleading or unsafe. Your report goes to our team only, unless you have
-            booked or bought here, in which case the host can see it too.
+            Tell us if it looks fake, misleading or unsafe. If you’ve booked or bought here, the host can see your
+            report too.
           </p>
         </div>
       </div>

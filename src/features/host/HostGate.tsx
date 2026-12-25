@@ -74,9 +74,8 @@ export function HostGate({ children }: { children: (access: HostAccess) => React
     );
   if (access.can_access_dashboard) return <>{children(access)}</>;
 
-  const header = (eyebrow: string, title: string, text: string) => (
+  const header = (title: string, text: string) => (
     <>
-      <span className="eyebrow">{eyebrow}</span>
       <h1>{title}</h1>
       <p className="lead">{text}</p>
     </>
@@ -89,7 +88,7 @@ export function HostGate({ children }: { children: (access: HostAccess) => React
   const roadmap = [
     ['Apply', 'Tell us who you are and where to pay you.'],
     ['In the queue', 'A reviewer picks up your application.'],
-    ['Being verified', 'We check each item — ID, phone, address, payout.'],
+    ['Being verified', 'We check each item: ID, phone, address, payout.'],
     ['Decision', 'Approved, or we tell you exactly what to fix.'],
     ['Dashboard unlocks', 'List spaces, take bookings, get paid.'],
   ];
@@ -100,9 +99,8 @@ export function HostGate({ children }: { children: (access: HostAccess) => React
           {access.state === 'not_applied' && (
             <>
               {header(
-                'Host workspace',
-                'Become a Lotnis host.',
-                'List rooms, homes, villas, offices, garages or warehouses — by the night, week, month or year. We verify every host before listings go live.',
+                'Become a Lotnis host',
+                'List rooms, homes, villas, offices, garages or warehouses by the night, week, month or year. We verify every host before listings go live.',
               )}
               <Link className="button button-primary" to="/host/apply">
                 Start your application <ArrowRight size={16} />
@@ -113,8 +111,7 @@ export function HostGate({ children }: { children: (access: HostAccess) => React
           {access.state === 'draft' && (
             <>
               {header(
-                'Host application',
-                'Finish your application.',
+                'Finish your application',
                 'You have saved your details but not submitted them yet. Upload your documents and submit to start verification.',
               )}
               <Link className="button button-primary" to="/host/apply">
@@ -126,8 +123,7 @@ export function HostGate({ children }: { children: (access: HostAccess) => React
           {access.state === 'action_required' && (
             <>
               {header(
-                'Action required',
-                'We need a few things from you.',
+                'We need a few things from you',
                 'Your dashboard stays locked until these are fixed and you resubmit. Items we already approved will not be asked for again.',
               )}
               <div className="gate-card gate-card-warn">
@@ -141,7 +137,7 @@ export function HostGate({ children }: { children: (access: HostAccess) => React
                         <strong>{REQUIREMENT_LABELS[item.requirement] || item.requirement}</strong>
                         <span>
                           {item.reason || item.note || 'Please review and update this item.'}
-                          {item.reason && item.note ? ` — ${item.note}` : ''}
+                          {item.reason && item.note ? `. ${item.note}` : ''}
                         </span>
                       </li>
                     ))
@@ -165,8 +161,7 @@ export function HostGate({ children }: { children: (access: HostAccess) => React
           {(access.state === 'submitted' || access.state === 'in_review') && (
             <>
               {header(
-                access.state === 'in_review' ? 'In review' : 'Submitted',
-                access.state === 'in_review' ? 'Your details are being verified.' : "You're in the queue.",
+                access.state === 'in_review' ? 'Your details are being verified' : "You're in the queue",
                 access.state === 'in_review'
                   ? 'A Lotnis reviewer is checking your application now. You will be notified here the moment there is a decision.'
                   : 'Thanks for applying. A reviewer will pick up your application soon, and you will be notified here as soon as it is opened.',
@@ -210,7 +205,6 @@ export function HostGate({ children }: { children: (access: HostAccess) => React
           {access.state === 'suspended' && (
             <>
               {header(
-                'Account suspended',
                 'Your host account is suspended.',
                 access.message ? `Reason: ${access.message}` : 'Please contact Lotnis support for details.',
               )}

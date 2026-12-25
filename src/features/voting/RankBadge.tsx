@@ -1,38 +1,24 @@
-import { Copy, Medal } from 'lucide-react';
-import { Nominee } from '@/lib/api/events';
+import type { Nominee } from '@/lib/api/events';
 
-export const MEDAL = {
-  1: { label: 'Gold', cls: 'gold' },
-  2: { label: 'Silver', cls: 'silver' },
-  3: { label: 'Bronze', cls: 'bronze' },
-} as const;
+const ordinal = (n: number) => {
+  const tens = n % 100;
+  const suffix = tens > 10 && tens < 14 ? 'th' : (['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+  return `${n}${suffix}`;
+};
 
-/** A gold / silver / bronze badge for ranks 1–3; plain number otherwise. */
-export function RankBadge({ rank, size = 'md' }: { rank: number | null | undefined; size?: 'sm' | 'md' | 'lg' }) {
-  if (!rank) return null;
-  const m = MEDAL[rank as 1 | 2 | 3];
-  return m ? (
-    <span className={`ev-medal ev-medal-${m.cls} ev-medal-${size}`} title={`${m.label} — rank ${rank}`}>
-      <Medal size={size === 'lg' ? 26 : size === 'sm' ? 14 : 20} />
-      <b>{rank}</b>
-    </span>
-  ) : (
-    <span className={`ev-rank ev-rank-${size}`}>#{rank}</span>
-  );
+/** A contestant's place, once there are votes to place them by. */
+export function RankBadge({ nominee }: { nominee: Pick<Nominee, 'rank' | 'votes'> }) {
+  if (!nominee.rank || !(nominee.votes ?? 0)) return null;
+  return <span className={`card-tag${nominee.rank === 1 ? ' vt-first' : ''}`}>{ordinal(nominee.rank)}</span>;
 }
 
-export function Avatar({
-  nominee,
-  className = '',
-}: {
-  nominee: Pick<Nominee, 'name' | 'photo_url'>;
-  className?: string;
-}) {
+/** A contestant's portrait, or their initial until there is one. */
+export function Portrait({ nominee, eager }: { nominee: Pick<Nominee, 'name' | 'photo_url'>; eager?: boolean }) {
   return nominee.photo_url ? (
-    <img className={`avatar ${className}`} src={nominee.photo_url} alt={nominee.name} loading="lazy" />
+    <img src={nominee.photo_url} alt={nominee.name} loading={eager ? 'eager' : 'lazy'} decoding="async" />
   ) : (
-    <span className={`avatar avatar-ph ${className}`}>{nominee.name.slice(0, 1)}</span>
+    <span className="card-ph vt-initial" aria-hidden="true">
+      {nominee.name.slice(0, 1)}
+    </span>
   );
 }
-
-/** Copy link / WhatsApp / native share. */

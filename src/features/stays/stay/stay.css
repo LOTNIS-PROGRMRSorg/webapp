@@ -2,14 +2,14 @@
    Phones get a sticky price bar that opens the booking card as a bottom sheet. */
 
 .st-page {
-  padding-top: 22px;
+  padding-top: var(--space-6);
 }
 .st-page .crumbs {
-  margin-bottom: 10px;
+  margin-bottom: var(--space-4);
 }
 /* In-page links (#refunds, #spaces) land below the sticky site header. */
 .st-page section[id] {
-  scroll-margin-top: 96px;
+  scroll-margin-top: calc(var(--hdr-h) + 24px);
 }
 
 /* Header */
@@ -17,122 +17,246 @@
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 20px;
+  gap: var(--space-5);
   flex-wrap: wrap;
-  margin: 0 0 18px;
+  margin: 0 0 var(--space-6);
 }
 .st-page .st-head h1 {
-  font-size: clamp(1.8rem, 3vw, 2.6rem);
-  letter-spacing: -0.04em;
-  margin: 0 0 8px;
+  margin: 0 0 6px;
 }
 .st-sub {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 4px 18px;
   margin: 0;
-  font-size: 0.95rem;
-  color: var(--c-ink-muted);
+  color: var(--c-muted);
 }
 .st-sub > span {
   display: inline-flex;
   align-items: center;
   gap: 5px;
 }
-/* The dot belongs to the item after it, so a wrapped line never ends on a dot. */
-.st-sub > span + span::before {
-  content: '';
-  width: 4px;
-  height: 4px;
-  margin-right: 3px;
-  border-radius: var(--r-pill);
-  background: var(--c-line-strong);
-}
 .st-rate {
   color: var(--c-ink);
-  font-weight: 600;
+  font-weight: 500;
 }
 .st-rate small {
   color: var(--c-muted);
-  font-weight: 500;
+  font-weight: 400;
   font-size: inherit;
-}
-.st-new {
-  color: var(--c-accent-strong);
-  font-weight: 700;
 }
 .st-actions {
   display: flex;
-  gap: 8px;
+  gap: var(--space-2);
 }
 .st-save {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 40px;
-  padding: 0 14px;
+  height: 44px;
+  padding: 0 18px;
   border: 1px solid var(--c-line);
-  border-radius: var(--r-md);
-  background: var(--c-surface);
+  border-radius: var(--r-pill);
+  background: transparent;
   color: var(--c-ink);
   font: inherit;
-  font-size: 0.88rem;
-  font-weight: 600;
+  font-size: 0.9375rem;
+  font-weight: 500;
   cursor: pointer;
+  transition: border-color var(--dur) var(--ease);
 }
 .st-save:hover {
-  border-color: var(--c-ink-muted);
+  border-color: var(--c-ink);
 }
 .st-save.on svg {
   fill: var(--c-accent);
   stroke: var(--c-accent);
 }
 
+/* Photos: one large, up to four beside it */
+.mosaic {
+  position: relative;
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-rows: 1fr 1fr;
+  gap: 8px;
+  height: clamp(320px, 42vw, 600px);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+}
+.mosaic-cell {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: var(--c-sunken);
+}
+.mosaic-cell .ph {
+  transition: transform var(--dur-slow) var(--ease);
+}
+@media (hover: hover) {
+  .mosaic-cell:hover .ph {
+    transform: scale(1.025);
+  }
+}
+.mosaic-main {
+  grid-row: 1 / 3;
+}
+.mosaic-1,
+.mosaic-0 {
+  grid-template-columns: 1fr;
+}
+.mosaic-2 {
+  grid-template-columns: 1fr 1fr;
+}
+.mosaic-2 .mosaic-cell {
+  grid-row: 1 / 3;
+}
+.mosaic-3 {
+  grid-template-columns: 2fr 1fr;
+}
+.mosaic-4 .mosaic-cell:nth-child(2) {
+  grid-column: 2 / 4;
+}
+.mosaic-all {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border-radius: var(--r-pill);
+  background: var(--c-white);
+  color: var(--c-ink);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* Details on the left, booking card on the right */
+.stay-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 388px;
+  gap: clamp(40px, 7vw, 104px);
+  align-items: start;
+  margin-top: var(--space-10);
+}
+.stay-section {
+  margin-top: var(--space-12);
+  padding-top: var(--space-12);
+  border-top: 1px solid var(--c-line);
+}
+.page .stay-section h2,
+.page .st-nearby h2,
+.page .photo-group h2 {
+  margin: 0 0 var(--space-5);
+  font-family: var(--font-serif);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  letter-spacing: var(--track-serif);
+  line-height: 1.1;
+}
+
 /* Key facts */
 .st-highlights {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
-  gap: 6px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: var(--space-5) var(--space-6);
   margin: 0;
-  padding: 0 0 26px;
+  padding: 0;
   list-style: none;
-  border-bottom: 1px solid var(--c-line);
 }
 .st-highlights li {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
-  padding: 8px 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
 }
-.st-highlights li > span {
-  width: 40px;
-  height: 40px;
-  border-radius: var(--r-md);
-  display: grid;
-  place-items: center;
-  background: var(--c-tint);
-  color: var(--c-ink);
+.st-highlights svg {
+  stroke-width: 1.5;
+  color: var(--c-ink-muted);
 }
 .st-highlights b {
   display: block;
-  font-weight: 600;
-  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.45;
 }
 .st-highlights small {
   display: block;
   color: var(--c-muted);
-  font-size: 0.82rem;
+  font-size: 0.875rem;
+}
+
+/* Cancellation */
+.st-policy-name {
+  margin: 0 0 var(--space-3);
+  font-weight: 500;
+}
+.policy-ticks {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.policy-ticks li {
+  position: relative;
+  padding-left: 18px;
+  line-height: 1.55;
+  color: var(--c-ink-muted);
+}
+.policy-ticks li::before {
+  content: '';
+  position: absolute;
+  top: 0.7em;
+  left: 0;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--r-pill);
+  background: var(--c-line-strong);
+}
+.stay-map {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+.stay-map-canvas {
+  width: 100%;
+  height: clamp(280px, 34vw, 420px);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: var(--c-sunken);
+}
+
+/* All photos */
+.photo-group {
+  margin: var(--space-8) 0 var(--space-12);
+}
+.photo-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.photo-tile {
+  aspect-ratio: 3 / 2;
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--c-sunken);
+  cursor: zoom-in;
+}
+.photo-tile:nth-child(3n + 1) {
+  grid-column: 1 / -1;
+  aspect-ratio: 2 / 1;
 }
 
 /* Description */
 .st-desc p {
   margin: 0;
   max-width: 72ch;
-  font-size: 1.02rem;
-  line-height: 1.75;
-  color: var(--c-ink-soft);
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: var(--c-ink-muted);
   white-space: pre-line;
 }
 .st-desc-clamp {
@@ -147,9 +271,10 @@
   border: 0;
   background: none;
   font: inherit;
-  font-weight: 700;
+  font-weight: 500;
   color: var(--c-ink);
   text-decoration: underline;
+  text-underline-offset: 4px;
   cursor: pointer;
 }
 
@@ -169,21 +294,11 @@
 .st-area-card {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: var(--space-4);
   justify-self: stretch;
-  padding: 22px;
+  padding: var(--space-6);
   border-radius: var(--r-lg);
-  background: linear-gradient(135deg, var(--c-tint), var(--c-mint));
-  border: 1px solid var(--c-tint-line);
-}
-.st-area-card > span {
-  width: 48px;
-  height: 48px;
-  border-radius: var(--r-md);
-  display: grid;
-  place-items: center;
-  background: var(--c-surface);
-  color: var(--c-ink);
+  background: var(--c-surface-2);
 }
 .st-area-card b {
   display: block;
@@ -196,33 +311,32 @@
 /* Booking card */
 .st-book {
   position: sticky;
-  top: 92px;
+  top: calc(var(--hdr-h) + 24px);
 }
 .st-book-head {
   display: none;
 }
 .st-card {
   display: grid;
-  gap: 12px;
-  padding: 24px;
-  border-radius: var(--r-xl);
+  gap: var(--space-4);
+  padding: 28px;
   border: 1px solid var(--c-line);
+  border-radius: var(--r-xl);
   background: var(--c-surface);
   box-shadow: var(--shadow-md);
 }
 .st-card-price {
-  font-size: 1rem;
   color: var(--c-muted);
 }
 .st-card-price b {
-  font: 600 1.8rem/1.1 var(--display);
-  letter-spacing: -0.04em;
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: var(--track-tight);
   color: var(--c-ink);
 }
 .st-card-price small {
   display: block;
-  font-size: 0.8rem;
-  font-weight: 600;
+  font-size: 0.875rem;
 }
 .st-dates {
   display: grid;
@@ -240,8 +354,8 @@
 }
 .st-field {
   display: grid;
-  gap: 3px;
-  padding: 9px 12px;
+  gap: 2px;
+  padding: 11px 14px;
   border: 1px solid var(--c-line-strong);
   border-radius: var(--r-md);
   min-width: 0;
@@ -250,11 +364,8 @@
   box-shadow: inset 0 0 0 1.5px var(--c-ink);
 }
 .st-field small {
-  font-size: 0.68rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--c-ink);
+  font-size: 0.8125rem;
+  color: var(--c-muted);
 }
 .st-field input,
 .st-field select {
@@ -263,7 +374,7 @@
   padding: 0;
   background: transparent;
   font: inherit;
-  font-size: 0.92rem;
+  font-size: 1rem;
   color: var(--c-ink);
   min-width: 0;
   width: 100%;
@@ -354,25 +465,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  height: 52px;
+  height: var(--control-h-lg);
   border: 0;
-  border-radius: var(--r-md);
-  background: var(--c-accent-strong);
-  color: #fff;
+  border-radius: var(--r-pill);
+  background: var(--c-ink);
+  color: var(--c-white);
   font: inherit;
-  font-weight: 700;
-  font-size: 1rem;
+  font-weight: 600;
   cursor: pointer;
-  transition:
-    background 0.2s,
-    transform 0.1s;
+  transition: background var(--dur) var(--ease);
 }
 .st-reserve:hover:not(:disabled) {
-  background: var(--c-danger-rust);
-}
-.st-reserve:active:not(:disabled) {
-  transform: scale(0.98);
+  background: var(--c-ink-deep);
 }
 .st-reserve:disabled {
   background: var(--c-sunken);
@@ -380,46 +484,42 @@
   cursor: not-allowed;
 }
 .st-small {
-  margin: -4px 0 0;
+  margin: 0;
   text-align: center;
-  font-size: 0.8rem;
+  font-size: 0.875rem;
   color: var(--c-muted);
 }
 .st-policy {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 12px;
-  border-radius: var(--r-md);
-  background: var(--c-surface-2);
-  font-size: 0.82rem;
-  color: var(--c-ink-muted);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--c-line);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--c-muted);
   text-decoration: none;
 }
 .st-policy svg {
   flex: none;
-  margin-top: 1px;
-  color: var(--c-good);
+  margin-top: 2px;
 }
 .st-policy b {
+  font-weight: 500;
   color: var(--c-ink);
 }
-.st-policy:hover {
-  background: var(--c-surface-3);
+.st-policy:hover b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Error / not found */
 .st-problem {
   max-width: 520px;
-  margin: 40px auto;
-  padding: 36px;
+  margin: var(--space-16) auto;
   text-align: center;
-  border-radius: var(--r-xl);
-  border: 1px solid var(--c-line);
-  background: var(--c-surface);
 }
 .st-problem h1 {
-  font-size: 1.5rem;
   margin: 0 0 8px;
 }
 .st-problem p {
@@ -435,20 +535,13 @@
 
 /* More spaces nearby */
 .st-nearby {
-  margin-top: 64px;
-  padding-top: 40px;
-  border-top: 1px solid var(--c-line);
+  margin-top: var(--section-gap);
 }
 .st-nearby-head {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.st-page .st-nearby-head h2 {
-  margin: 0;
-  font-size: 1.4rem;
+  gap: var(--space-3);
 }
 .st-nearby-head a {
   display: inline-flex;
@@ -464,6 +557,9 @@
 }
 
 @media (max-width: 1000px) {
+  .stay-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .st-page {
     padding-bottom: 110px;
   }
@@ -477,19 +573,23 @@
     right: 0;
     bottom: 0;
     top: auto;
-    z-index: 81;
-    max-height: 92vh;
+    z-index: var(--z-modal);
+    max-height: 92dvh;
     overflow-y: auto;
     padding: 6px 16px calc(16px + env(safe-area-inset-bottom, 0px));
     border-radius: var(--r-xl) var(--r-xl) 0 0;
     background: var(--c-surface);
     box-shadow: var(--shadow-md);
-    animation: st-sheet 0.2s ease-out;
+    animation: st-sheet var(--dur-slow) var(--ease);
   }
   @keyframes st-sheet {
     from {
-      transform: translateY(24px);
-      opacity: 0.6;
+      transform: translateY(100%);
+    }
+  }
+  @keyframes st-fade {
+    from {
+      opacity: 0;
     }
   }
   .st-book.open .st-book-head {
@@ -518,23 +618,23 @@
     display: block;
     position: fixed;
     inset: 0;
-    z-index: 80;
-    background: rgba(13, 31, 28, 0.45);
+    z-index: var(--z-scrim);
+    background: rgb(16 28 25 / 0.45);
+    animation: st-fade var(--dur) var(--ease);
   }
   .st-bar {
     position: fixed;
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 70;
+    z-index: 45;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
     padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px));
-    background: var(--c-surface);
+    background: var(--c-bg);
     border-top: 1px solid var(--c-line);
-    box-shadow: 0 -10px 30px -18px rgba(16, 48, 44, 0.4);
   }
   .st-bar b {
     display: block;
@@ -549,13 +649,13 @@
   .st-bar button {
     flex: none;
     height: 46px;
-    padding: 0 20px;
+    padding: 0 26px;
     border: 0;
-    border-radius: var(--r-md);
-    background: var(--c-accent-strong);
-    color: #fff;
+    border-radius: var(--r-pill);
+    background: var(--c-ink);
+    color: var(--c-white);
     font: inherit;
-    font-weight: 700;
+    font-weight: 600;
     cursor: pointer;
   }
   .st-bar button:disabled {
@@ -566,15 +666,17 @@
 
 /* Phones: swipe through the photos instead of a squeezed mosaic. */
 @media (max-width: 760px) {
+  /* Edge to edge, like opening the door. */
   .st-page .mosaic {
     display: flex;
     gap: 0;
     height: auto;
-    aspect-ratio: 4 / 3;
+    aspect-ratio: 1;
+    margin-inline: calc(var(--gutter) * -1);
+    border-radius: 0;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
-    border-radius: var(--r-lg);
   }
   .st-page .mosaic::-webkit-scrollbar {
     display: none;
@@ -585,8 +687,15 @@
     flex: 0 0 100%;
     scroll-snap-align: start;
   }
+  .photo-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
   .st-head {
     align-items: flex-start;
+  }
+  .stay-section {
+    margin-top: var(--space-8);
+    padding-top: var(--space-8);
   }
   .st-actions {
     width: 100%;

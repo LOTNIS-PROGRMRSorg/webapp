@@ -143,7 +143,7 @@ export function Overview({ data, reload }: { data: HostEventOverview; reload: ()
                 {t.quantity != null ? ` / ${t.quantity}` : ' sold'}
               </b>
               <small>
-                {t.scanned} scanned{t.refunded ? ` · ${t.refunded} refunded` : ''}
+                {t.scanned} scanned{t.refunded ? `, ${t.refunded} refunded` : ''}
               </small>
             </div>
           );
@@ -188,7 +188,7 @@ export function Overview({ data, reload }: { data: HostEventOverview; reload: ()
           Scan results:{' '}
           {Object.entries(stats.scan_results)
             .map(([k, v]) => `${k.replace('_', ' ')} ${v}`)
-            .join(' · ')}
+            .join(', ')}
         </p>
       )}
       <h2 className="subsection-heading">Payout</h2>

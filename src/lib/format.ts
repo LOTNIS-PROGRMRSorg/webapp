@@ -46,7 +46,7 @@ export const policyLine = (
   const refund =
     pct >= 100 ? 'full refund of the stay' : pct <= 0 ? 'no refund of the stay' : `${pct}% of the stay refunded`;
   return tier.days_before_start <= 0
-    ? `Less than ${previous?.days_before_start ?? 1} day(s) before check-in: ${refund}`
+    ? `Less than ${previous?.days_before_start ?? 1} ${(previous?.days_before_start ?? 1) === 1 ? 'day' : 'days'} before check-in: ${refund}`
     : `${tier.days_before_start}+ days before check-in: ${refund}`;
 };
 

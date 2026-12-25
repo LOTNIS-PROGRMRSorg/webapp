@@ -3,52 +3,53 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Lotnis — Rent spaces, order food, book services &amp; organise events in Ghana</title>
+    <title>Lotnis: spaces, events, experiences and services in Ghana</title>
     <meta
       name="description"
-      content="Rent spaces today — rooms, homes, offices, garages and warehouses — with food, trusted service providers (plumbers, tour guides, photographers and more) and events coming next. One account, mobile-money payments, verified hosts across Ghana."
+      content="Spaces to rent, events to go to, experiences to try and people to hire, all across Ghana. Verified hosts, the full price up front, and payment by mobile money or card."
     />
     <meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1" />
     <link rel="canonical" href="https://lotnis.com/" />
-    <meta name="theme-color" content="#0e2f2b" />
+    <meta name="theme-color" content="#fcfbf8" />
     <meta name="application-name" content="Lotnis" />
     <meta name="format-detection" content="telephone=no" />
 
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/og-default.jpg" />
+    <link rel="icon" href="/favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="/favicon-16x16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.webmanifest" />
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
 
     <!-- Fonts load from Google; open the connections early so text paints sooner. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600;700&display=swap"
+    />
 
     <!-- Social previews and crawlers that don't run JavaScript read these defaults;
          each page then sets its own via the Seo component. -->
     <meta property="og:site_name" content="Lotnis" />
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_GH" />
-    <meta
-      property="og:title"
-      content="Lotnis — Rent spaces, order food, book services &amp; organise events in Ghana"
-    />
+    <meta property="og:title" content="Lotnis: spaces, events, experiences and services in Ghana" />
     <meta
       property="og:description"
-      content="Spaces, food, services and events in one place — verified providers, clear prices, mobile-money payments."
+      content="Spaces to rent, events to go to, experiences to try and people to hire, all across Ghana. Verified hosts, the full price up front, and payment by mobile money or card."
     />
     <meta property="og:url" content="https://lotnis.com/" />
     <meta property="og:image" content="https://lotnis.com/og-default.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A sunlit terracotta hallway — Lotnis, rent space in Ghana" />
+    <meta property="og:image:alt" content="A sunlit terracotta hallway" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta
-      name="twitter:title"
-      content="Lotnis — Rent spaces, order food, book services &amp; organise events in Ghana"
-    />
+    <meta name="twitter:title" content="Lotnis: spaces, events, experiences and services in Ghana" />
     <meta
       name="twitter:description"
-      content="Spaces, food, services and events in one place — verified providers, clear prices, mobile-money payments."
+      content="Spaces to rent, events to go to, experiences to try and people to hire, all across Ghana. Verified hosts, the full price up front, and payment by mobile money or card."
     />
     <meta name="twitter:image" content="https://lotnis.com/og-default.jpg" />
 
@@ -61,7 +62,7 @@
             "@id": "https://lotnis.com/#organization",
             "name": "Lotnis",
             "url": "https://lotnis.com",
-            "logo": "https://lotnis.com/favicon.svg",
+            "logo": "https://lotnis.com/android-chrome-512x512.png",
             "areaServed": { "@type": "Country", "name": "Ghana" }
           },
           {
@@ -86,65 +87,72 @@
   </head>
   <body>
     <div id="root">
-      <!-- Branded shell shown only while React is loading; React replaces this on mount. -->
-      <div
-        aria-label="Loading Lotnis"
-        role="status"
-        style="
-          min-height: 100vh;
-          display: grid;
-          place-items: center;
-          overflow: hidden;
-          background: #ffffff;
-          color: #173b37;
-          font-family: system-ui, sans-serif;
-        "
-      >
-        <div style="display: grid; justify-items: center; gap: 18px; padding: 24px; text-align: center">
-          <div
-            style="
-              display: grid;
-              place-items: center;
-              width: 52px;
-              height: 52px;
-              border-radius: 16px;
-              background: #173b37;
-              color: #fff;
-              font-size: 1.5rem;
-              font-weight: 700;
-              box-shadow: 0 12px 30px rgb(23 59 55 / 18%);
-            "
-          >
-            L
-          </div>
-          <div>
-            <strong style="display: block; font-size: 1.05rem">Lotnis</strong>
-            <span style="display: block; margin-top: 5px; color: #71817d; font-size: 0.9rem"
-              >Getting things ready…</span
-            >
-          </div>
-          <span style="width: 34px; height: 4px; overflow: hidden; border-radius: 99px; background: #dce5e1">
-            <span
-              style="
-                display: block;
-                width: 55%;
-                height: 100%;
-                border-radius: inherit;
-                background: #ed7256;
-                animation: lotnis-boot 1.1s ease-in-out infinite alternate;
-              "
-            />
-          </span>
-        </div>
+      <!-- Shown only until React mounts and replaces it. The mark puts itself together, then the pin keeps time.
+           PageLoader reuses these classes for page changes, so keep the two in step. -->
+      <div class="boot" role="status" aria-label="Loading Lotnis">
+        <svg class="lotnis-loader" viewBox="0 0 150 180" aria-hidden="true">
+          <path class="lm-wall" d="M0 46 L55 0 V126 L0 174 Z" />
+          <path class="lm-floor" d="M4 180 L57 135 H150 L110 180 Z" />
+          <path
+            class="lm-pin"
+            fill-rule="evenodd"
+            d="M95 59 C80 59 70 70 70 84 C70 99 95 125 95 125 C95 125 120 99 120 84 C120 70 110 59 95 59 Z M95 73 A11 11 0 1 0 95 95 A11 11 0 1 0 95 73 Z"
+          />
+        </svg>
       </div>
     </div>
     <style>
-      @keyframes lotnis-boot {
+      .boot {
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        min-height: 100svh;
+        background: #fcfbf8;
+      }
+      .lotnis-loader {
+        width: 62px;
+        overflow: visible;
+        fill: #28734f;
+      }
+      .lotnis-loader .lm-wall {
+        animation: lm-wall 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .lotnis-loader .lm-floor {
+        animation: lm-floor 0.6s 0.14s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .lotnis-loader .lm-pin {
+        transform-box: fill-box;
+        transform-origin: 50% 100%;
+        animation:
+          lm-pin 0.55s 0.34s cubic-bezier(0.34, 1.56, 0.64, 1) both,
+          lm-beat 1.4s 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+      }
+      @keyframes lm-wall {
         from {
-          transform: translateX(-80%);
+          opacity: 0;
+          transform: translateY(26px);
         }
-        to {
-          transform: translateX(160%);
+      }
+      @keyframes lm-floor {
+        from {
+          opacity: 0;
+          transform: translateX(-26px);
+        }
+      }
+      @keyframes lm-pin {
+        from {
+          opacity: 0;
+          transform: translateY(-34px);
+        }
+      }
+      @keyframes lm-beat {
+        50% {
+          transform: translateY(-12px);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .lotnis-loader * {
+          animation: none !important;
         }
       }
     </style>

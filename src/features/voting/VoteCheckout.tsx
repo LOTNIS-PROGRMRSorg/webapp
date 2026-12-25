@@ -1,11 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, Minus, Plus } from 'lucide-react';
+import { Minus, Plus } from 'lucide-react';
 import { AuthLink } from '@/features/auth/AuthModal';
 import { Link, useNavigate } from 'react-router-dom';
 import { getSession } from '@/lib/api';
 import { cedis, forgetPayment, payWithPaystack, rememberPayment } from '@/features/events/eventUi';
+import { PayTrust } from '@/components/checkout';
+import { paymentFailed } from '@/lib/paystack';
 import { eventApi, Quote } from '@/lib/api/events';
+import { QuoteSummary } from '@/features/events/public/detail/QuoteSummary';
 import { errText } from './votingShared';
+import '@/features/events/events.css';
 
 // ── Vote checkout (shared by the category page and the contestant page) ───────
 
@@ -25,6 +29,7 @@ export function VoteCheckout({
   const [name, setName] = useState('');
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [stage, setStage] = useState<'' | 'confirming'>('');
   const [error, setError] = useState('');
   const key = JSON.stringify(lines);
 
@@ -55,7 +60,7 @@ export function VoteCheckout({
   const pay = async () => {
     setError('');
     if (!/^\S+@\S+\.\S{2,}$/.test(email.trim())) {
-      setError('Enter your email — your vote receipt goes there.');
+      setError('Enter your email. Your receipt goes there.');
       return;
     }
     if (!agree) {
@@ -82,73 +87,54 @@ export function VoteCheckout({
         return;
       }
       rememberPayment(res.order_id, reference, res.access_token);
-      await eventApi.confirm(res.order_id, reference, res.access_token);
-      forgetPayment(res.order_id);
+      setStage('confirming');
+      try {
+        await eventApi.confirm(res.order_id, reference, res.access_token);
+        forgetPayment(res.order_id);
+      } catch (e) {
+        // Anything but a definite failure: the order page keeps checking, so nobody pays twice.
+        if (paymentFailed(e)) {
+          forgetPayment(res.order_id);
+          throw new Error('That payment didn’t go through and you haven’t been charged. You can try again.');
+        }
+      }
       navigate(`/orders/${res.order_id}?token=${res.access_token}`);
     } catch (e) {
       setError(errText(e, 'Something went wrong. Please try again.'));
     } finally {
       setBusy(false);
+      setStage('');
     }
   };
 
   return (
-    <div className="ev-checkout ev-votecart">
-      {quote ? (
-        <div className="ev-lines">
-          {quote.lines.map((l) => (
-            <div key={l.nominee}>
-              <span>
-                {l.votes} vote{(l.votes ?? 0) > 1 ? 's' : ''} · {l.nominee}
-              </span>
-              <b>{cedis(l.amount, quote.currency)}</b>
-            </div>
-          ))}
-          {quote.service_fee > 0 && (
-            <div>
-              <span>Lotnis service fee</span>
-              <b>{cedis(quote.service_fee, quote.currency)}</b>
-            </div>
-          )}
-          {quote.processing_fee > 0 && (
-            <div>
-              <span>Payment processing</span>
-              <b>{cedis(quote.processing_fee, quote.currency)}</b>
-            </div>
-          )}
-          <div className="ev-total">
-            <span>Total</span>
-            <b>{cedis(quote.total, quote.currency)}</b>
-          </div>
-        </div>
-      ) : (
-        <div className="muted-inline">Pricing your votes…</div>
-      )}
-      <div className="two">
-        <label className="fld">
-          Email <small>for your receipt</small>
-          <input
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            autoComplete="email"
-          />
-        </label>
-        <label className="fld">
-          Name <small>optional</small>
-          <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-        </label>
-      </div>
+    <div className="tk-details">
+      {quote ? <QuoteSummary quote={quote} /> : <p className="tk-empty">Working out your total…</p>}
+      <label className="fld">
+        <span>
+          Email <small>(for your receipt)</small>
+        </span>
+        <input
+          type="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          placeholder="you@example.com"
+          autoComplete="email"
+        />
+      </label>
+      <label className="fld">
+        <span>
+          Name <small>(optional)</small>
+        </span>
+        <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+      </label>
       {!session && (
-        <div className="notice">
-          <span>
-            No account needed. <AuthLink to="/">Sign in</AuthLink> to keep your receipts together.
-          </span>
-        </div>
+        <p className="tk-hint">
+          No account needed. <AuthLink to="/my-tickets">Sign in</AuthLink> to keep your receipts together.
+        </p>
       )}
       <label className="check">
-        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />{' '}
+        <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
         <span>
           I understand votes are final once paid and are only refunded if voting is cancelled. See the{' '}
           <Link to="/ticket-terms#voting" target="_blank">
@@ -162,16 +148,26 @@ export function VoteCheckout({
           {error}
         </div>
       )}
-      <div className="bk-actions">
-        <button className="button button-primary button-lg" disabled={busy || !quote} onClick={pay}>
-          {busy ? 'Working…' : quote ? `Pay ${cedis(quote.total, quote.currency)}` : 'Pay'} <ArrowRight size={18} />
+      <button
+        type="button"
+        className="button button-primary button-lg button-wide"
+        disabled={busy || !quote}
+        onClick={pay}
+      >
+        {busy
+          ? stage === 'confirming'
+            ? 'Confirming your payment…'
+            : 'Waiting for payment…'
+          : quote
+            ? `Pay ${cedis(quote.total, quote.currency)}`
+            : 'Pay'}
+      </button>
+      {onClear && (
+        <button type="button" className="button button-quiet button-wide" onClick={onClear} disabled={busy}>
+          Clear my votes
         </button>
-        {onClear && (
-          <button type="button" className="button button-quiet" onClick={onClear}>
-            Clear
-          </button>
-        )}
-      </div>
+      )}
+      <PayTrust />
     </div>
   );
 }
@@ -180,30 +176,38 @@ export function VoteStepper({
   value,
   onChange,
   label,
+  compact,
 }: {
   value: number;
   onChange: (n: number) => void;
   label: string;
+  compact?: boolean;
 }) {
   const clamp = (n: number) => Math.max(0, Math.min(10000, n));
   return (
-    <div className="ev-vote-ctl">
-      <div className="ev-stepper">
-        <button type="button" onClick={() => onChange(clamp(value - 1))} aria-label="Fewer votes">
+    <div className="vt-step">
+      <div className="qty">
+        <button
+          type="button"
+          onClick={() => onChange(clamp(value - 1))}
+          disabled={value === 0}
+          aria-label="Fewer votes"
+        >
           <Minus size={16} />
         </button>
         <input
           aria-label={label}
           inputMode="numeric"
           value={value}
+          onFocus={(e) => e.target.select()}
           onChange={(e) => onChange(clamp(Number(e.target.value.replace(/\D/g, '')) || 0))}
         />
         <button type="button" onClick={() => onChange(clamp(value + 1))} aria-label="More votes">
           <Plus size={16} />
         </button>
       </div>
-      <div className="ev-quick">
-        {[5, 10, 50, 100].map((k) => (
+      <div className="vt-quick">
+        {(compact ? [10, 50] : [10, 50, 100]).map((k) => (
           <button type="button" key={k} onClick={() => onChange(clamp(value + k))}>
             +{k}
           </button>

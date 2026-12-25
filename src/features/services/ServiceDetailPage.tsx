@@ -1,11 +1,12 @@
-import { BadgeCheck, BriefcaseBusiness, Languages, MapPin, Star, Tag, Truck, UserRound } from 'lucide-react';
+import { BadgeCheck, BriefcaseBusiness, Languages, type LucideIcon, MapPin, Star, Tag, Truck } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { HostCard } from '@/components/cards';
-import { emojiFor } from '@/components/maps/categoryIcons';
+import { Lightbox } from '@/components/gallery/Lightbox';
+import { CategoryIcon } from '@/components/maps/CategoryIcon';
 import { LazyMount } from '@/components/maps/LazyMount';
 import { MarkerMap } from '@/components/maps/MarkerMap';
-import { ErrorState, LoadingState } from '@/components/ui';
+import { ErrorState, Review } from '@/components/ui';
 import { ReportSection } from '@/features/reports/ReportSection';
 import { marketApi, UNIT_NOUN, type ServiceDetail } from '@/lib/api/market';
 import { money } from '@/lib/format';
@@ -23,8 +24,17 @@ export default function ServiceDetailPage() {
   const { id = '' } = useParams();
   const [s, setS] = useState<ServiceDetail | null>(null);
   const [error, setError] = useState('');
-  const [photo, setPhoto] = useState(0);
-  const track = useRef<HTMLDivElement>(null);
+  const [photo, setPhoto] = useState<number | null>(null);
+  const request = useRef<HTMLElement>(null);
+  const [formInView, setFormInView] = useState(false);
+  // Phones: the price bar steps aside while the request form is on screen.
+  useEffect(() => {
+    const el = request.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([entry]) => setFormInView(entry.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [s]);
   useTrackView('service', s?.id);
   useEffect(() => {
     if (s)
@@ -41,7 +51,7 @@ export default function ServiceDetailPage() {
     let active = true;
     setS(null);
     setError('');
-    setPhoto(0);
+    setPhoto(null);
     marketApi
       .detail(id)
       .then((service) => {
@@ -62,7 +72,7 @@ export default function ServiceDetailPage() {
     return (
       <div className="page">
         <Link className="back-link" to="/services">
-          ← All services
+          All services
         </Link>
         <ErrorState>{error}</ErrorState>
       </div>
@@ -70,11 +80,36 @@ export default function ServiceDetailPage() {
   if (!s)
     return (
       <div className="page">
-        <LoadingState />
+        <div className="skeleton-hero" aria-busy="true" />
       </div>
     );
 
   const hours = DAY.map((d, i) => ({ d, w: s.availability.filter((a) => a.weekday === i) }));
+  const goToRequest = () => request.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const canRequest = !s.is_owner && !s.is_paused;
+  const facts: Array<{ icon: LucideIcon; title: string; text?: string }> = [
+    ...(s.provider?.verified ? [{ icon: BadgeCheck, title: 'Verified provider' }] : []),
+    ...(s.travels_to_customer
+      ? [{ icon: Truck, title: 'Comes to you', text: `Up to ${s.service_radius_km} km from ${s.city || 'their base'}` }]
+      : []),
+    ...(s.works_at_own_place
+      ? [{ icon: MapPin, title: s.travels_to_customer ? 'Or go to them' : 'You go to them', text: s.city ?? undefined }]
+      : []),
+    ...(s.languages.length ? [{ icon: Languages, title: 'Speaks', text: s.languages.join(', ') }] : []),
+    ...(s.allow_negotiation
+      ? [{ icon: Tag, title: 'Open to offers', text: `Up to ${100 - s.min_offer_percent}% less` }]
+      : []),
+    ...(s.jobs_completed > 0
+      ? [
+          {
+            icon: BriefcaseBusiness,
+            title: `${s.jobs_completed} job${s.jobs_completed === 1 ? '' : 's'} done`,
+            text: 'Through Lotnis',
+          },
+        ]
+      : []),
+  ];
+
   return (
     <div className="page svc-detail">
       <Seo
@@ -84,7 +119,7 @@ export default function ServiceDetailPage() {
         image={s.photos[0]}
       />
       <Link className="back-link" to="/services">
-        ← All services
+        All services
       </Link>
       {s.is_paused && (
         <div className="callout callout-warn">
@@ -94,100 +129,84 @@ export default function ServiceDetailPage() {
           </div>
         </div>
       )}
-      <header className="svc-detail-header">
-        <div className="svc-detail-top">
-          <span className="eyebrow">
-            {emojiFor(s.category?.icon)} {s.category?.name ?? 'Service'}
-          </span>
-          <ShareMenu
-            url={`${SITE_URL}/services/${s.id}`}
-            title={s.title}
-            text={`${s.title}${s.city ? ` in ${s.city}` : ''} on Lotnis`}
-            heading="Share this service"
-            label="Share"
-          />
+      <header className="svc-head">
+        <div>
+          <h1>{s.title}</h1>
+          <p className="svc-meta">
+            <span>{s.category?.name ?? 'Service'}</span>
+            <span>{s.city || 'Ghana'}</span>
+            {s.rating != null && (
+              <span className="svc-rate">
+                <Star size={14} fill="currentColor" aria-hidden="true" /> {s.rating.toFixed(1)}
+                <small>
+                  ({s.review_count} {s.review_count === 1 ? 'review' : 'reviews'})
+                </small>
+              </span>
+            )}
+          </p>
         </div>
-        <h1>{s.title}</h1>
-        <p className="svc-meta">
-          <span>
-            <MapPin size={15} /> {s.city || 'Ghana'} · covers {s.service_radius_km} km
-          </span>
-          {s.rating != null && (
-            <span>
-              <Star size={14} fill="currentColor" /> {s.rating.toFixed(1)} ({s.review_count})
-            </span>
-          )}
-          {s.jobs_completed > 0 && (
-            <span>
-              {s.jobs_completed} job{s.jobs_completed === 1 ? '' : 's'} done on Lotnis
-            </span>
-          )}
-        </p>
-        {!s.is_owner && !s.is_paused && (
-          <a className="button button-primary svc-mobile-request" href="#request-service">
-            Check availability
-          </a>
-        )}
+        <ShareMenu
+          url={`${SITE_URL}/services/${s.id}`}
+          title={s.title}
+          text={`${s.title}${s.city ? ` in ${s.city}` : ''} on Lotnis`}
+          heading="Share this service"
+          label="Share"
+        />
       </header>
 
-      <div className="svc-layout">
-        <div className="svc-main">
-          <div className={`svc-gallery${s.photos.length > 1 ? ' has-thumbs' : ''}`}>
-            <div className="svc-hero-wrap">
-              {s.photos.length ? (
-                <div
-                  className="svc-hero-track"
-                  ref={track}
-                  onScroll={(e) => {
-                    const el = e.currentTarget;
-                    setPhoto(Math.round(el.scrollLeft / el.clientWidth));
-                  }}
-                >
-                  {s.photos.map((src, i) => (
-                    <img
-                      key={`${src}-${i}`}
-                      className="svc-hero"
-                      src={src}
-                      alt={`${s.title}, photo ${i + 1} of ${s.photos.length}`}
-                      loading={i === 0 ? 'eager' : 'lazy'}
-                    />
-                  ))}
-                </div>
-              ) : (
-                <div className="svc-hero svc-hero-ph">
-                  <span>{emojiFor(s.category?.icon)}</span>
-                  <small>No photos provided yet</small>
-                </div>
-              )}
-              {s.photos.length > 1 && (
-                <span className="svc-photo-count">
-                  {photo + 1} / {s.photos.length}
-                </span>
-              )}
-            </div>
-            {s.photos.length > 1 && (
-              <div className="svc-thumbs" role="group" aria-label="Service photos">
-                {s.photos.map((p, i) => (
-                  <button
-                    key={`${p}-${i}`}
-                    type="button"
-                    className={i === photo ? 'on' : ''}
-                    onClick={() => track.current?.scrollTo({ left: i * track.current.clientWidth, behavior: 'smooth' })}
-                    aria-label={`Show photo ${i + 1} of ${s.photos.length}`}
-                    aria-pressed={i === photo}
-                  >
-                    <img src={p} alt="" loading="lazy" />
-                  </button>
-                ))}
-              </div>
-            )}
+      <div className={`svc-photos svc-photos-${Math.min(s.photos.length, 3)}`}>
+        {s.photos.length ? (
+          s.photos.map((src, i) => (
+            <button
+              key={`${src}-${i}`}
+              type="button"
+              onClick={() => setPhoto(i)}
+              aria-label={`Open photo ${i + 1} of ${s.photos.length}`}
+            >
+              <img src={src} alt={i === 0 ? s.title : ''} loading={i === 0 ? 'eager' : 'lazy'} />
+            </button>
+          ))
+        ) : (
+          <div className="svc-nophoto">
+            <CategoryIcon icon={s.category?.icon} size={44} />
           </div>
+        )}
+        {s.photos.length > 3 && (
+          <button type="button" className="svc-allphotos" onClick={() => setPhoto(0)}>
+            All {s.photos.length} photos
+          </button>
+        )}
+      </div>
+      {photo != null && (
+        <Lightbox
+          images={s.photos.map((url, i) => ({ url, alt: `${s.title}, photo ${i + 1}` }))}
+          index={photo}
+          onIndex={setPhoto}
+          onClose={() => setPhoto(null)}
+        />
+      )}
+
+      <div className="svc-layout">
+        <div>
+          {facts.length > 0 && (
+            <ul className="svc-facts">
+              {facts.map(({ icon: Icon, title, text }) => (
+                <li key={title}>
+                  <Icon size={20} strokeWidth={1.5} aria-hidden="true" />
+                  <span>
+                    <b>{title}</b>
+                    {text && <small>{text}</small>}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
 
           <section className="svc-section">
             <h2>About this service</h2>
             <p className="svc-desc">{s.description}</p>
             {s.tags.length > 0 && (
-              <ul className="fact-chips">
+              <ul className="svc-tags">
                 {s.tags.map((t) => (
                   <li key={t}>
                     <Link to={`/services?q=${encodeURIComponent(t)}`}>{t}</Link>
@@ -197,96 +216,38 @@ export default function ServiceDetailPage() {
             )}
           </section>
 
-          <section className="svc-section">
-            <h2>Service at a glance</h2>
-            <ul className="svc-facts">
-              <li>
-                {s.provider?.verified ? <BadgeCheck size={19} /> : <UserRound size={19} />}
-                <span>
-                  <b>Provider</b>
-                  <small>{s.provider?.verified ? 'Verified provider' : 'Provider on Lotnis'}</small>
-                </span>
-              </li>
-              {(s.travels_to_customer || s.works_at_own_place) && (
-                <li>
-                  {s.travels_to_customer ? <Truck size={19} /> : <MapPin size={19} />}
-                  <span>
-                    <b>Service location</b>
-                    <small>
-                      {s.travels_to_customer ? 'Travels to you' : ''}
-                      {s.travels_to_customer && s.works_at_own_place ? ' · ' : ''}
-                      {s.works_at_own_place ? 'Works from their own place' : ''}
-                    </small>
-                  </span>
-                </li>
-              )}
-              {s.languages.length > 0 && (
-                <li>
-                  <Languages size={19} />
-                  <span>
-                    <b>Languages</b>
-                    <small>{s.languages.join(', ')}</small>
-                  </span>
-                </li>
-              )}
-              <li>
-                <Tag size={19} />
-                <span>
-                  <b>Pricing</b>
-                  <small>
-                    {money(s.currency, s.rate)} per {UNIT_NOUN[s.pricing_unit]}
-                    {s.allow_negotiation ? ` — open to offers (up to ${100 - s.min_offer_percent}% less)` : ''}
-                  </small>
-                </span>
-              </li>
-              {s.jobs_completed > 0 && (
-                <li>
-                  <BriefcaseBusiness size={19} />
-                  <span>
-                    <b>Experience on Lotnis</b>
-                    <small>
-                      {s.jobs_completed} completed job{s.jobs_completed === 1 ? '' : 's'}
-                    </small>
-                  </span>
-                </li>
-              )}
-            </ul>
-          </section>
+          {s.provider && (
+            <section className="svc-section">
+              <h2>Who you’ll hire</h2>
+              <HostCard
+                host={{
+                  id: s.provider.id,
+                  name: s.provider.name,
+                  verified: s.provider.verified,
+                  since: s.provider.since,
+                }}
+                label="Offered by"
+              />
+            </section>
+          )}
 
-          <section className="svc-section">
-            <h2>Provider</h2>
-            <HostCard
-              host={
-                s.provider
-                  ? { id: s.provider.id, name: s.provider.name, verified: s.provider.verified, since: s.provider.since }
-                  : null
-              }
-              label="Offered by"
-            />
-          </section>
-
-          <section className="svc-section">
-            <h2>When they work</h2>
-            {s.availability.length === 0 ? (
-              <p className="muted-inline">
-                The provider has not listed working hours. Check the request form for available times.
-              </p>
-            ) : (
-              <ul className="svc-hours">
+          {s.availability.length > 0 && (
+            <section className="svc-section">
+              <h2>When they work</h2>
+              <dl className="svc-hours">
                 {hours.map(({ d, w }) => (
-                  <li key={d}>
-                    <span>{d}</span>
-                    <b>
+                  <div key={d} className={w.length ? undefined : 'is-closed'}>
+                    <dt>{d}</dt>
+                    <dd>
                       {w.length
-                        ? w.map((x) => `${x.start_time.slice(0, 5)}–${x.end_time.slice(0, 5)}`).join(', ')
+                        ? w.map((x) => `${x.start_time.slice(0, 5)} – ${x.end_time.slice(0, 5)}`).join(', ')
                         : 'Closed'}
-                    </b>
-                  </li>
+                    </dd>
+                  </div>
                 ))}
-              </ul>
-            )}
-            <p className="muted-inline">Times are Ghana time. Pick a free time in the box to ask for it.</p>
-          </section>
+              </dl>
+            </section>
+          )}
 
           {s.latitude != null && s.longitude != null && (
             <section className="svc-section">
@@ -318,46 +279,38 @@ export default function ServiceDetailPage() {
             </section>
           )}
 
-          <section className="svc-section">
-            <h2>
-              Reviews{' '}
-              {s.review_count > 0 && (
-                <small>
-                  {s.rating?.toFixed(1)} · {s.review_count}
-                </small>
+          {s.reviews.length > 0 && (
+            <section className="svc-section">
+              <h2>Reviews</h2>
+              {s.rating != null && (
+                <p className="review-sum">
+                  <Star size={18} fill="currentColor" aria-hidden="true" /> <b>{s.rating.toFixed(1)}</b>
+                  <span>
+                    from {s.review_count} paid job{s.review_count === 1 ? '' : 's'}
+                  </span>
+                </p>
               )}
-            </h2>
-            {s.reviews.length === 0 ? (
-              <p className="muted-inline">No reviews yet. Reviews come from people who paid for a job here.</p>
-            ) : (
-              s.reviews.map((r) => (
-                <article className="svc-review" key={r.id}>
-                  <div>
-                    <b>{r.reviewer}</b>{' '}
-                    <span className="ev-stars">
-                      {'★'.repeat(r.rating)}
-                      <i>{'★'.repeat(5 - r.rating)}</i>
-                    </span>{' '}
-                    <small>{new Date(r.created_at).toLocaleDateString('en-GH', { dateStyle: 'medium' })}</small>
-                  </div>
-                  {r.comment && <p>{r.comment}</p>}
-                  {r.host_reply && (
-                    <p className="svc-reply">
-                      <b>Reply from the provider:</b> {r.host_reply}
-                    </p>
-                  )}
-                </article>
-              ))
-            )}
-          </section>
-          <ReportSection kind="service" target={{ service_id: s.id }} subject={s.title} />
+              {s.reviews.map((r) => (
+                <Review
+                  key={r.id}
+                  name={r.reviewer}
+                  date={new Date(r.created_at).toLocaleDateString('en-GH', { dateStyle: 'medium' })}
+                  rating={r.rating}
+                  reply={r.host_reply}
+                  replyFrom="Reply from the provider"
+                >
+                  {r.comment}
+                </Review>
+              ))}
+            </section>
+          )}
         </div>
 
-        <aside className="svc-side">
+        <aside className="svc-side" ref={request}>
           {s.is_owner ? (
             <div className="svc-ask">
-              <p>This is your service.</p>
-              <Link className="button button-primary" to={`/host/services/${s.id}/edit`}>
+              <h2>This is your service</h2>
+              <Link className="button button-secondary" to={`/host/services/${s.id}/edit`}>
                 Edit it
               </Link>
             </div>
@@ -366,6 +319,18 @@ export default function ServiceDetailPage() {
           )}
         </aside>
       </div>
+      <ReportSection kind="service" target={{ service_id: s.id }} subject={s.title} />
+      {canRequest && (
+        <div className="svc-dock" data-hidden={formInView || undefined}>
+          <div>
+            <b>{money(s.currency, s.rate)}</b>
+            <small>per {UNIT_NOUN[s.pricing_unit]}</small>
+          </div>
+          <button type="button" className="button button-primary" onClick={goToRequest} tabIndex={formInView ? -1 : 0}>
+            Pick a time
+          </button>
+        </div>
+      )}
     </div>
   );
 }

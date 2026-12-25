@@ -1,0 +1,142 @@
+/* Rows of cards, and the skeleton every card shares while loading. */
+.rail {
+  --rail-cols: 6;
+  --rail-gap: clamp(12px, 1.3vw, 20px);
+  min-width: 0;
+}
+.rail-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-4) var(--space-6);
+  margin-bottom: clamp(12px, 1.4vw, 20px);
+}
+.rail .rail-head h2 {
+  margin: 0;
+  font: 500 clamp(1.5rem, 1.3rem + 0.8vw, 2.125rem) / 1.12 var(--font-serif);
+  letter-spacing: var(--track-serif);
+}
+.rail-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex: none;
+}
+.rail-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--c-ink);
+  font-size: var(--text-base);
+  font-weight: 500;
+  white-space: nowrap;
+}
+.rail-all svg {
+  transition: transform var(--dur) var(--ease);
+}
+.rail-all:hover svg {
+  transform: translateX(4px);
+}
+.rail-arrows {
+  display: flex;
+  gap: var(--space-2);
+}
+.rail-arrows button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 1px solid var(--c-line-strong);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--c-ink);
+  transition:
+    background-color var(--dur) var(--ease),
+    border-color var(--dur) var(--ease),
+    opacity var(--dur) var(--ease);
+}
+.rail-arrows button:hover:not(:disabled) {
+  border-color: var(--c-ink);
+  background: var(--c-white);
+}
+.rail-arrows button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.rail-track {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: calc((100% - (var(--rail-cols) - 1) * var(--rail-gap)) / var(--rail-cols));
+  gap: var(--rail-gap);
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  overscroll-behavior-x: contain;
+}
+.rail-track::-webkit-scrollbar {
+  display: none;
+}
+.rail-track > * {
+  min-width: 0;
+  scroll-snap-align: start;
+}
+@media (max-width: 1240px) {
+  .rail {
+    --rail-cols: 5;
+  }
+}
+@media (max-width: 1000px) {
+  .rail {
+    --rail-cols: 4;
+  }
+}
+/* Phones and small tablets: two and a bit cards, bleeding off the edge to show there is more. */
+@media (max-width: 760px) {
+  .rail-arrows {
+    display: none;
+  }
+  .rail-head {
+    align-items: baseline;
+  }
+  .rail-track {
+    grid-auto-columns: clamp(148px, 43vw, 200px);
+    margin-inline: calc(var(--gutter) * -1);
+    padding-inline: var(--gutter);
+    scroll-padding-inline: var(--gutter);
+  }
+}
+
+.card-skel {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+.card-skel i,
+.card-skel b {
+  display: block;
+  border-radius: var(--r-xs);
+  background: linear-gradient(100deg, var(--c-surface-3) 30%, var(--c-surface-2) 50%, var(--c-surface-3) 70%);
+  background-size: 220% 100%;
+  animation: card-shimmer 1.6s linear infinite;
+}
+.card-skel i {
+  aspect-ratio: var(--ratio-card);
+  margin-bottom: 6px;
+  border-radius: var(--r-lg);
+}
+.card-skel b {
+  width: 68%;
+  height: 14px;
+}
+.card-skel b + b {
+  width: 42%;
+}
+@keyframes card-shimmer {
+  from {
+    background-position: 160% 0;
+  }
+  to {
+    background-position: -60% 0;
+  }
+}

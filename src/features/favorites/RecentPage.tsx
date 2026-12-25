@@ -1,10 +1,12 @@
-import { Clock } from 'lucide-react';
+import { Image as ImageIcon } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { PillTabs } from '@/components/tabs';
 import { useState } from 'react';
+import { PageHeader } from '@/components/ui';
+import '@/components/cards/cards.css';
 import { Seo } from '@/lib/seo/seo';
 import { useRecentSpaces } from '@/features/stays/explore/spaceMemory';
-import { priceOf } from '@/features/stays/explore/SpaceCard';
+import { priceOf } from '@/features/stays/explore/spacePrice';
 import { useRecentItems } from './recentItems';
 import './recent.css';
 
@@ -42,42 +44,53 @@ export function RecentPage() {
     })),
   ];
   const shown = tab === 'all' ? all : all.filter((i) => i.tab === tab);
-  const count = (t: Tab) => all.filter((i) => i.tab === t).length;
+  const tabs = (
+    [
+      ['all', 'All'],
+      ['spaces', 'Spaces'],
+      ['events', 'Events'],
+      ['services', 'Services'],
+    ] as Array<[Tab, string]>
+  )
+    .filter(([key]) => key === 'all' || all.some((i) => i.tab === key))
+    .map(([key, label]) => ({ key, label }));
 
   return (
-    <div className="page recent-page">
+    <div className="page">
       <Seo title="Recently viewed" description="Spaces, events and services you looked at on Lotnis." noindex />
-      <header className="recent-head">
-        <h1>Recently viewed</h1>
-        <Link to="/favorites">Favourites</Link>
-      </header>
-      <PillTabs
-        label="Recently viewed by service"
-        value={tab}
-        onChange={setTab}
-        tabs={[
-          { key: 'all' as Tab, label: 'All', count: all.length },
-          { key: 'spaces' as Tab, label: 'Spaces', count: count('spaces') },
-          { key: 'events' as Tab, label: 'Events', count: count('events') },
-          { key: 'services' as Tab, label: 'Services', count: count('services') },
-        ]}
-      />
+      <PageHeader title="Recently viewed" />
+      {tabs.length > 2 && <PillTabs label="Recently viewed, by kind" value={tab} onChange={setTab} tabs={tabs} />}
       {shown.length ? (
         <div className="recent-grid">
           {shown.map((i) => (
-            <Link key={i.key} to={i.href} className="recent-card">
-              {i.image ? <img src={i.image} alt="" loading="lazy" /> : <span className="recent-noimg" />}
-              <small>{i.label}</small>
-              <b>{i.title}</b>
-              {i.meta && <span>{i.meta}</span>}
-            </Link>
+            <article key={i.key} className="card">
+              <div className="card-media">
+                {i.image ? (
+                  <img src={i.image} alt="" loading="lazy" />
+                ) : (
+                  <span className="card-ph">
+                    <ImageIcon size={28} strokeWidth={1.4} aria-hidden="true" />
+                  </span>
+                )}
+              </div>
+              <div className="card-body">
+                <h3>
+                  <Link className="card-link" to={i.href}>
+                    {i.title}
+                  </Link>
+                </h3>
+                <p>{[i.label, i.meta].filter(Boolean).join(', ')}</p>
+              </div>
+            </article>
           ))}
         </div>
       ) : (
-        <div className="empty-state">
-          <Clock size={28} aria-hidden="true" />
+        <div className="list-empty">
           <h2>Nothing viewed yet</h2>
-          <p>Spaces, events and services you open will show up here.</p>
+          <p>Spaces, events and services you open show up here, on this device only.</p>
+          <Link className="button button-secondary" to="/explore">
+            Start looking
+          </Link>
         </div>
       )}
     </div>

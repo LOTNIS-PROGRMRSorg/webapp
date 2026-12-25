@@ -14,13 +14,13 @@ export function Pager({
   return (
     <div className="pager">
       <button className="chip" disabled={page <= 1} onClick={() => onPage(page - 1)}>
-        ← Prev
+        Prev
       </button>
       <span className="muted-inline">
-        Page {page} of {pages} · {total} total
+        Page {page} of {pages}
       </span>
       <button className="chip" disabled={page >= pages} onClick={() => onPage(page + 1)}>
-        Next →
+        Next
       </button>
     </div>
   );

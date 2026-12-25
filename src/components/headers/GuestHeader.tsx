@@ -1,33 +1,38 @@
 import { useEffect, useRef, useState } from 'react';
 import { Menu, X } from 'lucide-react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import type { AuthUser } from '@/types';
 import { api } from '@/lib/api';
+import { Logo } from '@/components/brand/Logo';
 import { AuthLink, useAuthModal } from '@/features/auth/AuthModal';
 import { NotificationBell } from '@/features/account/notifications';
+import { T } from '@/components/motion';
 import { lineByKey, type LineKey } from '@/lib/lines';
 
-// "Soon" follows each line's status in lib/lines.ts, so launching a line there updates the header too.
-const isSoon = (key: LineKey) => lineByKey(key).status === 'soon';
-const tabs: Array<{ key: LineKey; to: string; label: string }> = [
-  { key: 'spaces', to: '/explore', label: 'Spaces' },
-  { key: 'events', to: '/events', label: 'Events' },
-  { key: 'services', to: '/services', label: 'Services' },
-  { key: 'food', to: '/food', label: 'Food' },
-];
+// The bar only offers what can be booked today; a line joins it when its status in lib/lines.ts goes live.
+const tabs = (
+  [
+    { key: 'spaces', to: '/explore', label: 'Spaces' },
+    { key: 'events', to: '/events', label: 'Events' },
+    { key: 'experiences', to: '/experiences', label: 'Experiences' },
+    { key: 'services', to: '/services', label: 'Services' },
+    { key: 'food', to: '/food', label: 'Food' },
+  ] as Array<{ key: LineKey; to: string; label: string }>
+).filter((tab) => lineByKey(tab.key).status === 'live');
 
 const NavLinks = ({ className }: { className: string }) => (
   <>
     {tabs.map((tab) => (
       <NavLink key={tab.key} to={tab.to} className={className}>
         {tab.label}
-        {isSoon(tab.key) && <span className="hdr-soon">Soon</span>}
       </NavLink>
     ))}
   </>
 );
 
-/** The website header: brand, the four lines, hosting, and the account menu. Static — no motion. */
+/** The website header: brand, the live lines, hosting, and one account menu. */
 export function GuestHeader({ session, onSignOut }: { session: AuthUser | null; onSignOut: () => void }) {
   const { pathname } = useLocation();
   const { openSignIn } = useAuthModal();
@@ -40,7 +45,7 @@ export function GuestHeader({ session, onSignOut }: { session: AuthUser | null; 
   const overlay = isHome && !scrolled && !menuOpen;
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 40);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
@@ -84,7 +89,7 @@ export function GuestHeader({ session, onSignOut }: { session: AuthUser | null; 
     <header className={['hdr', isHome && 'hdr-home', overlay && 'hdr-overlay'].filter(Boolean).join(' ')}>
       <div className="hdr-inner">
         <Link className="brand" to="/" aria-label="Lotnis home">
-          <span className="brand-mark">L</span>lotnis
+          <Logo />
         </Link>
 
         <nav className="hdr-nav" aria-label="Main">
@@ -131,45 +136,55 @@ export function GuestHeader({ session, onSignOut }: { session: AuthUser | null; 
             </>
           )}
 
-          {menuOpen && (
-            <div className="hdr-menu" id="hdr-menu">
-              <nav className="hdr-menu-tabs" aria-label="Main">
-                <NavLinks className="hdr-menu-link" />
-                <hr />
-              </nav>
-              {session && <span className="hdr-menu-who">{session.email}</span>}
-              <AuthLink to={hostLink}>{hostLabel}</AuthLink>
-              {session ? (
-                <>
+          <AnimatePresence>
+            {menuOpen && (
+              <m.div
+                className="hdr-menu"
+                id="hdr-menu"
+                initial={{ opacity: 0, y: -6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -6 }}
+                transition={T.fast}
+              >
+                <nav className="hdr-menu-tabs" aria-label="Main">
+                  <NavLinks className="hdr-menu-link" />
                   <hr />
-                  <Link to="/trips">My trips</Link>
-                  <Link to="/my-tickets">My tickets</Link>
-                  <Link to="/favorites">Favourites</Link>
-                  <Link to="/notifications">Notifications</Link>
-                  <Link to="/transactions">Transactions</Link>
-                  <hr />
-                  <button type="button" onClick={onSignOut}>
-                    Sign out
-                  </button>
-                </>
-              ) : (
-                <>
-                  <Link to="/how-it-works">How it works</Link>
-                  <hr />
-                  <button
-                    type="button"
-                    className="hdr-menu-primary"
-                    onClick={() => {
-                      setMenuOpen(false);
-                      openSignIn();
-                    }}
-                  >
-                    Sign in
-                  </button>
-                </>
-              )}
-            </div>
-          )}
+                </nav>
+                {session && <span className="hdr-menu-who">{session.email}</span>}
+                <AuthLink to={hostLink}>{hostLabel}</AuthLink>
+                {session ? (
+                  <>
+                    <hr />
+                    <Link to="/trips">My trips</Link>
+                    <Link to="/my-tickets">My tickets</Link>
+                    <Link to="/favorites">Favourites</Link>
+                    <Link to="/notifications">Notifications</Link>
+                    <Link to="/jobs">Service requests</Link>
+                    <Link to="/transactions">Payments</Link>
+                    <hr />
+                    <button type="button" onClick={onSignOut}>
+                      Sign out
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link to="/how-it-works">How it works</Link>
+                    <hr />
+                    <button
+                      type="button"
+                      className="hdr-menu-primary"
+                      onClick={() => {
+                        setMenuOpen(false);
+                        openSignIn();
+                      }}
+                    >
+                      Sign in
+                    </button>
+                  </>
+                )}
+              </m.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </header>

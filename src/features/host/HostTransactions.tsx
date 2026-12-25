@@ -1,3 +1,4 @@
+import { tidyDetail } from '@/lib/dates';
 import { PillTabs } from '@/components/tabs';
 import { useEffect, useState } from 'react';
 import { cedis, fmtDate } from '@/features/events/eventUi';
@@ -37,7 +38,7 @@ export function HostTransactions() {
   return (
     <section className="host-page">
       <Seo title="Transactions" description="Your transactions" noindex />
-      <PageHeader eyebrow="Transactions" title="Every sale, across everything" />
+      <PageHeader title="Every sale, across everything" />
       <p className="lead">
         Stays, event tickets and votes in one list: what the guest paid, Lotnis's fee, and what you receive.
       </p>
@@ -69,8 +70,8 @@ export function HostTransactions() {
                 <strong>{r.title}</strong>
                 <p>
                   {r.service_label}
-                  {r.detail ? ` · ${r.detail}` : ''} · {r.created_at ? fmtDate(r.created_at) : ''}
-                  {r.refunded_amount ? ` · ${cedis(r.refunded_amount, r.currency)} refunded` : ''}
+                  {r.detail ? `, ${tidyDetail(r.detail)}` : ''}, {r.created_at ? fmtDate(r.created_at) : ''}
+                  {r.refunded_amount ? `, ${cedis(r.refunded_amount, r.currency)} refunded` : ''}
                 </p>
               </div>
               <div className="host-tx-fig">

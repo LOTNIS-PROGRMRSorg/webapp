@@ -63,7 +63,7 @@ export function HostEventManage() {
     return (
       <section className="host-page">
         <Link className="back-link" to="/host/events">
-          ← Your events
+          Your events
         </Link>
         <div className="error-state">{error}</div>
       </section>
@@ -80,9 +80,9 @@ export function HostEventManage() {
     <section className="host-page ev-manage">
       <Seo title={ev.title} description="Manage event" noindex />
       <Link className="back-link" to="/host/events">
-        ← Your events
+        Your events
       </Link>
-      <PageHeader eyebrow="Event" title={ev.title}>
+      <PageHeader title={ev.title}>
         <div className="form-actions">
           <EventStatusPill status={ev.status} />
           {ev.status === 'published' && (
@@ -98,7 +98,7 @@ export function HostEventManage() {
         </div>
       </PageHeader>
       <p className="muted-inline">
-        {fmtDateTime(ev.starts_at)} → {fmtDateTime(ev.ends_at)} · {ev.venue_name}, {ev.city}
+        {fmtDateTime(ev.starts_at)} to {fmtDateTime(ev.ends_at)}, {ev.venue_name}, {ev.city}
       </p>
       <StatusBanner data={data} reload={reload} />
       <PillTabs

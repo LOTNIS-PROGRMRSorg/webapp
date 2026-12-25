@@ -74,9 +74,9 @@ export function AttendeesTab({ id }: { id: string }) {
                 <div>
                   <strong>{t.holder_name || t.holder_email}</strong>
                   <p>
-                    {t.ticket_type?.name} · <code>{t.code}</code>
-                    {t.holder_email !== t.order?.buyer_email ? ` · bought by ${t.order?.buyer_email}` : ''}
-                    {t.used_at ? ` · in at ${fmtDateTime(t.used_at)}${t.gate?.name ? ` (${t.gate.name})` : ''}` : ''}
+                    {t.ticket_type?.name}, <code>{t.code}</code>
+                    {t.holder_email !== t.order?.buyer_email ? `, bought by ${t.order?.buyer_email}` : ''}
+                    {t.used_at ? `, in at ${fmtDateTime(t.used_at)}${t.gate?.name ? ` (${t.gate.name})` : ''}` : ''}
                   </p>
                 </div>
                 <TicketStatusPill status={t.status} />

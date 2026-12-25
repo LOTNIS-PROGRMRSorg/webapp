@@ -9,7 +9,7 @@ export function HostNotifications() {
 export function HostComingSoon({ title, text }: { title: string; text: string }) {
   return (
     <section className="host-page">
-      <PageHeader eyebrow="Coming soon" title={title} />
+      <PageHeader title={title} />
       <p className="lead">{text}</p>
       <div className="placeholder-columns">
         <div>

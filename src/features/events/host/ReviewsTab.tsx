@@ -47,7 +47,7 @@ export function ReviewsTab({ id }: { id: string }) {
                   {'☆'.repeat(5 - r.rating)} {r.reviewer_name || 'Attendee'}
                 </strong>
                 <p>
-                  {r.comment || 'No comment'} · {fmtDate(r.created_at)}
+                  {r.comment || 'No comment'}, {fmtDate(r.created_at)}
                 </p>
                 {r.host_reply && <small>Your reply: {r.host_reply}</small>}
               </div>

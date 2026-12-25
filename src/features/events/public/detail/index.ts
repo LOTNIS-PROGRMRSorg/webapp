@@ -1,7 +1,7 @@
 export { EventHero } from './EventHero';
 export { EventNotices } from './EventNotices';
 export { AboutSection } from './AboutSection';
-export { EventSidebar } from './EventSidebar';
+export { GoodToKnow } from './GoodToKnow';
 export { ReviewsSection } from './ReviewsSection';
 export { TicketCard } from './TicketCard';
 export { QuoteSummary } from './QuoteSummary';

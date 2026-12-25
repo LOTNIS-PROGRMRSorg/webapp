@@ -2,7 +2,6 @@ import './myservices.css';
 import { Check, Clock, MapPin, Tag, Wallet } from 'lucide-react';
 import { FormEvent, useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { emojiFor } from '@/components/maps/categoryIcons';
 import {
   emptyLocation,
   LocationPicker,
@@ -317,12 +316,9 @@ export default function ServiceForm() {
   return (
     <section className="host-page host-form-page">
       <Link className="back-link" to="/host/services">
-        ← My services
+        My services
       </Link>
-      <PageHeader
-        eyebrow={editing ? 'Edit service' : 'New service'}
-        title={editing ? (existing?.title ?? 'Edit service') : 'Tell people what you can do'}
-      />
+      <PageHeader title={editing ? (existing?.title ?? 'Edit service') : 'Tell people what you can do'} />
       {existing?.status === 'rejected' && (
         <Notice tone="warn">Lotnis asked for changes: {existing.rejection_reason}. Update it and submit again.</Notice>
       )}
@@ -356,7 +352,7 @@ export default function ServiceForm() {
                 </option>
                 {sortedCats.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {emojiFor(c.icon)} {c.name}
+                    {c.name}
                   </option>
                 ))}
               </select>

@@ -48,7 +48,7 @@ export function ChatPanel({ jobId, enabled }: { jobId: string; enabled: boolean 
     <section className="job-chat" aria-label="Messages">
       <h2>Messages</h2>
       <div className="job-chat-list">
-        {items.length === 0 && <p className="muted-inline">No messages yet. Ask anything about the job here.</p>}
+        {items.length === 0 && <p>No messages yet. Ask anything about the job here.</p>}
         {items.map((m) => (
           <div key={m.id} className={`job-msg ${m.mine ? 'mine' : ''}`}>
             <p>{m.body}</p>
@@ -67,16 +67,16 @@ export function ChatPanel({ jobId, enabled }: { jobId: string; enabled: boolean 
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder="Write a message…"
+            placeholder="Write a message"
             maxLength={2000}
             aria-label="Message"
           />
-          <button className="button button-primary" disabled={busy || !text.trim()} aria-label="Send">
-            <Send size={16} />
+          <button className="icon-btn" disabled={busy || !text.trim()} aria-label="Send">
+            <Send size={20} />
           </button>
         </form>
       ) : (
-        <p className="muted-inline">This conversation is closed.</p>
+        <p className="job-chat-closed">This conversation is closed.</p>
       )}
     </section>
   );

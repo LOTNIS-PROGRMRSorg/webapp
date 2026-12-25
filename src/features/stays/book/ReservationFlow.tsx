@@ -50,7 +50,7 @@ export function ReservationFlow() {
   if (!property || !avail)
     return (
       <div className="page">
-        <div className="empty-state">Loading…</div>
+        <div className="skeleton-hero" aria-busy="true" />
       </div>
     );
   return <Flow property={property} avail={avail} refresh={loadAvailability} />;
@@ -170,7 +170,7 @@ function Flow({ property, avail, refresh }: { property: Property; avail: SpaceAv
         if (unit === 'hour' && !when.startTime) return 'Choose a start time.';
         if (conflict) return 'Part of that stay is already taken.';
         if (quoteError) return quoteError;
-        if (!quote) return quoting ? 'One moment — working out your total.' : 'Choose your dates first.';
+        if (!quote) return quoting ? 'One moment, we’re working out your total.' : 'Choose your dates first.';
         return '';
       }
       return agreed ? '' : 'Please agree to the house rules and cancellation terms.';
@@ -216,7 +216,7 @@ function Flow({ property, avail, refresh }: { property: Property; avail: SpaceAv
   return (
     <div className="page rv-page">
       <Link className="back-link" to={`/stays/${property.id}`}>
-        ← Back to {property.name}
+        {property.name}
       </Link>
       <StepIndicator
         steps={indicator}

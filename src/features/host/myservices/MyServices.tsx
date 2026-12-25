@@ -3,7 +3,7 @@ import { Eye, Pause, Pencil, Play, Plus, Send, Trash2, Wrench } from 'lucide-rea
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { RowCard, RowList, Thumb } from '@/components/cards';
-import { emojiFor } from '@/components/maps/categoryIcons';
+import { CategoryIcon } from '@/components/maps/CategoryIcon';
 import { ConfirmDialog, FieldDialog } from '@/components/modals';
 import { EmptyState, ErrorState, LoadingState, Notice, PageHeader, StatusPill } from '@/components/ui';
 import { marketApi, UNIT_NOUN, type MyService } from '@/lib/api/market';
@@ -46,7 +46,7 @@ export default function MyServices() {
   return (
     <section className="host-page">
       <Seo title="My services" description="Services you offer on Lotnis." noindex />
-      <PageHeader eyebrow="Services" title="What you offer">
+      <PageHeader title="What you offer">
         <Link className="button button-secondary" to="/host/jobs">
           Service jobs
         </Link>
@@ -78,9 +78,9 @@ export default function MyServices() {
             <RowCard
               key={s.id}
               to={`/host/services/${s.id}/edit`}
-              thumb={<Thumb src={s.photos[0]} fallback={<span>{emojiFor(s.category?.icon)}</span>} />}
+              thumb={<Thumb src={s.photos[0]} fallback={<CategoryIcon icon={s.category?.icon} />} />}
               title={s.title}
-              subtitle={`${s.category?.name ?? 'Service'} · ${money(s.currency, s.rate)} per ${UNIT_NOUN[s.pricing_unit]}`}
+              subtitle={`${s.category?.name ?? 'Service'}, ${money(s.currency, s.rate)} per ${UNIT_NOUN[s.pricing_unit]}`}
               meta={
                 [
                   s.open_requests ? `${s.open_requests} request${s.open_requests === 1 ? '' : 's'} waiting` : '',
@@ -89,7 +89,7 @@ export default function MyServices() {
                   s.status === 'rejected' && s.rejection_reason ? `Needs changes: ${s.rejection_reason}` : '',
                 ]
                   .filter(Boolean)
-                  .join(' · ') || undefined
+                  .join(', ') || undefined
               }
               status={
                 s.is_paused ? (

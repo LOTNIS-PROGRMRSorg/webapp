@@ -25,7 +25,7 @@ export function HostReportsPage() {
   return (
     <div className="host-page">
       <Seo title="Reports" description="Problems guests and buyers have raised." noindex />
-      <PageHeader eyebrow="Guests and buyers" title="Reports" />
+      <PageHeader title="Reports" />
       <p className="lead">
         When someone who stayed with you or bought a ticket reports a problem, you see it here and can reply. Lotnis
         reviews every report and may pause a payout while it looks into it.
@@ -38,7 +38,7 @@ export function HostReportsPage() {
               to={`/host/reports/${r.id}`}
               title={reportSubject(r)}
               subtitle={statusMeta(r.category).label === r.category ? r.category.replace(/_/g, ' ') : r.category}
-              meta={`${fmtDate(r.created_at)} · from ${r.reporter_name ?? 'a guest'}${r.host_response ? ' · you replied' : ''}`}
+              meta={`${fmtDate(r.created_at)}, from ${r.reporter_name ?? 'a guest'}${r.host_response ? ', you replied' : ''}`}
               status={
                 <>
                   <Pill tone={statusMeta(r.severity).tone}>{statusMeta(r.severity).label}</Pill>{' '}

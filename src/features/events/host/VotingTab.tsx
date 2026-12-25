@@ -217,7 +217,7 @@ export function VotingTab({ data, reload }: { data: HostEventOverview; reload: (
                   {cat.name} {!cat.is_open && <span className="pill">Closed</span>}
                 </h3>
                 <span className="pill">
-                  {cedis(cat.price_per_vote, c)} / vote · {cat.total_votes.toLocaleString()} votes
+                  {cedis(cat.price_per_vote, c)} / vote, {cat.total_votes.toLocaleString()} votes
                 </span>
                 <div className="form-actions">
                   <button className="button button-quiet" onClick={() => categoryDialog(cat)}>
@@ -278,7 +278,7 @@ export function VotingTab({ data, reload }: { data: HostEventOverview; reload: (
                           {!n.photo_url && <span className="pill ev-pill-rejected">Picture needed</span>}
                         </strong>
                         <small>
-                          {n.votes_count.toLocaleString()} votes{n.code ? ` · code ${n.code}` : ''}
+                          {n.votes_count.toLocaleString()} votes{n.code ? `, code ${n.code}` : ''}
                         </small>
                         <div className="ev-linkrow ev-linkrow-sm">
                           <code>{link}</code>

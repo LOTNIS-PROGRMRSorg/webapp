@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { api } from '@/lib/api';
-import { money } from '@/lib/format';
 import { TransactionRows } from '@/components/cards/ListingCard';
+import { LoadingState, PageHeader } from '@/components/ui';
 import type { Transaction } from '@/types';
 
 export function TransactionsPage() {
-  const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [transactions, setTransactions] = useState<Transaction[] | null>(null);
   const [error, setError] = useState('');
   useEffect(() => {
     api
@@ -14,11 +14,15 @@ export function TransactionsPage() {
       .catch((err) => setError(err.message));
   }, []);
   return (
-    <section className="section dashboard-page">
-      <span className="eyebrow">Your money trail</span>
-      <h1>Transactions</h1>
-      <p className="lead">Every reservation, Lotnis service fee, and payment reference in one place.</p>
-      {error ? <div className="error-state">{error}</div> : <TransactionRows transactions={transactions} />}
+    <section className="page page-narrow">
+      <PageHeader title="Payments" />
+      {error ? (
+        <div className="error-state">{error}</div>
+      ) : transactions ? (
+        <TransactionRows transactions={transactions} />
+      ) : (
+        <LoadingState />
+      )}
     </section>
   );
 }

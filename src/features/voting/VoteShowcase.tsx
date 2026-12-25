@@ -1,13 +1,13 @@
-import { PillTabs } from '@/components/tabs';
 import { useMemo, useState } from 'react';
-import { ArrowRight, Trophy, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { PillTabs } from '@/components/tabs';
 import { cedis } from '@/features/events/eventUi';
 import type { EventDetail } from '@/lib/api/events';
 import { NomineeCard } from './NomineeCard';
 import { categoryPath, clientVotingState, nomineePath, votingMessage } from './votingShared';
+import '@/features/events/events.css';
 
-/** The event page's voting section: pick a category, then browse its contestants as cards. */
+/** The event page's voting section: pick a category, then browse its contestants. */
 export function VoteShowcase({ ev }: { ev: EventDetail }) {
   const v = ev.voting!;
   const [activeId, setActiveId] = useState(v.categories[0]?.id);
@@ -30,54 +30,46 @@ export function VoteShowcase({ ev }: { ev: EventDetail }) {
     : category.nominees;
 
   return (
-    <section className="evd-vote" id="vote">
-      <div className="evd-vote-head">
-        <h2 className="evd-h2">Cast your vote</h2>
-        <div className={`evd-vote-status ${message.ok ? 'is-open' : ''}`}>
-          <Trophy size={16} />
-          <b>{message.title}</b>
-          {message.body && <span>{message.body}</span>}
+    <section className="evd-block" id="vote">
+      <h2>Vote</h2>
+      <p className="vt-status">
+        <b>{message.title}.</b> {message.body}
+      </p>
+      {v.categories.length > 1 && (
+        <PillTabs
+          label="Voting categories"
+          className="vt-tabs"
+          value={category.id}
+          onChange={setActiveId}
+          tabs={v.categories.map((c) => ({ key: c.id, label: c.name }))}
+        />
+      )}
+      <div className="vt-cat">
+        <div>
+          <h3>{category.name}</h3>
+          <p>
+            {category.description && <>{category.description} </>}
+            {canVote && `${cedis(category.price_per_vote, ev.currency)} a vote.`}
+            {!v.show_counts && ' Results stay hidden until voting closes.'}
+          </p>
         </div>
+        <Link
+          className={`button ${canVote ? 'button-primary' : 'button-secondary'}`}
+          to={categoryPath(ev.slug, category.id)}
+        >
+          {canVote ? 'Vote in this category' : v.show_counts ? 'See results' : 'See contestants'}
+        </Link>
       </div>
-
-      <PillTabs
-        label="Voting categories"
-        value={category.id}
-        onChange={setActiveId}
-        tabs={v.categories.map((c) => ({ key: c.id, label: c.name, count: c.nominees.length }))}
-      />
-
-      <div className="evd-cat-panel">
-        <div className="evd-cat-info">
-          <div>
-            <h3>{category.name}</h3>
-            {category.description && <p>{category.description}</p>}
-          </div>
-          <div className="evd-cat-meta">
-            <span>
-              <Users size={14} /> {category.nominees.length} contestant{category.nominees.length === 1 ? '' : 's'}
-            </span>
-            <span className="evd-cat-price">{cedis(category.price_per_vote, ev.currency)} / vote</span>
-            <Link className="button button-primary" to={categoryPath(ev.slug, category.id)}>
-              {canVote ? 'Vote now' : 'See results'} <ArrowRight size={16} />
-            </Link>
-          </div>
-        </div>
-        <div className="evd-nominees">
-          {nominees.map((n) => (
-            <NomineeCard
-              key={n.id}
-              nominee={n}
-              to={nomineePath(ev.slug, category.id, n.id)}
-              share={((n.votes ?? 0) / leader) * 100}
-              showCounts={v.show_counts}
-              canVote={canVote}
-            />
-          ))}
-        </div>
-        {!v.show_counts && (
-          <p className="evd-vote-note">Results stay hidden until voting closes. Votes are final once paid.</p>
-        )}
+      <div className="vt-grid">
+        {nominees.map((n) => (
+          <NomineeCard
+            key={n.id}
+            nominee={n}
+            to={nomineePath(ev.slug, category.id, n.id)}
+            share={((n.votes ?? 0) / leader) * 100}
+            showCounts={v.show_counts}
+          />
+        ))}
       </div>
     </section>
   );

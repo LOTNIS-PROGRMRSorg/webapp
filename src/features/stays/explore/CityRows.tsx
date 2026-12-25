@@ -1,4 +1,3 @@
-import '@/features/home/home.css';
 import { useEffect, useMemo, useState } from 'react';
 import { StayRail } from '@/features/home/StayRail';
 import { api } from '@/lib/api';
@@ -30,14 +29,18 @@ export function CityRows() {
   }, [stays]);
 
   if (stays === null)
-    return <div className="lp">{<StayRail stays={[]} title="Popular cities" to="/explore" loading />}</div>;
+    return (
+      <div className="sp-rails">
+        <StayRail stays={[]} title="Popular cities" to="/explore" loading />
+      </div>
+    );
   return (
-    <div className="lp">
+    <div className="sp-rails">
       {rows.map(({ city, list }) => (
         <StayRail
           key={city ?? 'more'}
           stays={list}
-          title={city ? `Popular spaces in ${city}` : 'More spaces across Ghana'}
+          title={city ? `Popular in ${city}` : 'Across Ghana'}
           to={city ? `/explore?city=${encodeURIComponent(city)}` : '/explore'}
           loading={false}
         />

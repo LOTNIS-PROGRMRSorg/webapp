@@ -1,4 +1,4 @@
-import { Ban, Clock, Minus, Music, Plus, ShieldCheck, Volume2 } from 'lucide-react';
+import { Ban, Clock, Minus, Music, Plus, Volume2 } from 'lucide-react';
 import type { ReservationQuote, SpaceRules } from '@/lib/api/reservations';
 import { policyLine } from '@/lib/format';
 import { prettyTime } from './calendar';
@@ -33,7 +33,6 @@ export function DetailsStep({
   return (
     <section className="rv-step">
       <h1>Before you book</h1>
-      <p className="rv-lead">A few details and the ground rules for your stay.</p>
 
       <div className="rv-qty">
         <span>
@@ -62,7 +61,7 @@ export function DetailsStep({
           <li>
             <Clock size={16} />
             <span>
-              Check-in from <b>{prettyTime(rules.check_in_time)}</b> · check-out by{' '}
+              Check-in from <b>{prettyTime(rules.check_in_time)}</b>, check-out by{' '}
               <b>{prettyTime(rules.check_out_time)}</b>
             </span>
           </li>
@@ -92,9 +91,7 @@ export function DetailsStep({
 
       {policy && (
         <div className="rv-panel">
-          <h2>
-            <ShieldCheck size={17} /> {policy.name} cancellation
-          </h2>
+          <h2>{policy.name} cancellation</h2>
           <ul className="rv-tiers">
             {policy.tiers.map((t, i) => (
               <li key={t.days_before_start}>{policyLine(t, policy.tiers[i - 1])}</li>
@@ -120,7 +117,7 @@ export function DetailsStep({
 
       <label className="rv-agree">
         <input type="checkbox" checked={agreed} onChange={(e) => onAgree(e.target.checked)} />
-        <span>I've read the house rules and cancellation terms and I agree to them.</span>
+        <span>I’ve read the house rules and cancellation terms, and I agree to them.</span>
       </label>
     </section>
   );

@@ -1,50 +1,44 @@
-import { BadgeCheck, MapPin, Star } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { CategoryIcon } from '@/components/maps/CategoryIcon';
 import type { ServiceCard as ServiceCardData } from '@/lib/api/market';
 import { UNIT_NOUN } from '@/lib/api/market';
-import { money } from '@/lib/format';
-import { emojiFor } from '@/components/maps/categoryIcons';
+import { formatPrice } from '@/lib/format';
+import './cards.css';
 
-/** A provider's service in a grid: photo, what it is, who offers it, the rate and how far away they are. */
+/** A provider's service: the work, who does it and where, and the starting rate. */
 export function ServiceCard({ s, onHover }: { s: ServiceCardData; onHover?: (id: string | null) => void }) {
+  const place = s.distance_km != null ? `${s.distance_km} km away` : s.city;
   return (
-    <Link
-      className="svc-card"
-      to={`/services/${s.id}`}
-      onMouseEnter={() => onHover?.(s.id)}
-      onMouseLeave={() => onHover?.(null)}
-    >
-      <div className="svc-card-img">
+    <article className="card" onMouseEnter={() => onHover?.(s.id)} onMouseLeave={() => onHover?.(null)}>
+      <div className="card-media">
         {s.photos[0] ? (
-          <img src={s.photos[0]} alt={s.title} loading="lazy" decoding="async" />
+          <img src={s.photos[0]} alt="" loading="lazy" decoding="async" />
         ) : (
-          <span className="svc-card-ph">{emojiFor(s.category?.icon)}</span>
+          <span className="card-ph">
+            <CategoryIcon icon={s.category?.icon} size={34} />
+          </span>
         )}
-        <span className="svc-card-cat">
-          {emojiFor(s.category?.icon)} {s.category?.name ?? 'Service'}
-        </span>
-        {s.serves_you && <span className="svc-card-serves">Comes to you</span>}
       </div>
-      <div className="svc-card-body">
-        <h3>{s.title}</h3>
-        <p className="svc-card-who">
-          {s.provider?.name ?? 'Provider'}
-          {s.provider?.verified && <BadgeCheck size={14} className="verified" aria-label="Verified" />}
+      <div className="card-body">
+        <h3>
+          <Link className="card-link" to={`/services/${s.id}`}>
+            {s.title}
+          </Link>
           {s.rating != null && (
-            <span className="svc-card-rate">
-              <Star size={13} fill="currentColor" /> {s.rating.toFixed(1)} <small>({s.review_count})</small>
+            <span className="card-rating" aria-label={`Rated ${s.rating.toFixed(1)} out of 5`}>
+              <Star size={13} fill="currentColor" strokeWidth={0} aria-hidden="true" /> {s.rating.toFixed(1)}
             </span>
           )}
-        </p>
-        <p className="svc-card-where">
-          <MapPin size={13} /> {s.city || 'Ghana'}
-          {s.distance_km != null && ` · ${s.distance_km} km away`}
-        </p>
-        <p className="svc-card-price">
-          <strong>{money(s.currency, s.rate)}</strong> / {UNIT_NOUN[s.pricing_unit]}
-          {s.allow_negotiation && <em>Negotiable</em>}
+        </h3>
+        <p>{[s.provider?.name, place].filter(Boolean).join(', ')}</p>
+        <p className="card-price">
+          <strong>{formatPrice(s.currency, s.rate)}</strong>{' '}
+          {UNIT_NOUN[s.pricing_unit] === '30 min'
+            ? 'for 30 min'
+            : `${UNIT_NOUN[s.pricing_unit] === 'hour' ? 'an' : 'a'} ${UNIT_NOUN[s.pricing_unit]}`}
         </p>
       </div>
-    </Link>
+    </article>
   );
 }

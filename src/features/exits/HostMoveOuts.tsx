@@ -22,7 +22,6 @@ export function HostMoveOuts() {
     <section className="host-page">
       <div className="page-header">
         <div>
-          <span className="eyebrow">Move-outs</span>
           <h1>Notices &amp; deposits</h1>
         </div>
       </div>

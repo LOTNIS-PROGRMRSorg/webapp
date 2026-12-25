@@ -1,176 +1,142 @@
-import { PillTabs } from '@/components/tabs';
 import { FormEvent, useState } from 'react';
-import {
-  BadgeCheck,
-  Building2,
-  CalendarDays,
-  Clock,
-  LockKeyhole,
-  MapPin,
-  Search,
-  ShieldCheck,
-  Smartphone,
-  Undo2,
-} from 'lucide-react';
+import { Search } from 'lucide-react';
+import * as m from 'motion/react-m';
 import { useNavigate } from 'react-router-dom';
-import { LINES, lineByKey, type LineKey } from '@/lib/lines';
-import { LINE_ICON, PERIODS, Period, SPACE_TYPES } from './homeShared';
+import { T } from '@/components/motion';
+import { EXPERIENCE_THEMES } from '@/lib/experiences';
+import { LINES, type LineKey } from '@/lib/lines';
+import { PERIODS, type Period, SPACE_TYPES } from './homeShared';
 
-// ── One search box, four lines ──────────────────────────────────────────────
-export const PLACEHOLDER: Record<Exclude<LineKey, 'spaces'>, string> = {
-  food: 'Waakye, cake, catering…',
-  services: 'Plumber, photographer, tour guide…',
-  events: 'Wedding, concert, workshop…',
-};
+type HeroLine = Exclude<LineKey, 'food'>;
+const TABS = (['spaces', 'events', 'experiences', 'services'] as HeroLine[]).filter(
+  (key) => LINES.find((l) => l.key === key)?.status === 'live',
+);
+const label = (key: HeroLine) => LINES.find((l) => l.key === key)!.label;
 
-const ASSURANCES = [
-  { icon: ShieldCheck, text: 'Verified hosts and providers' },
-  { icon: Smartphone, text: 'Pay with mobile money or card' },
-  { icon: Undo2, text: 'Clear prices and fair refund rules' },
-  { icon: LockKeyhole, text: 'Secure account and payments' },
-  { icon: BadgeCheck, text: 'Support when you need it' },
-];
-
-export function HeroSearch() {
+/** One search, three questions. The fields change with the line; the button never moves. */
+export function HeroSearch({ line, onLine }: { line: HeroLine; onLine: (line: HeroLine) => void }) {
   const navigate = useNavigate();
-  const [tab, setTab] = useState<LineKey>('spaces');
   const [where, setWhere] = useState('');
   const [what, setWhat] = useState('');
   const [period, setPeriod] = useState<Period | ''>('');
   const [space, setSpace] = useState('');
-  const line = lineByKey(tab);
+  const [theme, setTheme] = useState('');
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const params = new URLSearchParams();
-    if (tab === 'spaces') {
-      if (where.trim()) params.set('query', where.trim());
+    const place = where.trim();
+    const text = what.trim();
+    if (line === 'spaces') {
+      if (place) params.set('query', place);
       if (period) params.set('pricingPeriod', period);
       if (space) params.set('subType', space);
-      const search = params.toString();
-      navigate(search ? `/explore?${search}` : '/explore');
-    } else if (line.status === 'live') {
-      // Events: the text is what they're after; the place narrows it to a city.
-      const text = what.trim() || where.trim();
-      if (text) params.set('query', text);
-      if (what.trim() && where.trim()) params.set('city', where.trim());
-      navigate(`${line.path}${params.toString() ? `?${params}` : ''}`);
-    } else {
-      if (what.trim()) params.set('query', what.trim());
-      if (where.trim()) params.set('where', where.trim());
-      navigate(`${line.path}${params.size ? `?${params}` : ''}`);
+    } else if (line === 'events') {
+      // The text is what they're after; the place narrows it to a city.
+      if (text || place) params.set('query', text || place);
+      if (text && place) params.set('city', place);
+    } else if (line === 'experiences') {
+      if (theme) params.set('theme', theme);
+      if (place) params.set('city', place);
+    } else if (text || place) {
+      params.set('q', [text, place].filter(Boolean).join(' '));
     }
+    const path = line === 'spaces' ? '/explore' : `/${line}`;
+    navigate(params.size ? `${path}?${params}` : path);
   };
 
   return (
-    <div className="lp-container lp-search-wrap reveal">
-      <PillTabs
-        className="lp-tabs"
-        label="What are you looking for?"
-        value={tab}
-        onChange={(k) => setTab(k)}
-        tabs={[...LINES]
-          .sort((a, b) => Number(a.key === 'food') - Number(b.key === 'food'))
-          .map((l) => ({
-            key: l.key,
-            label: l.label,
-            icon: `/images/nav/${l.key}.png`,
-            soon: l.status === 'soon',
-          }))}
-      />
-      <form className="lp-search" role="search" onSubmit={submit}>
-        {tab === 'spaces' ? (
+    <div className="hsearch">
+      <div className="hsearch-tabs" role="tablist" aria-label="What are you looking for?">
+        {TABS.map((key) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            id={`hs-tab-${key}`}
+            aria-selected={line === key}
+            aria-controls="hs-panel"
+            onClick={() => onLine(key)}
+          >
+            {label(key)}
+            {line === key && <m.i layoutId="hsearch-line" transition={T.base} />}
+          </button>
+        ))}
+      </div>
+      <form className="hsearch-form" role="search" id="hs-panel" onSubmit={submit}>
+        {line === 'spaces' ? (
           <>
-            <label className="lp-field lp-field-where">
-              <MapPin size={20} />
-              <span className="lp-field-text">
-                <span className="lp-field-label">Where</span>
-                <input
-                  value={where}
-                  onChange={(e) => setWhere(e.target.value)}
-                  placeholder="Search Osu, Kumasi, Cape Coast…"
-                />
-              </span>
+            <label className="hsearch-field grow">
+              <span>Where</span>
+              <input
+                value={where}
+                onChange={(e) => setWhere(e.target.value)}
+                placeholder="City, area or name"
+                autoComplete="off"
+              />
             </label>
-            <label className="lp-field">
-              <Building2 size={20} />
-              <span className="lp-field-text">
-                <span className="lp-field-label">Space</span>
-                <select value={space} onChange={(e) => setSpace(e.target.value)}>
-                  <option value="">Any kind of space</option>
-                  {SPACE_TYPES.map(({ slug, label }) => (
-                    <option key={slug} value={slug}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </span>
+            <label className="hsearch-field">
+              <span>Type</span>
+              <select value={space} onChange={(e) => setSpace(e.target.value)}>
+                <option value="">Any space</option>
+                {SPACE_TYPES.map(({ slug, label }) => (
+                  <option key={slug} value={slug}>
+                    {label}
+                  </option>
+                ))}
+              </select>
             </label>
-            <label className="lp-field">
-              <CalendarDays size={20} />
-              <span className="lp-field-text">
-                <span className="lp-field-label">Rent by</span>
-                <select value={period} onChange={(e) => setPeriod(e.target.value as Period | '')}>
-                  <option value="">Any length</option>
-                  {PERIODS.map(({ value, label }) => (
-                    <option key={value} value={value}>
-                      {label}
-                    </option>
-                  ))}
-                </select>
-              </span>
+            <label className="hsearch-field">
+              <span>Rent by</span>
+              <select value={period} onChange={(e) => setPeriod(e.target.value as Period | '')}>
+                <option value="">Any length</option>
+                {PERIODS.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
+        ) : line === 'experiences' ? (
+          <>
+            <label className="hsearch-field grow">
+              <span>What</span>
+              <select value={theme} onChange={(e) => setTheme(e.target.value)}>
+                <option value="">Anything</option>
+                {EXPERIENCE_THEMES.map(({ key, label }) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label className="hsearch-field">
+              <span>Where</span>
+              <input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="Any city" />
             </label>
           </>
         ) : (
           <>
-            <label className="lp-field lp-field-where">
-              <Search size={20} />
-              <span className="lp-field-text">
-                <span className="lp-field-label">
-                  {tab === 'food'
-                    ? 'What are you hungry for?'
-                    : tab === 'services'
-                      ? 'What do you need done?'
-                      : 'What are you planning?'}
-                </span>
-                <input
-                  value={what}
-                  onChange={(e) => setWhat(e.target.value)}
-                  placeholder={PLACEHOLDER[tab as Exclude<LineKey, 'spaces'>]}
-                />
-              </span>
+            <label className="hsearch-field grow">
+              <span>{line === 'events' ? 'What' : 'What do you need'}</span>
+              <input
+                value={what}
+                onChange={(e) => setWhat(e.target.value)}
+                placeholder={line === 'events' ? 'Artist, event or venue' : 'Plumber, photographer, DJ'}
+                autoComplete="off"
+              />
             </label>
-            <label className="lp-field">
-              <MapPin size={20} />
-              <span className="lp-field-text">
-                <span className="lp-field-label">Where</span>
-                <input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="Your area or city" />
-              </span>
+            <label className="hsearch-field">
+              <span>Where</span>
+              <input value={where} onChange={(e) => setWhere(e.target.value)} placeholder="Any city" />
             </label>
-            {line.status === 'soon' && (
-              <div className="lp-field lp-soon-note">
-                <Clock size={20} />
-                <span className="lp-field-text">
-                  <span className="lp-field-label">Launching soon</span>
-                  <span>See what's planned</span>
-                </span>
-              </div>
-            )}
           </>
         )}
-        <button className="lp-search-btn" type="submit">
-          <Search size={20} /> {tab === 'spaces' ? 'Find a space' : line.status === 'live' ? 'Search' : 'Learn more'}
+        <button className="hsearch-go" type="submit">
+          <Search size={19} aria-hidden="true" /> Search
         </button>
       </form>
-      <div className="lp-assurances" aria-label="Why use Lotnis">
-        <div className="lp-assurances-track">
-          {[...ASSURANCES, ...ASSURANCES].map(({ icon: Icon, text }, index) => (
-            <span className="lp-assurance" key={`${text}-${index}`} aria-hidden={index >= ASSURANCES.length}>
-              <Icon size={16} /> {text}
-            </span>
-          ))}
-        </div>
-      </div>
     </div>
   );
 }

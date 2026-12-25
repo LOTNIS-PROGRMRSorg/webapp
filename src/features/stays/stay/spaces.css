@@ -14,21 +14,10 @@
   margin: 0;
   color: var(--c-ink-muted);
 }
-.ssc-safe {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
-  border-radius: var(--r-pill);
-  background: var(--c-good-bg);
-  color: var(--c-good-ink);
-  font-size: 0.8rem;
-  font-weight: 600;
-}
 .ssc-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(176px, 1fr));
-  gap: 22px 16px;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-8) var(--space-5);
 }
 .ssc-card {
   display: grid;
@@ -43,11 +32,10 @@
     box-shadow 0.2s,
     transform 0.2s;
 }
-.ssc-card:hover .ssc-photo {
-  transform: translateY(-2px);
-}
 .ssc-card.on .ssc-photo {
-  box-shadow: 0 0 0 2.5px var(--c-ink);
+  box-shadow:
+    0 0 0 3px var(--c-bg),
+    0 0 0 5px var(--c-ink);
 }
 .ssc-photo .ps {
   border-radius: var(--r-lg);
@@ -103,13 +91,13 @@
 }
 .ssc-select {
   margin-top: 8px;
-  height: 36px;
+  height: 40px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
   border-radius: var(--r-pill);
-  border: 1.5px solid var(--c-ink);
+  border: 1px solid var(--c-line-strong);
   background: var(--c-surface);
   color: var(--c-ink);
   font: inherit;
@@ -134,8 +122,5 @@
 @media (max-width: 760px) {
   .ssc-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .ssc-safe {
-    display: none;
   }
 }

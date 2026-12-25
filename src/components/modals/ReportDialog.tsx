@@ -2,7 +2,7 @@ import { FormEvent, useEffect, useState } from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { getSession } from '@/lib/api';
 import { reportsApi, type ReportCategory, type ReportInput, type ReportKind } from '@/lib/api/reports';
-import { Modal } from './Modal';
+import { Modal, ModalCloseButton } from './Modal';
 
 /**
  * One report form for everything: "this listing is fake", "my booking wasn't as described", "I was refused at the gate".
@@ -77,9 +77,9 @@ export function ReportDialog({
           </p>
         </div>
         <div className="form-actions">
-          <button className="button button-primary" onClick={onClose}>
-            Close
-          </button>
+          <ModalCloseButton onClose={onClose} className="button button-primary">
+            Done
+          </ModalCloseButton>
         </div>
       </Modal>
     );
@@ -126,9 +126,7 @@ export function ReportDialog({
           </div>
         )}
         <div className="form-actions">
-          <button type="button" className="button button-quiet" onClick={onClose}>
-            Cancel
-          </button>
+          <ModalCloseButton onClose={onClose} />
           <button className="button button-danger" disabled={busy || description.trim().length < 15 || !category}>
             {busy ? 'Sending…' : 'Send report'}
           </button>

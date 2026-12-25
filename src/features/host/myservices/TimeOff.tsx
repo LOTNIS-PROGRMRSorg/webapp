@@ -30,8 +30,8 @@ export function TimeOff({ serviceId, initial }: { serviceId: string; initial: Of
         {list.map((o) => (
           <li key={o.id}>
             <span>
-              {fmt(o.starts_at)} → {fmt(o.ends_at)}
-              {o.reason ? ` · ${o.reason}` : ''}
+              {fmt(o.starts_at)} to {fmt(o.ends_at)}
+              {o.reason ? `, ${o.reason}` : ''}
             </span>
             <button type="button" className="icon-btn" onClick={() => remove(o.id)} aria-label="Remove">
               <Trash2 size={15} />

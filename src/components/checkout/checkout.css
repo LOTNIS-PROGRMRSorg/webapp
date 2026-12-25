@@ -1,0 +1,274 @@
+/* Shared by every booking and payment page: summary, payment states, confirmation. */
+.osum {
+  position: sticky;
+  top: calc(var(--hdr-h) + 24px);
+  padding: 28px;
+  border-radius: var(--r-xl);
+  background: var(--c-surface-2);
+}
+.osum-toggle {
+  display: none;
+}
+.osum-body {
+  display: grid;
+  gap: var(--space-5);
+}
+.osum-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.osum-photo {
+  flex: none;
+  width: 84px;
+  height: 84px;
+  overflow: hidden;
+  border-radius: var(--r-md);
+  background: var(--c-sunken);
+}
+.osum-photo .ph {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.page .osum-head h2 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  line-height: 1.35;
+}
+.osum-head p {
+  margin: 2px 0 0;
+  font-size: 0.9375rem;
+  color: var(--c-muted);
+}
+.osum-lines,
+.osum-rows {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: var(--space-5) 0 0;
+  border-top: 1px solid var(--c-line);
+  list-style: none;
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+}
+.osum-lines li,
+.osum-rows > div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.osum-lines li > div {
+  display: grid;
+  gap: 2px;
+}
+.osum-lines b {
+  font-weight: 500;
+}
+.osum-lines small {
+  font-size: 0.875rem;
+  color: var(--c-muted);
+}
+.osum-rows dt {
+  color: var(--c-ink-muted);
+}
+.osum-rows dd {
+  margin: 0;
+}
+.osum-rows .pos,
+.osum-rows .pos dt {
+  color: var(--c-good-ink);
+}
+.osum-lines + .osum-rows {
+  padding-top: 0;
+  border-top: 0;
+}
+.osum-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--c-line);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.osum-total b {
+  font-size: 1.375rem;
+  letter-spacing: var(--track-tight);
+}
+.osum-note {
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+
+@media (max-width: 960px) {
+  .osum {
+    position: static;
+    order: -1;
+    margin-inline: calc(var(--gutter) * -1);
+    padding: 0 var(--gutter);
+    border-radius: 0;
+  }
+  .osum-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    min-height: 56px;
+    padding: 0;
+    border: 0;
+    background: none;
+    font: inherit;
+    color: var(--c-ink);
+    cursor: pointer;
+  }
+  .osum-toggle span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .osum-toggle svg {
+    transition: transform var(--dur) var(--ease);
+  }
+  .osum.open .osum-toggle svg {
+    transform: rotate(180deg);
+  }
+  .osum-toggle b {
+    font-size: 1.0625rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+  .osum-toggle small {
+    color: var(--c-muted);
+  }
+  .osum-body {
+    display: none;
+    padding: var(--space-3) 0 var(--space-6);
+  }
+  .osum.open .osum-body {
+    display: grid;
+  }
+}
+
+/* Payment states */
+.pay-status {
+  display: grid;
+  justify-items: start;
+  gap: var(--space-4);
+  padding-block: var(--space-6);
+}
+.pay-status h1,
+.pay-status p {
+  margin: 0;
+}
+.pay-status p {
+  max-width: 54ch;
+  line-height: 1.6;
+  color: var(--c-ink-muted);
+}
+.pay-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding-top: var(--space-2);
+}
+.pay-trust {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--c-muted);
+}
+.pay-trust svg {
+  flex: none;
+  margin-top: 3px;
+}
+.spin {
+  animation: spin 0.9s linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Confirmation */
+.done-card {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  max-width: 640px;
+  margin: var(--space-10) auto 0;
+  text-align: center;
+}
+.done-card > * {
+  margin: 0;
+}
+.done-card .lead {
+  max-width: 48ch;
+  line-height: 1.6;
+  color: var(--c-ink-muted);
+}
+.done-check {
+  width: 72px;
+  height: 72px;
+}
+.done-check circle {
+  fill: var(--c-ink);
+}
+.done-check path {
+  fill: none;
+  stroke: var(--c-white);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 40;
+  stroke-dashoffset: 40;
+  animation: draw 0.5s 0.2s var(--ease) forwards;
+}
+@keyframes draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.done-next {
+  display: grid;
+  width: 100%;
+  margin-top: var(--space-6);
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+.done-next li {
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--c-line);
+}
+.done-next b {
+  display: block;
+  font-weight: 600;
+}
+.done-next span {
+  display: block;
+  margin-top: 4px;
+  line-height: 1.55;
+  color: var(--c-muted);
+}
+@media (prefers-reduced-motion: reduce) {
+  .done-check path {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+  .spin {
+    animation-duration: 2.4s;
+  }
+}

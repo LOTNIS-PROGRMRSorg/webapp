@@ -78,15 +78,14 @@ export function LeaveEarlyPage() {
   return (
     <section className="page">
       <Link className="back-link" to="/trips">
-        ← My trips
+        My trips
       </Link>
       <div className="page-head">
         <div>
-          <span className="eyebrow">Leaving early</span>
           <h1>Give notice for {booking.property?.name}</h1>
           <p className="lead">
-            Your stay runs {booking.start_date} → {booking.end_date}. Tell us when you're leaving — your host and Lotnis
-            see this straight away, so everyone can plan.
+            Your stay runs {booking.start_date} to {booking.end_date}. Tell us when you're leaving — your host and
+            Lotnis see this straight away, so everyone can plan.
           </p>
         </div>
       </div>

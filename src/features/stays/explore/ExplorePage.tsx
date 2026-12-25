@@ -1,19 +1,6 @@
 import { PillTabs } from '@/components/tabs';
 import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  ArrowRight,
-  BadgeCheck,
-  ChevronRight,
-  Clock,
-  Heart,
-  List,
-  Map as MapIcon,
-  ReceiptText,
-  Search,
-  SlidersHorizontal,
-  Smartphone,
-  X,
-} from 'lucide-react';
+import { ArrowRight, ChevronRight, Clock, List, Map as MapIcon, Search, SlidersHorizontal, X } from 'lucide-react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '@/lib/api';
 import { mapsAuthFailed, mapsEnabled } from '@/lib/maps/maps';
@@ -44,9 +31,9 @@ import { CityRows } from './CityRows';
 import { FilterSheet } from './FilterSheet';
 import { ResultsPagination } from './ResultsPagination';
 import { SearchBar } from './SearchBar';
-import { areaOf, priceOf, SpaceCard } from './SpaceCard';
+import { areaOf, SpaceCard } from './SpaceCard';
+import { priceOf } from './spacePrice';
 import { rememberViewed, useRecentSpaces, useSavedSpaces } from './spaceMemory';
-import { MustHaves } from './MustHaves';
 import { HostPrompt, WidenSearch } from './WidenSearch';
 import './explore.css';
 
@@ -81,7 +68,7 @@ export function ExplorePage() {
   const [mapBroken, setMapBroken] = useState(() => !mapsEnabled || mapsAuthFailed());
   const [locations, setLocations] = useState<CatalogOptions['locations'] | null>(null);
   const cities = locations?.cities ?? [];
-  const { saved, isSaved, toggle } = useSavedSpaces();
+  const { isSaved, toggle } = useSavedSpaces();
   const recent = useRecentSpaces();
 
   useEffect(() => {
@@ -216,13 +203,11 @@ export function ExplorePage() {
     ...(city ? [{ name: city.name, path: `/in/${city.slug}` }] : []),
   ];
 
-  // ── Active filters as removable chips ────────────────────────────────────
+  // ── Active filters as removable chips (the place already shows in the search box) ────────────────────────────────────
   const chips: Array<{ label: string; clear: () => void }> = [];
-  if (space) chips.push({ label: space.label, clear: () => commit({ subType: '' }) });
-  if (filters.category === 'residential') chips.push({ label: 'Homes', clear: () => commit({ category: '' }) });
-  if (filters.query) chips.push({ label: `“${filters.query}”`, clear: () => commit({ query: '' }) });
-  if (city) chips.push({ label: city.name, clear: () => commit({ city: '' }) });
-  if (filters.pricingPeriod)
+  const typeInTabs = Boolean(intent);
+  if (space && !typeInTabs) chips.push({ label: space.label, clear: () => commit({ subType: '' }) });
+  if (filters.pricingPeriod && intent !== 'stays')
     chips.push({
       label: cap(unitWord[filters.pricingPeriod] ?? filters.pricingPeriod),
       clear: () => commit({ pricingPeriod: '', minPrice: '', maxPrice: '' }),
@@ -247,27 +232,14 @@ export function ExplorePage() {
   if (filters.minRating) chips.push({ label: `${filters.minRating}+ stars`, clear: () => commit({ minRating: '' }) });
   if (hasPoint)
     chips.push({
-      label: `${filters.near || 'Selected point'} · within ${filters.radiusKm || 10} km`,
+      label: `${filters.near || 'Selected point'}, within ${filters.radiusKm || 10} km`,
       clear: () =>
         commit({ lat: '', lng: '', near: '', radiusKm: '', sort: filters.sort === 'nearest' ? 'new' : filters.sort }),
     });
   for (const extra of EXTRAS)
     if (filters[extra.key])
       chips.push({ label: extra.label, clear: () => commit({ [extra.key]: false } as Partial<Filters>) });
-  // Type/intent show in the tabs and must-haves on their own button, so neither counts towards Filters.
-  const filterCount = chips.length - (space ? 1 : 0) - (filters.category ? 1 : 0) - filters.amenities.length;
-
-  const summary = [
-    filters.pricingPeriod && cap(unitWord[filters.pricingPeriod] ?? ''),
-    (filters.minPrice || filters.maxPrice) &&
-      (filters.maxPrice && !filters.minPrice
-        ? `under GH₵${Number(filters.maxPrice).toLocaleString()}`
-        : `GH₵${filters.minPrice || '0'} – ${filters.maxPrice || 'any'}`),
-    filters.amenities.length > 0 &&
-      `with ${filters.amenities.map((a) => essentialByKey(a)?.label.toLowerCase() ?? a).join(', ')}`,
-  ]
-    .filter(Boolean)
-    .join(' · ');
+  const filterCount = chips.length;
 
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const pageNumbers = Array.from({ length: pages }, (_, i) => i + 1).filter(
@@ -303,12 +275,6 @@ export function ExplorePage() {
       return !on;
     });
   };
-  const toggleAmenity = (key: string) =>
-    commit({
-      amenities: filters.amenities.includes(key)
-        ? filters.amenities.filter((a) => a !== key)
-        : [...filters.amenities, key],
-    });
   const closePanel = useCallback(() => setPanelOpen(false), []);
   // After a search: flash the result count, and bring the results into view if they're below.
   const railsOnly = !filters.city && !filters.subType && !filters.query && filters.page === 1;
@@ -354,66 +320,37 @@ export function ExplorePage() {
         ]}
       />
 
-      <nav className="crumbs" aria-label="Breadcrumb">
-        {crumbs.map((c, i) => (
-          <span key={c.path}>
-            {i > 0 && <ChevronRight size={14} />}
-            {i === crumbs.length - 1 ? <b aria-current="page">{c.name}</b> : <Link to={c.path}>{c.name}</Link>}
-          </span>
-        ))}
-      </nav>
-
       <header className="sp-headline">
+        {crumbs.length > 2 && (
+          <nav className="crumbs" aria-label="Breadcrumb">
+            {crumbs.map((c, i) => (
+              <span key={c.path}>
+                {i > 0 && <ChevronRight size={14} />}
+                {i === crumbs.length - 1 ? <b aria-current="page">{c.name}</b> : <Link to={c.path}>{c.name}</Link>}
+              </span>
+            ))}
+          </nav>
+        )}
         {/* The longer intro for this page is in the About section below and the meta description. */}
         <h1>{h1}</h1>
-        <ul className="sp-proof" aria-label="Why rent on Lotnis">
-          <li>
-            <BadgeCheck size={16} /> Verified hosts
-          </li>
-          <li>
-            <ReceiptText size={16} /> Full price upfront
-          </li>
-          <li>
-            <Smartphone size={16} /> MoMo or card
-          </li>
-        </ul>
       </header>
 
       <div className="sp-search">
         <SearchBar filters={filters} cities={cities} commit={commit} onNearMe={nearMe} onSearched={showResults} />
+        <button type="button" className="sp-tool" onClick={() => setPanelOpen(true)}>
+          <SlidersHorizontal size={18} strokeWidth={1.8} /> <span>Filters</span>
+          {filterCount > 0 && <b aria-label={`${filterCount} on`}>{filterCount}</b>}
+        </button>
       </div>
 
-      <div className="sp-intents">
-        <PillTabs<IntentKey>
-          className="sp-tabs"
-          label="What is the space for?"
-          role="group"
-          value={(intent ?? '') as IntentKey}
-          onChange={(key) => commit(intentPatch(key, filters))}
-          tabs={INTENTS.map(({ key, label, icon: Icon }) => ({
-            key,
-            label,
-            icon: <Icon size={17} strokeWidth={1.9} />,
-          }))}
-        />
-        <div className="sp-tools">
-          {saved.length > 0 && (
-            <Link to="/favorites" className="sp-tool">
-              <Heart size={16} /> <span>Saved</span> <b>{saved.length}</b>
-            </Link>
-          )}
-          <MustHaves selected={filters.amenities} onToggle={toggleAmenity} onClear={() => commit({ amenities: [] })} />
-          <button type="button" className="sp-tool" onClick={() => setPanelOpen(true)}>
-            <SlidersHorizontal size={16} /> <span>Filters</span>
-            {filterCount > 0 && <b>{filterCount}</b>}
-          </button>
-          {!mapBroken && (
-            <button type="button" className="sp-tool sp-maptoggle" onClick={toggleMap} aria-pressed={mapOn}>
-              <MapIcon size={16} /> <span>{mapOn ? 'Hide map' : 'Show map'}</span>
-            </button>
-          )}
-        </div>
-      </div>
+      <PillTabs<IntentKey>
+        className="sp-tabs"
+        label="What is the space for?"
+        role="group"
+        value={(intent ?? '') as IntentKey}
+        onChange={(key) => commit(intentPatch(key, filters))}
+        tabs={INTENTS.map(({ key, label }) => ({ key, label }))}
+      />
 
       <div className={`sp-split${railsOnly ? ' sp-rails-only' : ''}`}>
         <section className="sp-results" aria-live="polite" aria-busy={loading} ref={resultsTop}>
@@ -427,20 +364,26 @@ export function ExplorePage() {
                       ? 'Couldn’t load spaces'
                       : `${total.toLocaleString()} ${noun}${where}`}
                 </strong>
-                {summary && <small>{summary}</small>}
               </div>
-              <label className="sp-sort">
-                Sort
-                <select value={filters.sort} onChange={(e) => commit({ sort: e.target.value })}>
-                  {Object.entries(SORTS)
-                    .filter(([k]) => k !== 'nearest' || hasPoint)
-                    .map(([k, v]) => (
-                      <option key={k} value={k}>
-                        {v.label}
-                      </option>
-                    ))}
-                </select>
-              </label>
+              <div className="sp-bar-tools">
+                {!mapBroken && (
+                  <button type="button" className="sp-maptoggle" onClick={toggleMap} aria-pressed={mapOn}>
+                    <MapIcon size={16} strokeWidth={1.8} /> {mapOn ? 'Hide map' : 'Show map'}
+                  </button>
+                )}
+                <label className="sp-sort">
+                  Sort
+                  <select value={filters.sort} onChange={(e) => commit({ sort: e.target.value })}>
+                    {Object.entries(SORTS)
+                      .filter(([k]) => k !== 'nearest' || hasPoint)
+                      .map(([k, v]) => (
+                        <option key={k} value={k}>
+                          {v.label}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              </div>
             </div>
             {notice && (
               <p className="sp-notice" role="status">
@@ -478,7 +421,7 @@ export function ExplorePage() {
             ) : loading && !results.length ? (
               <div className="sp-grid">
                 {Array.from({ length: 6 }, (_, i) => (
-                  <div className="sp-skel" key={i} aria-hidden="true">
+                  <div className="card-skel" key={i} aria-hidden="true">
                     <i />
                     <b />
                     <b />

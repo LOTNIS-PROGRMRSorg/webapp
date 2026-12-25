@@ -23,13 +23,13 @@ export function RefundsTab({ id, currency }: { id: string; currency: string }) {
             <div className="booking-row" key={r.id}>
               <div>
                 <strong>
-                  {cedis(r.amount, currency)} · {r.ticket_ids?.length || 1} ticket(s)
+                  {cedis(r.amount, currency)}, {r.ticket_ids?.length || 1} ticket(s)
                 </strong>
                 <p>
-                  {r.trigger === 'buyer_request' ? 'Requested by buyer' : r.trigger.replace('_', ' ')} ·{' '}
+                  {r.trigger === 'buyer_request' ? 'Requested by buyer' : r.trigger.replace('_', ' ')},{' '}
                   {fmtDate(r.created_at)}
-                  {r.reason ? ` · “${r.reason}”` : ''}
-                  {r.refund_reference ? ` · ref ${r.refund_reference}` : ''}
+                  {r.reason ? `, “${r.reason}”` : ''}
+                  {r.refund_reference ? `, ref ${r.refund_reference}` : ''}
                 </p>
               </div>
               <span

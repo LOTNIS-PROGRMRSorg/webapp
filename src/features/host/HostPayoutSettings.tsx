@@ -179,7 +179,7 @@ export function HostPayoutSettings() {
       <div>
         <b>{m.kind === 'momo' ? MOMO_LABEL[m.provider] : m.provider}</b>
         <small>
-          {m.account_number_masked} · {m.account_name}
+          {m.account_number_masked}, {m.account_name}
         </small>
       </div>
       {m.is_default ? (
@@ -206,9 +206,9 @@ export function HostPayoutSettings() {
     <section className="host-page">
       <Seo title="Payout accounts" description="Where Lotnis pays you" noindex />
       <Link className="back-link" to="/host/earnings">
-        ← Earnings
+        Earnings
       </Link>
-      <PageHeader eyebrow="Earnings" title="Payout accounts" />
+      <PageHeader title="Payout accounts" />
       <p className="lead">
         Choose where Lotnis sends your money. Add one mobile money number for each network you use, and bank accounts if
         you prefer. One account is your <b>default</b> — that's where payouts go.

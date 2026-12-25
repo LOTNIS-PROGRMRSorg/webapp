@@ -1,6 +1,7 @@
 import { useState } from 'react';
-import { ChevronDown, Home, UserRound } from 'lucide-react';
+import { Menu, UserRound } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { Logo } from '@/components/brand/Logo';
 import { NotificationBell } from '@/features/account/notifications';
 
 /** Header for the host workspace — replaces the guest header while managing a business. */
@@ -9,16 +10,22 @@ export function HostHeader({ onSignOut }: { onSignOut: () => void }) {
   return (
     <header className="host-header">
       <div className="host-header-inner">
-        <Link className="brand" to="/host">
-          <span className="brand-mark">L</span>lotnis <em className="host-chip">Host</em>
+        <Link className="brand" to="/host" aria-label="Lotnis for hosts">
+          <Logo /> <em className="host-chip">for hosts</em>
         </Link>
         <div className="host-header-actions">
           <Link className="hdr-host" to="/">
-            <Home size={16} /> Switch to guest
+            Guest site
           </Link>
           <NotificationBell />
-          <button className="hdr-pill" aria-expanded={accountOpen} onClick={() => setAccountOpen(!accountOpen)}>
-            <UserRound size={16} /> Account <ChevronDown size={14} />
+          <button
+            type="button"
+            className="hdr-account"
+            aria-label="Account"
+            aria-expanded={accountOpen}
+            onClick={() => setAccountOpen(!accountOpen)}
+          >
+            <Menu size={16} aria-hidden="true" /> <UserRound size={18} aria-hidden="true" />
           </button>
           {accountOpen && (
             <div className="hdr-menu" onClick={() => setAccountOpen(false)}>

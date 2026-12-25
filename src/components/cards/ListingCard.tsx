@@ -1,12 +1,12 @@
-import { MapPin } from 'lucide-react';
+import { Building2, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import { fmtDate } from '@/lib/dates';
 import { formatPrice, money, periodLabel, primaryImage } from '@/lib/format';
 import type { Property, Transaction } from '@/types';
 import { FavoriteButton } from '@/features/favorites/Favorites';
-import { track } from '@/lib/track';
-import { ShareMenu } from '@/components/share/ShareMenu';
-import { SITE_URL } from '@/lib/seo/seo';
-import { propertyShare } from '@/lib/shareCopy';
+import { priceOf } from '@/features/stays/explore/spacePrice';
+import { RowCard, RowList } from './RowCard';
+import './cards.css';
 
 /** "GHS 500 / month", or "From GHS 300 / month" for room-only listings. */
 export function startingPrice(property: Property): string {
@@ -42,47 +42,64 @@ export function SpaceFacts({ property }: { property: Property }) {
   ) : null;
 }
 
+/** Photo, name, place, price. Everything else waits on the page itself. */
 export function PropertyCard({ property }: { property: Property }) {
   const image = primaryImage(property);
   const kind = property.sub_type ? property.sub_type.charAt(0).toUpperCase() + property.sub_type.slice(1) : 'Space';
-  const url = `${SITE_URL}/stays/${property.id}`;
-  const share = propertyShare(property, startingPrice(property), url);
+  const price = priceOf(property);
   return (
-    <Link className="property-card" to={`/stays/${property.id}`}>
-      <div className="fav-actions">
-        <ShareMenu
-          url={url}
-          title={share.title}
-          text={share.description}
-          heading="Share this space"
-          className="fav-share"
-          onShare={() => track('property', property.id, 'click_share')}
-        />
-        <FavoriteButton type="property" id={property.id} label={property.name} />
-      </div>
-      <div className="property-image">
-        {image && (
+    <article className="card">
+      <div className="card-media">
+        {image ? (
           <img
             src={image}
-            alt={`${property.name} — ${kind.toLowerCase()} for rent in ${property.city ?? 'Ghana'}`}
+            alt={`${property.name}, ${kind.toLowerCase()} in ${property.city ?? 'Ghana'}`}
             loading="lazy"
             decoding="async"
           />
+        ) : (
+          <span className="card-ph">
+            <Building2 size={28} strokeWidth={1.4} />
+          </span>
         )}
-        <span className="image-label">{property.verified ? 'Verified' : kind}</span>
       </div>
-      <div className="property-card-body">
-        <div className="property-title-row">
-          <h3>{property.name}</h3>
-          <span>{property.rating ? `★ ${property.rating.toFixed(1)}` : 'New'}</span>
-        </div>
+      <div className="card-save">
+        <FavoriteButton type="property" id={property.id} label={property.name} />
+      </div>
+      <div className="card-body">
+        <h3>
+          <Link className="card-link" to={`/stays/${property.id}`}>
+            {property.name}
+          </Link>
+          {property.rating ? (
+            <span className="card-rating" aria-label={`Rated ${property.rating.toFixed(1)} out of 5`}>
+              <Star size={13} fill="currentColor" strokeWidth={0} aria-hidden="true" /> {property.rating.toFixed(1)}
+            </span>
+          ) : null}
+        </h3>
         <p>
-          <MapPin size={14} /> {[kind, property.city].filter(Boolean).join(' · ')}
-          {property.distance_km != null && <b className="dist"> · {property.distance_km} km away</b>}
+          {[kind, property.city].filter(Boolean).join(' in ')}
+          {property.distance_km != null && `, ${property.distance_km} km away`}
         </p>
-        <strong>{startingPrice(property)}</strong>
+        <CardPrice price={price} />
       </div>
-    </Link>
+    </article>
+  );
+}
+
+/** "GH₵450 a night", "From GH₵2,900 a month". */
+export function CardPrice({ price }: { price: ReturnType<typeof priceOf> }) {
+  return (
+    <p className="card-price">
+      {price ? (
+        <>
+          {price.from && 'From '}
+          <strong>{price.amount}</strong> {/^[aeiou]|^hour/.test(price.per) ? 'an' : 'a'} {price.per}
+        </>
+      ) : (
+        'Price on request'
+      )}
+    </p>
   );
 }
 
@@ -94,23 +111,18 @@ export function TransactionRows({
   hostView?: boolean;
 }) {
   return transactions.length ? (
-    <div className="booking-list">
-      {transactions.map((transaction) => (
-        <div className="booking-row" key={transaction.id}>
-          <div>
-            <strong>{transaction.property?.name || 'Accommodation transaction'}</strong>
-            <p>
-              {new Date(transaction.created_at).toLocaleDateString()} · {transaction.service}
-            </p>
-          </div>
-          <span className={`status status-${transaction.status}`}>{transaction.status}</span>
-          <strong>
-            {transaction.currency} {(hostView ? transaction.host_payout : transaction.gross_amount).toLocaleString()}
-          </strong>
-        </div>
+    <RowList>
+      {transactions.map((t) => (
+        <RowCard
+          key={t.id}
+          title={t.property?.name || 'Accommodation'}
+          subtitle={fmtDate(t.created_at)}
+          status={<span className={`status status-${t.status}`}>{t.status}</span>}
+          figure={money(t.currency, hostView ? t.host_payout : t.gross_amount)}
+        />
       ))}
-    </div>
+    </RowList>
   ) : (
-    <div className="empty-state">No transactions yet.</div>
+    <div className="empty-state">No payments yet.</div>
   );
 }

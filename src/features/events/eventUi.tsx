@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { loadPaystackScript } from '@/features/stays/pay';
+import { loadPaystackScript } from '@/lib/paystack';
 import { EVENT_STATUS_LABEL, TICKET_STATUS_LABEL } from '@/lib/api/events';
 
 import { fmtDate } from '@/lib/dates';
@@ -67,27 +67,4 @@ export async function payWithPaystack(opts: {
   });
 }
 
-const PENDING_KEY = 'lotnis_event_pending';
-/** Remember an unconfirmed payment so the order page can finish it if the tab was closed mid-confirm. */
-export const rememberPayment = (orderId: string, reference: string, token: string) => {
-  try {
-    sessionStorage.setItem(`${PENDING_KEY}:${orderId}`, JSON.stringify({ reference, token }));
-  } catch {
-    /* private mode */
-  }
-};
-export const recallPayment = (orderId: string): { reference: string; token: string } | null => {
-  try {
-    const v = sessionStorage.getItem(`${PENDING_KEY}:${orderId}`);
-    return v ? JSON.parse(v) : null;
-  } catch {
-    return null;
-  }
-};
-export const forgetPayment = (orderId: string) => {
-  try {
-    sessionStorage.removeItem(`${PENDING_KEY}:${orderId}`);
-  } catch {
-    /* ignore */
-  }
-};
+export { forgetPayment, recallPayment, rememberPayment } from '@/lib/paystack';

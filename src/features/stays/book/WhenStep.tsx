@@ -46,8 +46,7 @@ export function WhenStep({
       <section className="rv-step">
         <h1>Pick a day and time</h1>
         <p className="rv-lead">
-          Open {prettyTime(rules.opens_at)} – {prettyTime(rules.closes_at)}. Choose the day, then your start time and
-          how many hours.
+          Open {prettyTime(rules.opens_at)} to {prettyTime(rules.closes_at)}. Choose the day, then your hours.
         </p>
         <RangeCalendar
           mode="single"
@@ -82,7 +81,7 @@ export function WhenStep({
       <h1>{nightly ? 'Choose your dates' : 'When do you want to start?'}</h1>
       <p className="rv-lead">
         Check-in from {prettyTime(rules.check_in_time)}, check-out by {prettyTime(rules.check_out_time)}.
-        {!nightly && ` Let by the ${unitNoun(unit, 1)} — you book whole ${unitNoun(unit, 2)}.`}
+        {!nightly && ` You book whole ${unitNoun(unit, 2)}.`}
       </p>
       <RangeCalendar
         mode={nightly ? 'range' : 'single'}
@@ -101,7 +100,7 @@ export function WhenStep({
             <b>How many {unitNoun(unit, 2)}?</b>
             {when.start && (
               <small>
-                {prettyDay(when.start)} → {prettyDay(effectiveEnd)}
+                {prettyDay(when.start)} to {prettyDay(effectiveEnd)}
               </small>
             )}
           </span>
@@ -120,11 +119,6 @@ export function WhenStep({
             </button>
           </div>
         </div>
-      )}
-      {nightly && when.start && when.end && (
-        <p className="rv-note">
-          {prettyDay(when.start)} → {prettyDay(when.end)}
-        </p>
       )}
       {conflict && (
         <p className="rv-error" role="alert">

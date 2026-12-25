@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { AlertCircle, ArrowRight, Building2, CalendarClock, Check } from 'lucide-react';
+import { AlertCircle, ArrowRight, Building2, CalendarClock } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '@/lib/api';
 import { cedis, EventStatusPill, fmtDate, fmtDateTime } from '@/features/events/eventUi';
@@ -71,7 +71,7 @@ export function HostOverview() {
       else if (e.status === 'draft')
         items.push({
           key: `dr-${e.id}`,
-          text: `“${e.title}” is still a draft — finish it and submit for review`,
+          text: `“${e.title}” is still a draft. Finish it and submit for review`,
           to: `/host/events/${e.id}`,
         });
       if (e.stats?.refund_requests_pending)
@@ -109,13 +109,13 @@ export function HostOverview() {
   return (
     <section className="host-page">
       <Seo title="Host overview" description="Your hosting overview" noindex />
-      <PageHeader eyebrow="Overview" title="Welcome back.">
+      <PageHeader title="Welcome back">
         <div className="form-actions">
           <Link className="button button-secondary" to="/host/events/new">
             Create an event
           </Link>
           <Link className="button button-primary" to="/host/accommodation/new">
-            Add a space <ArrowRight size={16} />
+            Add a space
           </Link>
         </div>
       </PageHeader>
@@ -124,9 +124,7 @@ export function HostOverview() {
       <div className="host-section-head">
         <h2 className="subsection-heading">Your money</h2>
         <nav className="host-section-links" aria-label="Money">
-          <Link to="/host/earnings">
-            Earnings <ArrowRight size={14} />
-          </Link>
+          <Link to="/host/earnings">Earnings</Link>
           <Link to="/host/transactions">Transactions</Link>
           <Link to="/host/payout-settings">Payout accounts</Link>
         </nav>
@@ -164,19 +162,14 @@ export function HostOverview() {
           ))}
         </div>
       ) : (
-        <div className="notice">
-          <Check size={16} />
-          <span>You're all caught up — nothing is waiting on you.</span>
-        </div>
+        <p className="host-calm">You're all caught up. Nothing is waiting on you.</p>
       )}
       <BookingRequests bookings={bookings} onChange={load} />
 
       <div className="host-twin">
         <div className="host-card">
           <div className="host-card-head">
-            <h2>
-              <Building2 size={18} /> Accommodation
-            </h2>
+            <h2>Spaces</h2>
             <Link to="/host/accommodation">Manage</Link>
           </div>
           <div className="host-mini">
@@ -197,7 +190,7 @@ export function HostOverview() {
                 <b>{p.name}</b>
                 <small>
                   {p.city}
-                  {p.price != null ? ` · ${money(p.currency, p.price)} / ${periodLabel(p.pricing_period)}` : ''}
+                  {p.price != null ? `, ${money(p.currency, p.price)} / ${periodLabel(p.pricing_period)}` : ''}
                 </small>
               </div>
             </Link>
@@ -219,9 +212,7 @@ export function HostOverview() {
         </div>
         <div className="host-card">
           <div className="host-card-head">
-            <h2>
-              <CalendarClock size={18} /> Events
-            </h2>
+            <h2>Events</h2>
             <Link to="/host/events">Manage</Link>
           </div>
           <div className="host-mini">
@@ -241,7 +232,7 @@ export function HostOverview() {
               <div>
                 <b>{e.title}</b>
                 <small>
-                  {fmtDateTime(e.starts_at)} · {e.stats?.tickets_sold ?? 0} sold
+                  {fmtDateTime(e.starts_at)}, {e.stats?.tickets_sold ?? 0} sold
                 </small>
               </div>
               <EventStatusPill status={e.status} />

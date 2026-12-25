@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Check, Clock, Star, Ticket } from 'lucide-react';
+import { Star } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
 import { Seo } from '@/lib/seo/seo';
 import { fmtDateTime, fmtRange, QrImage, TicketStatusPill } from '@/features/events/eventUi';
 import { eventApi, TicketView } from '@/lib/api/events';
 import { errText } from './eventShared';
+import { showsCode, voidLabel } from './ticketState';
+import '@/features/events/events.css';
 
 // ── Single ticket page (the one people show at the gate) ──────────────────────
 
@@ -37,13 +39,19 @@ export function TicketPage() {
   if (error && !view)
     return (
       <div className="page">
-        <div className="error-state">{error}</div>
+        <div className="list-empty">
+          <h1>We couldn’t open this ticket</h1>
+          <p>{error}</p>
+          <Link className="button button-secondary" to="/my-tickets">
+            My tickets
+          </Link>
+        </div>
       </div>
     );
   if (!view)
     return (
       <div className="page">
-        <div className="empty-state">Loading ticket…</div>
+        <div className="skeleton-hero" aria-busy="true" />
       </div>
     );
   const { ticket, event } = view;
@@ -57,84 +65,103 @@ export function TicketPage() {
     void: 'This ticket is not valid.',
   }[ticket.status];
   return (
-    <div className="page ev-ticketpage">
+    <div className="page">
       <Seo title={`Ticket — ${event.title}`} description="Your event ticket." noindex />
-      <div className={`ev-pass ev-pass-${usable ? 'ok' : ticket.status}`}>
-        <div className="ev-pass-top">
-          <small>{ticket.type}</small>
-          <h1>{event.title}</h1>
-          <p>{fmtRange(event.starts_at, event.ends_at)}</p>
-          <p>
-            {event.venue_name}, {event.city}
-          </p>
-        </div>
-        <div className="ev-pass-qr">
-          {ticket.status === 'valid' || ticket.status === 'used' ? (
-            <QrImage value={ticket.code} size={240} label={`Ticket ${ticket.code}`} />
-          ) : (
-            <div className="qr-void">
-              {ticket.status === 'refund_pending'
-                ? 'Refund pending'
-                : ticket.status === 'refunded'
-                  ? 'Refunded'
-                  : 'Not valid'}
+      <div className="pass-wrap">
+        <article className={`pass${usable ? '' : ' is-off'}`}>
+          <header>
+            <h1>{event.title}</h1>
+            <dl>
+              <div>
+                <dt>When</dt>
+                <dd>{fmtRange(event.starts_at, event.ends_at)}</dd>
+              </div>
+              <div>
+                <dt>Where</dt>
+                <dd>
+                  {event.venue_name}, {event.city}
+                </dd>
+              </div>
+              <div>
+                <dt>Ticket</dt>
+                <dd>{ticket.type}</dd>
+              </div>
+              {ticket.holder_name && (
+                <div>
+                  <dt>Name</dt>
+                  <dd>{ticket.holder_name}</dd>
+                </div>
+              )}
+            </dl>
+          </header>
+          <div className="pass-code">
+            {showsCode(ticket.status) ? (
+              <QrImage value={ticket.code} size={240} label={`Ticket ${ticket.code}`} />
+            ) : (
+              <div className="pass-void">{voidLabel(ticket.status)}</div>
+            )}
+            <code>{ticket.code}</code>
+            {!usable && ticket.status !== 'valid' && <TicketStatusPill status={ticket.status} />}
+            <p>{event.status === 'cancelled' ? 'This event was cancelled.' : note}</p>
+          </div>
+        </article>
+
+        {event.postponed && (
+          <div className="callout callout-warn">
+            <div>
+              <b>Postponed to {fmtDateTime(event.starts_at)}</b>
+              <p>This ticket stays valid.</p>
             </div>
-          )}
-          <code>{ticket.code}</code>
-        </div>
-        <div className="ev-pass-foot">
-          <TicketStatusPill status={ticket.status} />
-          <p>{event.status === 'cancelled' ? 'This event was cancelled.' : note}</p>
-          {ticket.holder_name && <small>{ticket.holder_name}</small>}
-        </div>
-      </div>
-      {event.postponed && (
-        <div className="callout callout-warn">
-          <Clock size={20} />
-          <div>
-            <b>Postponed</b>
-            <p>New date: {fmtDateTime(event.starts_at)}. This ticket stays valid.</p>
           </div>
-        </div>
-      )}
-      {event.entry_rules && <p className="muted-inline">{event.entry_rules}</p>}
-      {view.can_review && !sent && (
-        <section className="ev-reviewform">
-          <h2>How was it?</h2>
-          <p className="muted-inline">You were there, so your review is marked as a verified attendee.</p>
-          <div className="ev-rate" role="radiogroup" aria-label="Rating">
-            {[1, 2, 3, 4, 5].map((n) => (
-              <button
-                type="button"
-                key={n}
-                aria-label={`${n} star${n > 1 ? 's' : ''}`}
-                className={n <= rating ? 'on' : ''}
-                onClick={() => setRating(n)}
-              >
-                <Star size={28} fill={n <= rating ? 'currentColor' : 'none'} />
-              </button>
-            ))}
+        )}
+        {event.entry_rules && (
+          <p className="od-text">
+            <b>Entry rules.</b> {event.entry_rules}
+          </p>
+        )}
+        {view.can_review && !sent && (
+          <section className="od-block">
+            <h2>How was it?</h2>
+            <p className="od-text">You were there, so your review is marked as a verified attendee.</p>
+            <div className="pass-rate" role="radiogroup" aria-label="Rating">
+              {[1, 2, 3, 4, 5].map((n) => (
+                <button
+                  type="button"
+                  key={n}
+                  role="radio"
+                  aria-checked={n === rating}
+                  aria-label={`${n} star${n > 1 ? 's' : ''}`}
+                  className={n <= rating ? 'on' : ''}
+                  onClick={() => setRating(n)}
+                >
+                  <Star size={28} strokeWidth={1.4} />
+                </button>
+              ))}
+            </div>
+            <label className="fld">
+              Tell others what it was like
+              <textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)} />
+            </label>
+            {error && (
+              <div className="form-error" role="alert">
+                {error}
+              </div>
+            )}
+            <button type="button" className="button button-primary" disabled={!rating || busy} onClick={sendReview}>
+              {busy ? 'Sending…' : 'Post review'}
+            </button>
+          </section>
+        )}
+        {(sent || view.review) && (
+          <div className="notice notice-ok" role="status">
+            <span>Thanks, your review is posted.</span>
           </div>
-          <label className="fld">
-            Tell others what it was like
-            <textarea rows={3} value={comment} onChange={(e) => setComment(e.target.value)} />
-          </label>
-          {error && <div className="form-error">{error}</div>}
-          <button className="button button-primary" disabled={!rating || busy} onClick={sendReview}>
-            {busy ? 'Sending…' : 'Post review'}
-          </button>
-        </section>
-      )}
-      {(sent || view.review) && (
-        <div className="notice notice-ok">
-          <Check size={16} />
-          <span>Thanks — your review is posted.</span>
+        )}
+        <div className="od-links">
+          <Link className="button button-secondary" to={`/events/${event.slug}`}>
+            Event page
+          </Link>
         </div>
-      )}
-      <div className="bk-actions bk-actions-center">
-        <Link className="button button-quiet" to={`/events/${event.slug}`}>
-          Event page
-        </Link>
       </div>
     </div>
   );

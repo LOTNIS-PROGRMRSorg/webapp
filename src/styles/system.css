@@ -22,6 +22,32 @@ h2,
 h3 {
   text-wrap: balance;
 }
+/* Editorial voice: page titles are set in the serif. Everything you operate, read closely or compare
+   (cards, forms, prices, the host workspace) stays in the sans. */
+h1,
+.page h1,
+.section h1 {
+  font-family: var(--font-serif);
+  font-weight: 500;
+  font-size: var(--text-3xl);
+  letter-spacing: var(--track-serif);
+  line-height: 1.04;
+}
+.page h2,
+.section h2 {
+  font-size: var(--text-xl);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+}
+.app-shell-host h1,
+.app-shell-host .page h1 {
+  font-family: var(--font-sans);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  letter-spacing: var(--track-tight);
+  line-height: 1.15;
+}
 p {
   text-wrap: pretty;
 }
@@ -35,11 +61,10 @@ output {
 }
 
 /* ── Focus ────────────────────────────────────────────────────────────────── */
-/* Brand green passes 3:1 against white and the dark surfaces (WCAG 1.4.11). */
+/* Ink on light surfaces; dark surfaces (hero, footer) switch the ring to white where they're defined. */
 :focus-visible {
-  outline: 2px solid var(--c-good);
-  outline-offset: 2px;
-  border-radius: var(--r-xs);
+  outline: 2px solid var(--c-ink);
+  outline-offset: 3px;
 }
 :focus:not(:focus-visible) {
   outline: none;
@@ -66,10 +91,10 @@ output {
 .button {
   position: relative;
   min-height: var(--control-h);
-  padding: 0 var(--space-5);
+  padding: 0 var(--space-6);
   gap: var(--space-2);
   border: 1px solid transparent;
-  border-radius: var(--r-sm);
+  border-radius: var(--r-pill);
   font-size: var(--text-base);
   font-weight: 600;
   line-height: 1.2;
@@ -90,12 +115,11 @@ output {
   transform: none;
 }
 .button:active:not(:disabled) {
-  transform: translateY(1px);
+  transform: scale(0.985);
 }
 .button-primary {
   background: var(--c-ink);
   color: var(--c-white);
-  box-shadow: var(--shadow-xs);
 }
 .button-primary:hover:not(:disabled) {
   background: var(--c-ink-hover);
@@ -125,13 +149,13 @@ output {
 }
 .button-lg {
   min-height: var(--control-h-lg);
-  padding: 0 var(--space-6);
+  padding: 0 var(--space-8);
   font-size: var(--text-md);
-  border-radius: var(--r-md);
+  border-radius: var(--r-pill);
 }
 .button-sm {
   min-height: var(--control-h-sm);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-4);
   font-size: var(--text-sm);
 }
 .button:disabled,
@@ -169,7 +193,7 @@ output {
   min-width: var(--control-h-sm);
   min-height: var(--control-h-sm);
   padding: var(--space-2);
-  border-radius: var(--r-sm);
+  border-radius: 50%;
   background: transparent;
   color: var(--c-ink-muted);
   transition:
@@ -203,68 +227,17 @@ output {
   color: var(--c-ink);
 }
 .fld small,
-.app-field small {
+.app-field small,
+.listing-form label small {
   font-weight: 400;
   color: var(--c-muted);
   line-height: var(--leading-snug);
-}
-:is(.fld, .app-field, .listing-form, .auth-card, .dialog-label)
-  :is(
-    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='color'], .msel input),
-    select,
-    textarea
-  ),
-:is(.ev-holder, .ev-gateform, .ev-tier, .ev-manual) input:not([type='checkbox'], [type='radio']) {
-  width: 100%;
-  min-height: var(--control-h);
-  padding: 10px var(--space-3);
-  border: 1px solid var(--c-line-strong);
-  border-radius: var(--r-sm);
-  background-color: var(--c-white);
-  color: var(--c-ink);
-  font: inherit;
-  font-size: var(--text-base);
-  font-weight: 400;
-  line-height: 1.4;
-  outline: none;
-  transition:
-    border-color var(--dur-fast) var(--ease),
-    box-shadow var(--dur-fast) var(--ease);
-}
-:is(.fld, .app-field, .listing-form, .auth-card, .dialog-label) textarea {
-  min-height: 104px;
-  padding-block: var(--space-3);
-  resize: vertical;
-}
-:is(.fld, .app-field, .listing-form, .auth-card, .dialog-label)
-  :is(input, select, textarea):hover:not(:disabled, :focus) {
-  border-color: var(--c-ink-fade);
-}
-:is(.fld, .app-field, .listing-form, .auth-card, .dialog-label) :is(input, select, textarea):focus,
-:is(.ev-holder, .ev-gateform, .ev-tier, .ev-manual) input:focus {
-  border-color: var(--c-ink);
-  box-shadow: var(--shadow-focus);
-}
-:is(.fld, .app-field, .listing-form, .auth-card, .dialog-label) :is(input, select, textarea)::placeholder {
-  color: var(--c-muted-soft);
-}
-:is(.fld, .app-field, .listing-form, .auth-card, .dialog-label) :is(input, select, textarea):disabled {
-  background: var(--c-surface-2);
-  color: var(--c-muted);
-  cursor: not-allowed;
-}
-:is(.fld, .app-field, .listing-form, .auth-card, .dialog-label) :is(input, select, textarea)[aria-invalid='true'] {
-  border-color: var(--c-danger);
-}
-:is(.fld, .app-field, .listing-form, .auth-card, .dialog-label)
-  :is(input, select, textarea)[aria-invalid='true']:focus {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-danger) 20%, transparent);
 }
 /* A consistent chevron for every native select. */
 :is(.fld, .app-field, .listing-form, .dialog-label) select {
   appearance: none;
   padding-right: 38px;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23516762' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%23535f5a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
   background-position: right 12px center;
 }
@@ -280,11 +253,6 @@ input[type='radio'] {
   font-size: var(--text-base);
   line-height: var(--leading-snug);
   cursor: pointer;
-}
-.field-error {
-  color: var(--c-danger);
-  font-size: var(--text-sm);
-  font-weight: 500;
 }
 /* Phones zoom into any field smaller than 16px when it's focused; keep every field at 16px there. */
 @media (max-width: 900px) {
@@ -324,36 +292,88 @@ input[type='radio'] {
   margin-top: 2px;
 }
 
-/* ── Dialogs ──────────────────────────────────────────────────────────────── */
+/* ── Dialogs, drawers and sheets (components/modals/Modal) ────────────────── */
 .modal {
-  z-index: 200;
-  padding: var(--space-4);
-  backdrop-filter: blur(2px);
-  animation: sys-fade var(--dur) var(--ease);
+  z-index: var(--z-modal);
+  padding: var(--space-6);
+  background: color-mix(in srgb, var(--c-ink-night) 46%, transparent);
   overscroll-behavior: contain;
 }
 .modal-card {
-  max-height: min(88vh, 860px);
+  position: relative;
+  width: min(520px, 100%);
+  max-height: min(88dvh, 860px);
   overflow-y: auto;
-  padding: var(--space-6);
-  gap: var(--space-4);
-  border-radius: var(--r-lg);
+  padding: var(--space-8);
+  gap: var(--space-5);
+  border-radius: var(--r-xl);
   box-shadow: var(--shadow-lg);
-  animation: sys-rise var(--dur-slow) var(--ease);
+  outline: none;
+}
+.modal-wide {
+  width: min(720px, 100%);
 }
 .modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+.modal-card .modal-head h2 {
+  margin: 0;
+  font: 600 var(--text-xl) / 1.25 var(--font-sans);
+  letter-spacing: -0.015em;
+}
+.modal-head p {
+  margin: var(--space-1) 0 0;
+  color: var(--c-ink-muted);
+  font-size: var(--text-base);
+}
+.modal-head .icon-btn {
+  margin: -8px -10px -8px 0;
+  color: var(--c-ink);
+}
+/* With pinned actions, only the middle scrolls. */
+.modal-card.has-foot {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0;
+  padding: 0;
+  overflow: hidden;
+}
+.has-foot .modal-head {
+  padding: var(--space-5) var(--space-6);
+  border-bottom: 1px solid var(--c-line-soft);
+}
+.modal-body {
+  overflow-y: auto;
+  padding: 0 var(--space-6) var(--space-6);
+  overscroll-behavior: contain;
+}
+.modal-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--c-line-soft);
+  background: var(--c-white);
 }
-.modal-head h2 {
-  font-size: var(--text-xl);
-  line-height: var(--leading-tight);
+.modal-card .form-actions {
+  margin-top: var(--space-2);
 }
-.modal-head .icon-btn {
-  margin: -6px -8px -6px 0;
-  color: var(--c-ink-muted);
+.modal-side {
+  place-items: stretch end;
+  padding: 0;
+  overflow: hidden;
+}
+.modal-drawer {
+  width: min(480px, 100%);
+  max-height: none;
+  height: 100dvh;
+  border-radius: var(--r-xl) 0 0 var(--r-xl);
+}
+.modal-grip {
+  display: none;
 }
 @keyframes sys-fade {
   from {
@@ -363,21 +383,55 @@ input[type='radio'] {
 @keyframes sys-rise {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.985);
+    transform: translateY(8px);
   }
 }
-/* On phones a dialog becomes a bottom sheet: easier to reach, never clipped. */
-@media (max-width: 600px) {
+/* On phones every dialog is a bottom sheet: easy to reach, and it drags down to dismiss. */
+@media (max-width: 640px) {
   .modal {
     place-items: end stretch;
     padding: 0;
+    overflow: hidden;
   }
   .modal-card,
-  .modal-wide {
+  .modal-wide,
+  .modal-drawer {
     width: 100%;
-    max-height: 92vh;
+    height: auto;
+    max-height: 92dvh;
     border-radius: var(--r-xl) var(--r-xl) 0 0;
-    padding: var(--space-5) var(--space-4) calc(var(--space-5) + env(safe-area-inset-bottom));
+    padding: var(--space-8) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom));
+  }
+  .modal-drawer {
+    height: 92dvh;
+  }
+  .has-foot .modal-head {
+    padding: var(--space-8) var(--space-5) var(--space-4);
+  }
+  .modal-body {
+    padding-inline: var(--space-5);
+  }
+  .modal-foot {
+    padding: var(--space-3) var(--space-5) calc(var(--space-3) + env(safe-area-inset-bottom));
+  }
+  .modal-grip {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    display: block;
+    height: 28px;
+    touch-action: none;
+  }
+  .modal-grip::before {
+    content: '';
+    position: absolute;
+    top: 10px;
+    left: 50%;
+    width: 40px;
+    height: 4px;
+    margin-left: -20px;
+    border-radius: var(--r-pill);
+    background: var(--c-line-strong);
   }
 }
 
@@ -388,8 +442,8 @@ input[type='radio'] {
   justify-items: center;
   gap: var(--space-3);
   padding: var(--space-12) var(--space-6);
-  border: 1px dashed var(--c-line-strong);
-  border-radius: var(--r-lg);
+  border: 0;
+  border-radius: var(--r-xl);
   background: var(--c-surface-2);
   color: var(--c-ink-muted);
   font-size: var(--text-base);
@@ -440,31 +494,17 @@ input[type='radio'] {
 .page-header h1 {
   margin: 0;
 }
-.page-header .eyebrow {
-  margin-bottom: var(--space-2);
-}
 .page-header-actions .button {
   min-height: 40px;
 }
 @media (max-width: 600px) {
   .page-header {
-    align-items: stretch;
+    align-items: center;
     margin-bottom: var(--space-6);
   }
   .page-header > * {
     min-width: 0;
   }
-  .page-header-actions {
-    width: 100%;
-  }
-  .page-header-actions > .button {
-    flex: 1 1 auto;
-  }
-}
-.eyebrow {
-  font-size: var(--text-xs);
-  letter-spacing: 0.1em;
-  color: var(--c-muted);
 }
 
 /* ── Scroll reveal ────────────────────────────────────────────────────────── */
@@ -494,36 +534,58 @@ main:focus {
   outline: none;
 }
 
-/* ── Metric cards ─────────────────────────────────────────────────────────── */
-.metric-grid {
-  gap: var(--space-3);
+/* ── Figures ──────────────────────────────────────────────────────────────────
+   One band of numbers between two hairlines, not a row of boxes. */
+:is(.metric-grid, .stat-grid) {
+  gap: var(--space-5) var(--space-6);
   margin: var(--space-4) 0 var(--space-10);
+  padding-block: var(--space-5);
+  border-block: 1px solid var(--c-line);
 }
-.metric-grid > div {
-  border-radius: var(--r-lg);
-  padding: var(--space-5);
+.metric-grid > div,
+.stat-grid .stat-card {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
-.metric-grid strong {
+:is(.metric-grid, .stat-grid) :is(span, small) {
+  font-size: 0.875rem;
+  color: var(--c-muted);
+}
+:is(.metric-grid, .stat-grid) strong {
+  margin: 0;
+  font-size: var(--text-xl);
+  font-weight: 600;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
-/* Two across on phones: four money figures fit on one screen instead of a long column. */
 @media (max-width: 600px) {
-  .metric-grid,
-  .metric-grid-4 {
+  :is(.metric-grid, .metric-grid-4, .stat-grid) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: var(--space-2);
   }
-  .metric-grid > div {
-    padding: var(--space-4) var(--space-3);
-  }
-  .metric-grid strong {
+  :is(.metric-grid, .stat-grid) strong {
     font-size: var(--text-lg);
     overflow-wrap: anywhere;
   }
-  .metric-grid small {
-    font-size: var(--text-xs);
-  }
+}
+
+/* Booking, payment and gate rows: the same hairline list as everywhere else. */
+.booking-list {
+  gap: 0;
+  border-bottom: 1px solid var(--c-line);
+}
+.booking-list .booking-row {
+  padding: var(--space-4) 0;
+  border: 0;
+  border-top: 1px solid var(--c-line);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
 /* ── Multi-select dropdown (components/forms/MultiSelect) ─────────────────── */

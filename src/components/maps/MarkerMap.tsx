@@ -12,7 +12,6 @@ import {
 } from '@/lib/maps/maps';
 import { GHANA_CENTER } from '@/lib/maps/places';
 import type { MapArea, MapMarker } from '@/lib/api/market';
-import { emojiFor, stayEmoji } from './categoryIcons';
 import './markermap.css';
 
 type G = any; // the map objects are created at runtime
@@ -34,13 +33,12 @@ const UNIT: Record<string, string> = {
 const dateBadge = (iso?: string) =>
   iso ? new Date(iso).toLocaleDateString('en-GH', { day: 'numeric', month: 'short' }) : '';
 
-/** What a pin says: stays show the price, events the date and entry price, services the icon and rate. */
+/** What a pin says: stays show the price, events the date and entry price, services the rate. */
 export function pinLabel(m: MapMarker): string {
-  if (m.kind === 'stay')
-    return `${stayEmoji(m.icon)} ${m.price != null ? `${short(m.price)}${UNIT[m.unit ?? ''] ?? ''}` : 'View'}`;
+  if (m.kind === 'stay') return m.price != null ? `${short(m.price)}${UNIT[m.unit ?? ''] ?? ''}` : 'View';
   if (m.kind === 'event')
-    return `${dateBadge(m.starts_at)} · ${m.price == null ? 'Tickets' : m.price === 0 ? 'Free' : short(m.price)}`;
-  return `${emojiFor(m.icon)} ${m.price != null ? short(m.price) : ''}${UNIT[m.unit ?? ''] ?? ''}`;
+    return `${dateBadge(m.starts_at)}, ${m.price == null ? 'Tickets' : m.price === 0 ? 'Free' : short(m.price)}`;
+  return m.price != null ? `${short(m.price)}${UNIT[m.unit ?? ''] ?? ''}` : 'Service';
 }
 
 /** Group pins that would overlap on screen at this zoom, so a busy area shows a count instead of a pile. */
@@ -193,7 +191,7 @@ export function MarkerMap({
       if (g.items.length > 1) {
         el.className = 'mm-cluster';
         el.textContent = String(g.items.length);
-        el.setAttribute('aria-label', `${g.items.length} places here — zoom in`);
+        el.setAttribute('aria-label', `${g.items.length} places here, zoom in`);
         el.addEventListener('click', (e) => {
           e.stopPropagation();
           const bounds = new lib.LngLatBounds();

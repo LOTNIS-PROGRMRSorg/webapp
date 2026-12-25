@@ -271,9 +271,8 @@ export function HostApplicationPage() {
   return (
     <section className="section app-wrap">
       <Link className="back-link" to="/host">
-        ← Back
+        Back
       </Link>
-      <span className="eyebrow">Host application</span>
       <h1 className="app-title">
         {access?.state === 'action_required' ? 'Fix and resubmit.' : 'Become a Lotnis host.'}
       </h1>

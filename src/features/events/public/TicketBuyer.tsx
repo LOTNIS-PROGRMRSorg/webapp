@@ -1,16 +1,26 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowRight, Mail, ShieldCheck } from 'lucide-react';
 import { AuthLink } from '@/features/auth/AuthModal';
 import { Link, useNavigate } from 'react-router-dom';
 import { getSession } from '@/lib/api';
 import { cedis, forgetPayment, payWithPaystack, rememberPayment } from '@/features/events/eventUi';
+import { PayTrust } from '@/components/checkout';
+import { paymentFailed } from '@/lib/paystack';
 import { eventApi, EventDetail, Quote } from '@/lib/api/events';
 import { errText } from './eventShared';
 import { QuoteSummary, TicketCard } from './detail';
 
 // ── Ticket picker + checkout ──────────────────────────────────────────────────
 
-export function TicketBuyer({ ev, disabled }: { ev: EventDetail; disabled: boolean }) {
+export function TicketBuyer({
+  ev,
+  disabled,
+  onStart,
+}: {
+  ev: EventDetail;
+  disabled: boolean;
+  /** Called when someone starts choosing tickets. */
+  onStart?: () => void;
+}) {
   const navigate = useNavigate();
   const session = getSession();
   const [qty, setQty] = useState<Record<string, number>>({});
@@ -23,6 +33,7 @@ export function TicketBuyer({ ev, disabled }: { ev: EventDetail; disabled: boole
   const [holders, setHolders] = useState<Record<number, { email: string; name: string }>>({});
   const [agree, setAgree] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [stage, setStage] = useState<'' | 'confirming'>('');
   const [error, setError] = useState('');
   const [pending, setPending] = useState<{
     orderId: string;
@@ -30,6 +41,8 @@ export function TicketBuyer({ ev, disabled }: { ev: EventDetail; disabled: boole
     reference: string;
     amount: number;
     currency: string;
+    /** What the order was made for. Anything edited since then needs a new order, not this one. */
+    key: string;
   } | null>(null);
 
   const items = useMemo(
@@ -71,13 +84,17 @@ export function TicketBuyer({ ev, disabled }: { ev: EventDetail; disabled: boole
 
   const change = (id: string, delta: number, max: number) =>
     setQty((q) => {
-      const total = Object.values(q).reduce((a, b) => a + b, 0);
-      const next = Math.max(0, Math.min(max, (q[id] ?? 0) + delta));
-      if (delta > 0 && total >= ev.max_tickets_per_order) return q;
+      const now = q[id] ?? 0;
+      const min = Math.min(ev.ticket_types.find((t) => t.id === id)?.min_per_order || 1, max);
+      let next = Math.max(0, Math.min(max, now + delta));
+      // Some tickets only sell in twos or more: step straight to the minimum, and straight back to none.
+      if (next > 0 && next < min) next = delta > 0 ? min : 0;
+      const total = Object.values(q).reduce((a, b) => a + b, 0) - now + next;
+      if (delta > 0 && total > ev.max_tickets_per_order) return q;
       return { ...q, [id]: next };
     });
 
-  const finish = async (orderId: string, token: string) => {
+  const finish = (orderId: string, token: string) => {
     forgetPayment(orderId);
     navigate(`/orders/${orderId}?token=${token}`);
   };
@@ -90,17 +107,27 @@ export function TicketBuyer({ ev, disabled }: { ev: EventDetail; disabled: boole
       orderId: p.orderId,
     });
     if (!reference) {
-      setError('Payment window closed. Your tickets are held for 10 minutes — you can try again.');
+      setError(
+        'You closed the payment window, so nothing was charged. Your tickets are held for a few minutes if you’d like to try again.',
+      );
       return;
     }
     rememberPayment(p.orderId, reference, p.token);
-    await eventApi.confirm(p.orderId, reference, p.token);
-    await finish(p.orderId, p.token);
+    setStage('confirming');
+    try {
+      await eventApi.confirm(p.orderId, reference, p.token);
+    } catch (e) {
+      // The order page keeps checking a payment we couldn't confirm yet. Only a definite failure may be retried here.
+      if (!paymentFailed(e)) return navigate(`/orders/${p.orderId}?token=${p.token}`);
+      forgetPayment(p.orderId);
+      throw new Error('That payment didn’t go through and you haven’t been charged. You can try again.');
+    }
+    finish(p.orderId, p.token);
   };
   const checkout = async () => {
     setError('');
     if (!/^\S+@\S+\.\S{2,}$/.test(email.trim())) {
-      setError('Enter a valid email — your tickets and receipt go there.');
+      setError('Enter a valid email. Your tickets and receipt go there.');
       return;
     }
     if (split) {
@@ -116,9 +143,10 @@ export function TicketBuyer({ ev, disabled }: { ev: EventDetail; disabled: boole
       setError('Please accept the refund policy and event terms to continue.');
       return;
     }
+    const key = JSON.stringify([items, email.trim(), name.trim(), split && holders]);
     setBusy(true);
     try {
-      if (pending) {
+      if (pending && pending.key === key) {
         const fresh = await eventApi.newReference(pending.orderId, pending.token);
         const next = { ...pending, reference: fresh.reference };
         setPending(next);
@@ -136,7 +164,7 @@ export function TicketBuyer({ ev, disabled }: { ev: EventDetail; disabled: boole
         })),
       });
       if (res.free) {
-        await finish(res.order_id, res.access_token);
+        finish(res.order_id, res.access_token);
         return;
       }
       const p = {
@@ -145,6 +173,7 @@ export function TicketBuyer({ ev, disabled }: { ev: EventDetail; disabled: boole
         reference: res.reference!,
         amount: (res.amount_pesewas ?? 0) / 100,
         currency: res.currency || ev.currency,
+        key,
       };
       setPending(p);
       await pay(p, email.trim());
@@ -152,17 +181,123 @@ export function TicketBuyer({ ev, disabled }: { ev: EventDetail; disabled: boole
       setError(errText(e, 'Something went wrong. Please try again.'));
     } finally {
       setBusy(false);
+      setStage('');
     }
   };
 
   const typeName = (id: string) => ev.ticket_types.find((t) => t.id === id)?.name || 'Ticket';
-  if (!ev.ticket_types.length) return <div className="empty-state">Tickets haven't been added yet.</div>;
+  if (!ev.ticket_types.length) return <p className="tk-empty">Tickets haven’t been added yet.</p>;
+  const errorBox = error && (
+    <div className="form-error" role="alert">
+      {error}
+    </div>
+  );
+  const holderAt = (i: number) => holders[i] ?? { email: '', name: '' };
+  const setHolder = (i: number, patch: Partial<{ email: string; name: string }>) =>
+    setHolders({ ...holders, [i]: { ...holderAt(i), ...patch } });
+
+  if (step === 'details' && quote && count > 0)
+    return (
+      <div className="tk-details">
+        <div className="tk-step">
+          <h3>Where should we send them?</h3>
+          <button type="button" className="evd-more" onClick={() => setStep('pick')} disabled={busy}>
+            Change tickets
+          </button>
+        </div>
+        {!session && (
+          <p className="tk-hint">
+            No account needed, just an email. <AuthLink to="/my-tickets">Sign in</AuthLink> to keep all your tickets in
+            one place.
+          </p>
+        )}
+        <label className="fld">
+          Email
+          <input
+            type="email"
+            required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            placeholder="you@example.com"
+          />
+        </label>
+        <label className="fld">
+          <span>
+            Name <small>(optional)</small>
+          </span>
+          <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
+        </label>
+        {count > 1 && (
+          <label className="check">
+            <input type="checkbox" checked={split} onChange={(e) => setSplit(e.target.checked)} />
+            <span>Send each ticket to a different person</span>
+          </label>
+        )}
+        {split &&
+          tickets.map((id, i) => (
+            <fieldset className="tk-holder" key={i}>
+              <legend>
+                Ticket {i + 1}, {typeName(id)}
+              </legend>
+              <input
+                type="email"
+                aria-label={`Email for ticket ${i + 1}`}
+                placeholder={`Email (or we use ${email || 'yours'})`}
+                value={holderAt(i).email}
+                onChange={(e) => setHolder(i, { email: e.target.value })}
+              />
+              <input
+                aria-label={`Name on ticket ${i + 1}`}
+                placeholder="Name on ticket"
+                value={holderAt(i).name}
+                onChange={(e) => setHolder(i, { name: e.target.value })}
+              />
+            </fieldset>
+          ))}
+        <QuoteSummary quote={quote} />
+        <label className="check">
+          <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+          <span>
+            I accept the <a href="#refunds">refund policy and organiser’s terms</a> for this event, and Lotnis’s{' '}
+            <Link to="/ticket-terms" target="_blank">
+              ticket terms
+            </Link>{' '}
+            and{' '}
+            <Link to="/terms" target="_blank">
+              Terms of Use
+            </Link>
+            .
+          </span>
+        </label>
+        {errorBox}
+        <button
+          type="button"
+          className="button button-primary button-lg button-wide"
+          onClick={checkout}
+          disabled={busy}
+        >
+          {busy
+            ? stage === 'confirming'
+              ? 'Confirming your payment…'
+              : quote.total === 0
+                ? 'Getting your tickets…'
+                : 'Waiting for payment…'
+            : quote.total === 0
+              ? 'Get my free tickets'
+              : pending
+                ? `Try again, ${cedis(quote.total, quote.currency)}`
+                : `Pay ${cedis(quote.total, quote.currency)}`}
+        </button>
+        {quote.total > 0 && <PayTrust />}
+      </div>
+    );
 
   return (
-    <div className="ev-buy">
-      <div className="evd-tickets">
+    <div className="tk-pick">
+      <div className="tk-list">
         {[...ev.ticket_types]
-          .sort((a, b) => b.price - a.price)
+          .sort((a, b) => a.price - b.price)
           .map((t) => (
             <TicketCard
               key={t.id}
@@ -170,132 +305,24 @@ export function TicketBuyer({ ev, disabled }: { ev: EventDetail; disabled: boole
               ev={ev}
               qty={qty[t.id] ?? 0}
               live={t.status === 'on_sale' && !disabled}
-              onChange={(delta, max) => change(t.id, delta, max)}
+              onChange={(delta, max) => {
+                onStart?.();
+                change(t.id, delta, max);
+              }}
             />
           ))}
       </div>
-
-      {count > 0 && quote && (
-        <div className="evd-checkout">
-          <QuoteSummary quote={quote} />
-          {step === 'pick' ? (
-            <button
-              className="button button-primary button-lg button-wide"
-              onClick={() => setStep('details')}
-              disabled={quoting}
-            >
-              {quoting ? 'Pricing…' : 'Continue'} <ArrowRight size={18} />
-            </button>
-          ) : (
-            <div className="ev-details">
-              <h3>Where should we send your tickets?</h3>
-              {!session && (
-                <div className="notice">
-                  <Mail size={16} />
-                  <span>
-                    No account needed — just an email. <AuthLink to="/my-tickets">Sign in</AuthLink> to keep all your
-                    tickets in one place.
-                  </span>
-                </div>
-              )}
-              <div className="two">
-                <label className="fld">
-                  Email
-                  {session && <small>Using your account email — change it if you want the tickets elsewhere</small>}
-                  <input
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    autoComplete="email"
-                    placeholder="you@example.com"
-                  />
-                </label>
-                <label className="fld">
-                  Your name <small>optional</small>
-                  <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" />
-                </label>
-              </div>
-              {count > 1 && (
-                <label className="check">
-                  <input type="checkbox" checked={split} onChange={(e) => setSplit(e.target.checked)} /> Send each
-                  ticket to a different person
-                </label>
-              )}
-              {split && (
-                <div className="ev-holders">
-                  {tickets.map((id, i) => (
-                    <div className="ev-holder" key={i}>
-                      <b>
-                        Ticket {i + 1} · {typeName(id)}
-                      </b>
-                      <input
-                        type="email"
-                        placeholder={`Email (defaults to ${email || 'yours'})`}
-                        value={holders[i]?.email || ''}
-                        onChange={(e) =>
-                          setHolders({ ...holders, [i]: { name: holders[i]?.name || '', email: e.target.value } })
-                        }
-                      />
-                      <input
-                        placeholder="Name on ticket (optional)"
-                        value={holders[i]?.name || ''}
-                        onChange={(e) =>
-                          setHolders({ ...holders, [i]: { email: holders[i]?.email || '', name: e.target.value } })
-                        }
-                      />
-                    </div>
-                  ))}
-                </div>
-              )}
-              <details className="policy-detail" open>
-                <summary>Refunds &amp; changes for this event</summary>
-                <ul>
-                  {ev.refund_summary.map((l) => (
-                    <li key={l}>{l}</li>
-                  ))}
-                </ul>
-              </details>
-              <label className="check">
-                <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />{' '}
-                <span>
-                  I've read the refund policy and the organiser's terms, and agree to Lotnis's{' '}
-                  <Link to="/ticket-terms" target="_blank">
-                    ticket terms
-                  </Link>{' '}
-                  and{' '}
-                  <Link to="/terms" target="_blank">
-                    Terms of Use
-                  </Link>
-                  .
-                </span>
-              </label>
-              {error && (
-                <div className="form-error" role="alert">
-                  {error}
-                </div>
-              )}
-              <button className="button button-primary button-lg button-wide" onClick={checkout} disabled={busy}>
-                {busy
-                  ? 'Working…'
-                  : quote.total === 0
-                    ? 'Get my free tickets'
-                    : pending
-                      ? `Retry payment · ${cedis(quote.total, quote.currency)}`
-                      : `Pay ${cedis(quote.total, quote.currency)}`}{' '}
-                <ArrowRight size={18} />
-              </button>
-              <p className="muted-inline">
-                <ShieldCheck size={16} /> Secured by Paystack. Lotnis never sees your card or PIN.
-              </p>
-            </div>
-          )}
-        </div>
-      )}
-      {error && step === 'pick' && (
-        <div className="form-error" role="alert">
-          {error}
-        </div>
+      {count > 0 && quote && <QuoteSummary quote={quote} />}
+      {errorBox}
+      {!disabled && (
+        <button
+          type="button"
+          className="button button-primary button-lg button-wide"
+          onClick={() => setStep('details')}
+          disabled={!count || !quote || quoting}
+        >
+          {!count ? 'Choose your tickets' : quoting ? 'Working out the total…' : 'Continue'}
+        </button>
       )}
     </div>
   );

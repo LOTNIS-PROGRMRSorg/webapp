@@ -2,7 +2,6 @@ import { colors } from '@/theme';
 import { useEffect, useRef, useState } from 'react';
 import { createMap, htmlMarker, loadMaps, mapsAuthFailed, mapsEnabled, type MapLibre } from '@/lib/maps/maps';
 import { GHANA_CENTER } from '@/lib/maps/places';
-import { stayEmoji } from './categoryIcons';
 import { primaryImage } from '@/lib/format';
 import type { Property } from '@/types';
 
@@ -46,9 +45,9 @@ function infoCard(p: Property) {
   name.textContent = p.name;
   const meta = document.createElement('span');
   const amount = p.price != null ? `${p.currency || 'GHS'} ${p.price.toLocaleString()}` : 'See prices';
-  meta.textContent = `${amount}${p.distance_km != null ? ` · ${p.distance_km} km away` : ''}`;
+  meta.textContent = `${amount}${p.distance_km != null ? `, ${p.distance_km} km away` : ''}`;
   const more = document.createElement('em');
-  more.textContent = 'View space →';
+  more.textContent = 'View space';
   more.style.color = colors.ink;
   body.append(name, meta, more);
   card.appendChild(body);
@@ -147,7 +146,7 @@ export function ResultsMap({
       const pin = document.createElement('button');
       pin.type = 'button';
       pin.className = 'sp-pin';
-      pin.textContent = `${stayEmoji(p.sub_type)} ${pinPrice(p)}`;
+      pin.textContent = pinPrice(p);
       pin.setAttribute('aria-label', `${p.name}, ${pinPrice(p)}`);
       pin.addEventListener('mouseenter', () => onHover?.(p.id));
       pin.addEventListener('mouseleave', () => onHover?.(null));

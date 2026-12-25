@@ -183,8 +183,8 @@ export function GatesTab({ data }: { data: HostEventOverview }) {
                   <QrCode size={15} /> {g.name} {!g.is_active && <span className="pill">Off</span>}
                 </strong>
                 <p>
-                  {g.assigned_to ? `With ${g.assigned_to} · ` : ''}
-                  {g.has_pin ? 'PIN protected' : 'No PIN'} ·{' '}
+                  {g.assigned_to ? `With ${g.assigned_to}, ` : ''}
+                  {g.has_pin ? 'PIN protected' : 'No PIN'},{' '}
                   {g.last_used_at ? `last scan ${fmtDateTime(g.last_used_at)}` : 'not used yet'}
                 </p>
               </div>
@@ -247,7 +247,7 @@ export function RecentScans({ id }: { id: string }) {
           <div>
             <strong>{r.ticket?.holder_name || r.ticket?.holder_email || r.code}</strong>
             <p>
-              {r.ticket?.ticket_type?.name || ''} · {r.gate?.name || 'Gate'} · {fmtDateTime(r.scanned_at)}
+              {r.ticket?.ticket_type?.name || ''}, {r.gate?.name || 'Gate'}, {fmtDateTime(r.scanned_at)}
             </p>
           </div>
           <span className={`status status-${r.result === 'valid' ? 'confirmed' : 'cancelled'}`}>

@@ -37,7 +37,7 @@ export function BookingRequests({ bookings, onChange }: { bookings: Booking[]; o
             <div className="booking-request-main">
               <strong>{b.property?.name || 'Reservation request'}</strong>
               <p>
-                {guestName(b)} · {fmtStay(b.start_date, b.end_date)}
+                {guestName(b)}, {fmtStay(b.start_date, b.end_date)}
               </p>
               {b.host_acceptance_deadline && (
                 <small className="booking-request-deadline">
@@ -75,7 +75,7 @@ export function BookingRequests({ bookings, onChange }: { bookings: Booking[]; o
               label: 'Reason',
               type: 'textarea',
               rows: 3,
-              hint: 'Optional · shared with the guest',
+              hint: 'Optional, shared with the guest',
               placeholder: 'e.g. The space is being repaired that week',
             },
           ]}

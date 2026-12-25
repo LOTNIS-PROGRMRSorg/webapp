@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CalendarDays, Check, Luggage } from 'lucide-react';
+import { Check, Luggage } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { api } from '@/lib/api';
 import { money } from '@/lib/format';
@@ -11,10 +11,10 @@ import { EmptyState, LoadingState, PageHeader, Pill, StatusPill } from '@/compon
 import type { Booking, ExitCaseSummary } from '@/types';
 
 export const REFUND_COPY: Record<string, string> = {
-  pending: 'Refund pending — Lotnis is reviewing it',
+  pending: 'Refund pending, Lotnis is reviewing it',
   processing: 'Refund being sent',
   processed: 'Refund sent',
-  failed: 'Refund hit a problem — Lotnis is resolving it',
+  failed: 'Refund hit a problem, Lotnis is resolving it',
 };
 
 export function TripsPage() {
@@ -40,7 +40,7 @@ export function TripsPage() {
   }, []);
   return (
     <section className="page trips-page">
-      <PageHeader eyebrow="Your travel" title="My trips">
+      <PageHeader title="My trips">
         <Link className="button button-secondary" to="/explore">
           Find a space
         </Link>
@@ -54,7 +54,7 @@ export function TripsPage() {
       {error ? (
         <div className="error-state">{error}</div>
       ) : !bookings ? (
-        <LoadingState>Loading your trips…</LoadingState>
+        <LoadingState />
       ) : bookings.length ? (
         <div className="trip-list">
           {bookings.map((booking) => {
@@ -79,18 +79,12 @@ export function TripsPage() {
                     )}
                   </h2>
                   <p className="trip-card-dates">
-                    <CalendarDays size={15} aria-hidden="true" />
                     {fmtStay(booking.start_date, booking.end_date)}
-                    {booking.property?.city ? ` · ${booking.property.city}` : ''}
+                    {booking.property?.city ? `, ${booking.property.city}` : ''}
                   </p>
-                  <small>
-                    {booking.platform_fee != null
-                      ? `Includes ${money(booking.currency_snapshot, booking.platform_fee)} Lotnis service fee`
-                      : 'Price confirmed at checkout'}
-                  </small>
                   {booking.refund && (
                     <small className="refund-line">
-                      {money(booking.refund.currency, booking.refund.refund_amount)} ·{' '}
+                      {money(booking.refund.currency, booking.refund.refund_amount)}.{' '}
                       {REFUND_COPY[booking.refund.status]}
                       {booking.refund.refund_reference ? ` (ref ${booking.refund.refund_reference})` : ''}
                     </small>
@@ -157,7 +151,7 @@ export function TripsPage() {
           title={`Report a problem: ${reporting.property?.name || 'your stay'}`}
           audienceNote="You have 24–48 hours after checking in to tell us. We pause the host's payout while we look into it and email you what we decide."
           onClose={() => setReporting(null)}
-          onDone={() => setNotice('Thanks — we are looking into it.')}
+          onDone={() => setNotice('Thanks, we are looking into it.')}
         />
       )}
       {cancelling && (

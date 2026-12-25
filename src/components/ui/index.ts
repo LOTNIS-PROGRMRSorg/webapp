@@ -6,3 +6,5 @@ export { EmptyState, ErrorState, LoadingState } from './EmptyState';
 export { Pager } from './Pager';
 export { Photo, Avatar } from './Photo';
 export { QrImage } from './QrImage';
+export { Stars } from './Stars';
+export { Review } from './Review';

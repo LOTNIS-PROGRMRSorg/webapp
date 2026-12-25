@@ -1,12 +1,10 @@
 import { useRef, useState } from 'react';
-import { BadgeCheck, Building2, ChevronLeft, ChevronRight, Heart, Star, Tag } from 'lucide-react';
+import { Building2, ChevronLeft, ChevronRight, Heart, Star } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { formatPrice, periodLabel } from '@/lib/format';
 import { norm } from '@/lib/maps/places';
-import { track } from '@/lib/track';
 import type { CatalogCity, Property } from '@/types';
-import { ShareMenu } from '@/components/share/ShareMenu';
-import { propertyShare } from '@/lib/shareCopy';
+import { CardPrice } from '@/components/cards/ListingCard';
+import { priceOf } from './spacePrice';
 
 const MAX_PHOTOS = 5;
 
@@ -34,21 +32,6 @@ export function areaOf(p: Property, cities: CatalogCity[] = []): string | undefi
   return undefined;
 }
 
-/** "GHS 2,000 / month", or "From GHS 100 / night" when only rooms are priced. */
-export function priceOf(p: Property): { from: boolean; amount: string; per: string } | null {
-  const currency = p.currency || 'GHS';
-  if (p.price != null)
-    return { from: false, amount: formatPrice(currency, p.price), per: periodLabel(p.pricing_period) };
-  const rooms = (p.rooms ?? []).filter((r) => r.price_per_period != null);
-  if (!rooms.length) return null;
-  const cheapest = rooms.reduce((a, b) => (b.price_per_period < a.price_per_period ? b : a));
-  return {
-    from: true,
-    amount: formatPrice(cheapest.currency || currency, cheapest.price_per_period),
-    per: periodLabel(cheapest.pricing_period || p.pricing_period),
-  };
-}
-
 export const kindOf = (p: Property) =>
   p.sub_type ? (p.sub_type.charAt(0).toUpperCase() + p.sub_type.slice(1)).replace(/-/g, ' ') : 'Space';
 
@@ -64,8 +47,8 @@ function unitsOf(p: Property) {
   const total = p.total_units ?? 0;
   const left = p.available_units;
   if (total < 2 || left == null) return null;
-  if (left <= 0) return { text: 'Fully booked right now', low: false };
-  return { text: `${left} of ${total} available`, low: left <= 2 };
+  if (left <= 0) return { text: 'Fully booked', low: false, full: true };
+  return { text: `${left} left`, low: left <= 2, full: false };
 }
 
 const photos = (p: Property) =>
@@ -98,115 +81,99 @@ export function SpaceCard({
   const price = priceOf(p);
   const deal = dealOf(p);
   const units = unitsOf(p);
+  // One label at most: scarcity first, then a deal.
+  const tag = units?.low || units?.full ? { text: units.text, warm: false } : deal ? { text: deal, warm: true } : null;
   const href = `/stays/${p.id}`;
   const place = [area, p.city].filter(Boolean).join(', ');
-  const share = propertyShare(p, price ? `${price.from ? 'From ' : ''}${price.amount} / ${price.per}` : '');
-
   const go = (step: number) => {
     const el = photoRow.current;
     if (!el) return;
-    const next = (index + step + images.length) % images.length;
+    const next = Math.min(images.length - 1, Math.max(0, index + step));
     el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' });
   };
 
   return (
     <article
-      className={`sp-card${highlighted ? ' sp-card-hl' : ''}`}
+      className={`card sp-card${highlighted ? ' is-hl' : ''}`}
       onMouseEnter={() => onHover?.(p.id)}
       onMouseLeave={() => onHover?.(null)}
     >
-      <div className="sp-media">
-        <Link to={href} className="sp-photos" tabIndex={-1} aria-hidden="true" onClick={onOpen}>
-          {images.length ? (
-            <div
-              className="sp-track"
-              ref={photoRow}
-              onScroll={(e) =>
-                setIndex(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))
-              }
-            >
-              {images.map((src, i) => (
-                <img key={src} src={src} alt="" loading={i ? 'lazy' : undefined} decoding="async" />
-              ))}
-            </div>
-          ) : (
-            <span className="sp-nophoto">
-              <Building2 size={26} />
-              Photos coming soon
-            </span>
-          )}
-        </Link>
-        {images.length > 1 && (
-          <>
-            <button type="button" className="sp-arrow sp-arrow-l" aria-label="Previous photo" onClick={() => go(-1)}>
-              <ChevronLeft size={16} />
-            </button>
-            <button type="button" className="sp-arrow sp-arrow-r" aria-label="Next photo" onClick={() => go(1)}>
-              <ChevronRight size={16} />
-            </button>
-            <span className="sp-dots" aria-hidden="true">
-              {images.map((src, i) => (
-                <i key={src} className={i === index ? 'on' : ''} />
-              ))}
-            </span>
-          </>
-        )}
-        <span className="sp-kind">
-          {kind}
-          {p.verified && <BadgeCheck size={13} aria-label="Verified" />}
-        </span>
-        <div className="sp-actions">
-          <ShareMenu
-            url={`${window.location.origin}${href}`}
-            title={share.title}
-            text={share.description}
-            onShare={() => track('property', p.id, 'click_share')}
-          />
-          <button
-            type="button"
-            className="sp-icon sp-save"
-            aria-pressed={saved}
-            aria-label={saved ? `Remove ${p.name} from saved` : `Save ${p.name}`}
-            onClick={onToggleSave}
+      <div className="card-media">
+        {images.length ? (
+          <div
+            className="sp-track"
+            ref={photoRow}
+            onScroll={(e) =>
+              setIndex(Math.round(e.currentTarget.scrollLeft / Math.max(1, e.currentTarget.clientWidth)))
+            }
           >
-            <Heart size={21} />
-          </button>
-        </div>
-        {deal && (
-          <span className="sp-deal">
-            <Tag size={13} /> {deal}
+            {images.map((src, i) => (
+              <img key={src} src={src} alt="" loading={i ? 'lazy' : undefined} decoding="async" />
+            ))}
+          </div>
+        ) : (
+          <span className="card-ph">
+            <Building2 size={28} strokeWidth={1.4} />
           </span>
         )}
       </div>
-
-      <Link to={href} className="sp-body" onClick={onOpen}>
-        <h3>{p.name}</h3>
-        <span className="sp-meta">
-          {place || 'Ghana'}
-          {p.distance_km != null && <b> · {p.distance_km} km away</b>}
-        </span>
-        <span className="sp-meta">
+      {images.length > 1 && (
+        <div className="sp-flip">
+          <button
+            type="button"
+            aria-label={`Previous photo of ${p.name}`}
+            disabled={index === 0}
+            onClick={() => go(-1)}
+          >
+            <ChevronLeft size={18} />
+          </button>
+          <button
+            type="button"
+            aria-label={`Next photo of ${p.name}`}
+            disabled={index === images.length - 1}
+            onClick={() => go(1)}
+          >
+            <ChevronRight size={18} />
+          </button>
+          <span aria-hidden="true">
+            {images.map((src, i) => (
+              <i key={src} className={i === index ? 'on' : ''} />
+            ))}
+          </span>
+        </div>
+      )}
+      {tag && <span className={`card-tag${tag.warm ? ' is-warm' : ''}`}>{tag.text}</span>}
+      <div className="card-save">
+        <button
+          type="button"
+          className={`fav-btn${saved ? ' is-on' : ''}`}
+          aria-pressed={saved}
+          aria-label={saved ? `Remove ${p.name} from saved` : `Save ${p.name}`}
+          onClick={onToggleSave}
+        >
+          <Heart size={22} aria-hidden="true" />
+        </button>
+      </div>
+      <div className="card-body">
+        <h3>
+          <Link to={href} className="card-link" onClick={onOpen}>
+            {p.name}
+          </Link>
           {p.rating ? (
-            <>
-              <Star size={12} className="sp-star" /> {p.rating.toFixed(1)}
-              {p.review_count ? ` (${p.review_count})` : ''}
-            </>
-          ) : (
-            'New listing'
-          )}
-          {units && <b className={units.low ? 'low' : undefined}> · {units.text}</b>}
-        </span>
-        <span className="sp-priceline">
-          {price ? (
-            <>
-              {price.from && 'From '}
-              {price.amount} <span>/ {price.per}</span>
-            </>
-          ) : (
-            'Price on request'
-          )}
-        </span>
-      </Link>
+            <span
+              className="card-rating"
+              aria-label={`Rated ${p.rating.toFixed(1)} out of 5${p.review_count ? ` from ${p.review_count} reviews` : ''}`}
+            >
+              <Star size={13} fill="currentColor" strokeWidth={0} aria-hidden="true" /> {p.rating.toFixed(1)}
+            </span>
+          ) : null}
+        </h3>
+        <p>
+          {kind} in {place || 'Ghana'}
+          {p.distance_km != null && `, ${p.distance_km} km away`}
+        </p>
+        <CardPrice price={price} />
+      </div>
     </article>
   );
 }

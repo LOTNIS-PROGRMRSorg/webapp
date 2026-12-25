@@ -28,7 +28,7 @@ export function HostReportPage() {
     return (
       <div className="host-page">
         <Link className="back-link" to="/host/reports">
-          ← Reports
+          Reports
         </Link>
         <ErrorState>That report isn't available.</ErrorState>
       </div>
@@ -38,9 +38,9 @@ export function HostReportPage() {
     <div className="host-page">
       <Seo title="Report" description="A report about your listing or event." noindex />
       <Link className="back-link" to="/host/reports">
-        ← Reports
+        Reports
       </Link>
-      <PageHeader eyebrow={`About ${report.target_type.replace('_', ' ')}`} title={reportSubject(report)}>
+      <PageHeader title={reportSubject(report)}>
         <Pill tone={statusMeta(report.severity).tone}>{statusMeta(report.severity).label}</Pill>{' '}
         <StatusPill status={report.status} />
       </PageHeader>

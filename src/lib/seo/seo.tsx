@@ -21,7 +21,7 @@ export const SITE_URL = ((import.meta.env.VITE_SITE_URL as string | undefined) |
 export const SITE_NAME = 'Lotnis';
 export const DEFAULT_IMAGE = `${SITE_URL}/og-default.jpg`;
 export const DEFAULT_DESCRIPTION =
-  'Rent spaces today — rooms, homes, offices, garages and warehouses — with food, trusted service providers and events coming next. One account, mobile-money payments, verified hosts across Ghana.';
+  'Spaces to rent, events to go to, experiences to try and people to hire, all across Ghana. Verified hosts, the full price up front, and payment by mobile money or card.';
 
 export const abs = (pathOrUrl: string) =>
   /^https?:\/\//.test(pathOrUrl) ? pathOrUrl : `${SITE_URL}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
@@ -131,7 +131,7 @@ export const organizationLd = () => ({
   '@id': `${SITE_URL}/#organization`,
   name: SITE_NAME,
   url: SITE_URL,
-  logo: `${SITE_URL}/favicon.svg`,
+  logo: `${SITE_URL}/android-chrome-512x512.png`,
   email: 'support@lotnis.com',
   areaServed: { '@type': 'Country', name: 'Ghana' },
   description: DEFAULT_DESCRIPTION,

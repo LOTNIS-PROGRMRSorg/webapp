@@ -7,7 +7,6 @@ import '@/styles/styles.css';
 import '@/styles/features.css';
 import '@/styles/design.css';
 import '@/styles/events.css';
-import '@/styles/event-detail.css';
 import '@/styles/components.css';
 import '@/components/tabs/tabs.css';
 import '@/styles/headers.css';

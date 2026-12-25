@@ -117,8 +117,15 @@
   z-index: 1000;
   display: grid;
   grid-template-rows: auto 1fr;
-  background: rgba(8, 20, 18, 0.94);
+  background: rgb(12 20 18 / 0.97);
   color: #fff;
+  outline: none;
+  animation: lb-in var(--dur) var(--ease);
+}
+@keyframes lb-in {
+  from {
+    opacity: 0;
+  }
 }
 .lb-bar {
   display: flex;
@@ -159,7 +166,7 @@
   max-width: 100%;
   max-height: calc(100vh - 150px);
   object-fit: contain;
-  border-radius: var(--r-sm);
+  animation: lb-in var(--dur-slow) var(--ease);
 }
 .lb-stage figcaption {
   font-size: 0.86rem;

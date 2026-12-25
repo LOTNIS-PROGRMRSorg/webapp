@@ -1,6 +1,6 @@
 import { colors } from '@/theme';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ChevronLeft, ChevronRight, Grid3x3, Heart, MapPin, Star, X } from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ChevronRight, Images, Heart, MapPin, Star, X } from 'lucide-react';
 import { useAuthModal } from '@/features/auth/AuthModal';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api, getSession } from '@/lib/api';
@@ -11,6 +11,7 @@ import { createMap, drawCircle, loadMaps, mapsAuthFailed, mapsEnabled } from '@/
 import { mapsLink } from '@/lib/maps/places';
 import { startingPrice } from '@/components/cards/ListingCard';
 import { HostCard } from '@/components/cards';
+import { Lightbox } from '@/components/gallery/Lightbox';
 import { ShareMenu } from '@/components/share/ShareMenu';
 import { propertyShare } from '@/lib/shareCopy';
 import { ReportSection } from '@/features/reports/ReportSection';
@@ -56,7 +57,7 @@ function Mosaic({ images, propertyId, name }: { images: PropertyImage[]; propert
       ))}
       {images.length > 1 && (
         <Link className="mosaic-all" to={`/stays/${propertyId}/photos`}>
-          <Grid3x3 size={16} /> Show all {images.length} photos
+          <Images size={16} strokeWidth={1.8} /> {images.length} photos
         </Link>
       )}
     </div>
@@ -108,7 +109,7 @@ function StayMap({ lat, lng, label, area }: { lat: number; lng: number; label: s
         <div ref={el} key="map" className="stay-map-canvas" role="img" aria-label={`Map of the area around ${label}`} />
       )}
       <a className="button button-secondary" href={mapsLink(lat, lng)} target="_blank" rel="noreferrer">
-        Open in Google Maps ↗
+        Open in Google Maps
       </a>
     </div>
   );
@@ -248,7 +249,7 @@ export function StayPage() {
   const saved = isSaved(property.id);
   const share = propertyShare(property, startingPrice(property));
   const barPrice = summary.quote
-    ? { main: money(summary.quote.currency, summary.quote.final_amount), sub: `Total · ${summary.quote.stay_label}` }
+    ? { main: money(summary.quote.currency, summary.quote.final_amount), sub: `Total, ${summary.quote.stay_label}` }
     : { main: startingPrice(property).replace(/\.00(?= )/, ''), sub: 'Add dates for the total' };
 
   return (
@@ -295,15 +296,15 @@ export function StayPage() {
           <h1>{name}</h1>
           <p className="st-sub">
             <span>{kind}</span>
-            {place && (
-              <span>
-                <MapPin size={14} /> {place}
-              </span>
-            )}
+            {place && <span>{place}</span>}
             {property.rating ? (
               <span className="st-rate">
                 <Star size={14} fill="currentColor" /> {property.rating.toFixed(1)}
-                {property.review_count ? <small>({property.review_count} reviews)</small> : null}
+                {property.review_count ? (
+                  <small>
+                    ({property.review_count} {property.review_count === 1 ? 'review' : 'reviews'})
+                  </small>
+                ) : null}
               </span>
             ) : (
               <span className="st-new">New listing</span>
@@ -324,7 +325,7 @@ export function StayPage() {
             aria-pressed={saved}
             onClick={() => toggle(property)}
           >
-            <Heart size={17} /> {saved ? 'Saved' : 'Save'}
+            <Heart size={18} strokeWidth={1.8} /> {saved ? 'Saved' : 'Save'}
           </button>
         </div>
       </header>
@@ -364,9 +365,9 @@ export function StayPage() {
 
           {(property.city || property.formatted_address) && (
             <section className="stay-section reveal" aria-labelledby="stay-where">
-              <h2 id="stay-where">Where you'll be</h2>
+              <h2 id="stay-where">Where you’ll be</h2>
               <p className="st-where">
-                <b>{[place || property.city, region].filter(Boolean).join(' · ')}</b>
+                <b>{[place || property.city, region].filter(Boolean).join(', ')}</b>
                 <span>
                   {property.formatted_address ||
                     [property.street_address, property.city, property.state, property.country]
@@ -396,7 +397,8 @@ export function StayPage() {
 
           {policy && (
             <section className="stay-section reveal" id="refunds">
-              <h2>Cancellation · {policy.name}</h2>
+              <h2>If your plans change</h2>
+              <p className="st-policy-name">{policy.name} cancellation</p>
               <ul className="policy-ticks">
                 {policy.tiers.map((t, i) => (
                   <li key={t.days_before_start}>{policyLine(t, policy.tiers[i - 1])}</li>
@@ -480,21 +482,6 @@ export function PhotosPage() {
     const i = Number(params.get('i'));
     if (property && params.has('i') && flat[i]) setOpen(i);
   }, [property]); // eslint-disable-line
-  const step = useCallback(
-    (d: number) => setOpen((n) => (n === null ? n : (n + d + flat.length) % flat.length)),
-    [flat.length],
-  );
-  useEffect(() => {
-    if (open === null) return;
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(null);
-      if (e.key === 'ArrowRight') step(1);
-      if (e.key === 'ArrowLeft') step(-1);
-    };
-    window.addEventListener('keydown', key);
-    return () => window.removeEventListener('keydown', key);
-  }, [open, step]);
-
   if (error)
     return (
       <div className="page">
@@ -505,7 +492,7 @@ export function PhotosPage() {
   if (!property)
     return (
       <div className="page">
-        <div className="empty-state">Loading photos…</div>
+        <div className="skeleton-hero" aria-busy="true" />
       </div>
     );
   let counter = -1;
@@ -520,11 +507,10 @@ export function PhotosPage() {
         follow
       />
       <Link className="back-link" to={`/stays/${id}`}>
-        ← Back to {property.name}
+        Back to the listing
       </Link>
       <div className="page-head">
         <div>
-          <span className="eyebrow">Photos</span>
           <h1>{property.name}</h1>
         </div>
       </div>
@@ -551,35 +537,13 @@ export function PhotosPage() {
         </section>
       ))}
       {open !== null && flat[open] && (
-        <div className="lightbox" role="dialog" aria-label="Photo viewer" onClick={() => setOpen(null)}>
-          <button className="lightbox-x" aria-label="Close" onClick={() => setOpen(null)}>
-            <X size={20} />
-          </button>
-          <button
-            className="lb-nav lb-prev"
-            aria-label="Previous"
-            onClick={(e) => {
-              e.stopPropagation();
-              step(-1);
-            }}
-          >
-            <ChevronLeft size={26} />
-          </button>
-          <img src={flat[open].public_url} alt="" onClick={(e) => e.stopPropagation()} />
-          <button
-            className="lb-nav lb-next"
-            aria-label="Next"
-            onClick={(e) => {
-              e.stopPropagation();
-              step(1);
-            }}
-          >
-            <ChevronRight size={26} />
-          </button>
-          <span className="lb-count">
-            {open + 1} / {flat.length}
-          </span>
-        </div>
+        <Lightbox
+          images={flat.map((i) => ({ url: i.public_url }))}
+          index={open}
+          title={property.name}
+          onIndex={setOpen}
+          onClose={() => setOpen(null)}
+        />
       )}
     </div>
   );

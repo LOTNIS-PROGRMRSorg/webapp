@@ -1,4 +1,4 @@
-import { Check, ShieldCheck } from 'lucide-react';
+import { Check } from 'lucide-react';
 import { PhotoStrip } from '@/components/gallery/PhotoStrip';
 import { money, periodLabel } from '@/lib/format';
 import { sortedImages } from '@/features/stays/bookingUi';
@@ -32,7 +32,7 @@ function Card({
   return (
     <article className={`ssc-card${selected ? ' on' : ''}`}>
       <div className="ssc-photo">
-        <PhotoStrip images={images} title={title} ratio="1 / 0.95" />
+        <PhotoStrip images={images} title={title} ratio="1 / 1" />
         {badge && <span className="ssc-badge">{badge}</span>}
       </div>
       <div className="ssc-body">
@@ -43,7 +43,7 @@ function Card({
           </p>
         ))}
         <p className="ssc-priceline">
-          {price} <span>/ {per}</span>
+          {price} <span>per {per}</span>
         </p>
         <button
           type="button"
@@ -93,21 +93,16 @@ export function SpacesShowcase({
         <div>
           <h2>{canBookWhole ? 'Book it all, or just a room' : 'Choose your room'}</h2>
           <p>
-            {count} ways to book here
+            {count} ways to book
             {cheapest && (
               <>
-                {' '}
-                · rooms from{' '}
-                <b>
-                  {money(cheapest.currency || property.currency, cheapest.price_per_period).replace(/\.00$/, '')}
-                </b> / {periodLabel(cheapest.pricing_period || wholeUnit)}
+                , rooms from{' '}
+                <b>{money(cheapest.currency || property.currency, cheapest.price_per_period).replace(/\.00$/, '')}</b>{' '}
+                per {periodLabel(cheapest.pricing_period || wholeUnit)}
               </>
             )}
           </p>
         </div>
-        <span className="ssc-safe">
-          <ShieldCheck size={15} /> Booked rooms never overlap
-        </span>
       </header>
 
       <div className="ssc-grid">
@@ -122,7 +117,7 @@ export function SpacesShowcase({
                 property.bathrooms != null && `${property.bathrooms} bath`,
               ]
                 .filter(Boolean)
-                .join(' · ') || 'Exclusive use',
+                .join(', ') || 'Exclusive use',
               'Best for groups',
             ]}
             images={photos(property.property_images)}
@@ -147,10 +142,8 @@ export function SpacesShowcase({
               key={r.id}
               title={r.room_label || 'Room'}
               meta={[
-                facts.slice(0, 2).join(' · '),
-                r.min_stay && r.min_stay > 1
-                  ? `Min ${r.min_stay} ${periodLabel(unit)}s`
-                  : facts.slice(2, 4).join(' · '),
+                facts.slice(0, 2).join(', '),
+                r.min_stay && r.min_stay > 1 ? `Min ${r.min_stay} ${periodLabel(unit)}s` : facts.slice(2, 4).join(', '),
               ].filter(Boolean)}
               images={own.length ? own : photos(property.property_images)}
               price={money(r.currency || property.currency, r.price_per_period).replace(/\.00$/, '')}

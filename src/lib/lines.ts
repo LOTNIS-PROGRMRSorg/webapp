@@ -2,7 +2,7 @@
 // and the /food, /services and /events pages so the story is told once and stays consistent.
 // Spaces is live; the others are launching, and every page says so plainly.
 
-export type LineKey = 'spaces' | 'food' | 'services' | 'events';
+export type LineKey = 'spaces' | 'food' | 'services' | 'events' | 'experiences';
 export type Line = {
   key: LineKey;
   label: string;
@@ -109,6 +109,35 @@ export const LINES: Line[] = [
           'After the event. Lotnis holds ticket money until the event is over, then pays the organiser, so cancelled events can always be refunded.',
       },
     ],
+  },
+  {
+    key: 'experiences',
+    label: 'Experiences',
+    status: 'live',
+    path: '/experiences',
+    browseCta: 'Find an experience',
+    tagline: 'Do something you will remember.',
+    summary:
+      'Tours, classes, tastings, festivals and time to unwind, led by people who know the place. Pick a date with a ticket, or agree a time with a guide.',
+    examples: ['A walk through Jamestown', 'A pottery class', 'A tasting evening', 'A massage at home'],
+    categoriesTitle: 'What you can try',
+    categories: ['Tours and culture', 'Classes', 'Food and drink', 'Wellness', 'Comedy and theatre', 'Festivals'],
+    steps: [
+      ['Pick something', 'Browse by theme, or by the city you are in.'],
+      ['Choose a time', 'Buy a ticket for a set date, or ask a guide for the hour that suits you.'],
+      ['Pay securely', 'By mobile money or card, with the full price shown first.'],
+      ['Go', 'Your ticket or booking waits in your account and your email.'],
+    ],
+    providerTitle: 'Lead an experience',
+    providerText:
+      'Set dates and sell tickets as an event, or list it as a service and let guests ask for a time that suits them.',
+    providerCta: 'Lead an experience',
+    seo: {
+      title: 'Experiences in Ghana: tours, classes and more',
+      description:
+        'Book tours, workshops, tastings, wellness and festivals across Ghana, led by local people. Pay by mobile money or card.',
+    },
+    faqs: [],
   },
   {
     key: 'food',

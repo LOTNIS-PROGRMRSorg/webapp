@@ -1,5 +1,5 @@
 import { ReactNode, useState } from 'react';
-import { Modal } from './Modal';
+import { Modal, ModalCloseButton } from './Modal';
 
 /** "Are you sure?" — replaces window.confirm. `onConfirm` may throw; the message shows in the dialog. */
 export function ConfirmDialog({
@@ -38,9 +38,7 @@ export function ConfirmDialog({
         </div>
       )}
       <div className="form-actions">
-        <button type="button" className="button button-quiet" onClick={onClose}>
-          Cancel
-        </button>
+        <ModalCloseButton onClose={onClose} />
         <button
           type="button"
           className={`button ${danger ? 'button-danger' : 'button-primary'}`}

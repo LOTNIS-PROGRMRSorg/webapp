@@ -1,3 +1,4 @@
+import { tidyDetail } from '@/lib/dates';
 import { PillTabs } from '@/components/tabs';
 import { useEffect, useMemo, useState } from 'react';
 import { Check, Wallet } from 'lucide-react';
@@ -44,7 +45,7 @@ export function HostEarnings() {
   return (
     <section className="host-page">
       <Seo title="Earnings" description="Your payouts" noindex />
-      <PageHeader eyebrow="Earnings" title="What you're owed" />
+      <PageHeader title="What you're owed" />
       {error ? (
         <div className="error-state">{error}</div>
       ) : !summary ? (
@@ -72,8 +73,8 @@ export function HostEarnings() {
               <p>
                 {d
                   ? d.method === 'bank'
-                    ? `${d.bank_name} · ${'•'.repeat(4)}${String(d.account_number).slice(-4)}`
-                    : `${d.provider} · ${'•'.repeat(6)}${String(d.number).slice(-4)}`
+                    ? `${d.bank_name}, ${'•'.repeat(4)}${String(d.account_number).slice(-4)}`
+                    : `${d.provider}, ${'•'.repeat(6)}${String(d.number).slice(-4)}`
                   : 'No payout account yet — add one so Lotnis can pay you.'}{' '}
                 <Link to="/host/payout-settings">{d ? 'Change or add accounts' : 'Add a payout account'}</Link>
               </p>
@@ -102,7 +103,7 @@ export function HostEarnings() {
                   <div>
                     <strong>{s.label}</strong>
                     <p>
-                      {cedis(s.awaiting_release, c)} waiting · {cedis(s.due, c)} ready
+                      {cedis(s.awaiting_release, c)} waiting, {cedis(s.due, c)} ready
                     </p>
                   </div>
                   <span />
@@ -145,9 +146,9 @@ export function HostEarnings() {
                     <strong>{i.title}</strong>
                     <p>
                       {i.service_label}
-                      {i.detail ? ` · ${i.detail}` : ''} ·{' '}
+                      {i.detail ? `, ${tidyDetail(i.detail)}` : ''},{' '}
                       {i.bucket === 'paid'
-                        ? `paid ${i.paid_at ? fmtDate(i.paid_at) : ''}${i.provider_reference ? ` · ref ${i.provider_reference}` : ''}`
+                        ? `paid ${i.paid_at ? fmtDate(i.paid_at) : ''}${i.provider_reference ? `, ref ${i.provider_reference}` : ''}`
                         : i.bucket === 'awaiting_release' && i.release_at
                           ? `releases ${fmtDateTime(i.release_at)}`
                           : i.on_hold
@@ -180,11 +181,11 @@ export function HostEarnings() {
                     <div>
                       <strong>{cedis(b.amount, b.currency)}</strong>
                       <p>
-                        {fmtDate(b.paid_at || b.created_at)} · to{' '}
+                        {fmtDate(b.paid_at || b.created_at)}, to{' '}
                         {b.destination?.method === 'bank'
                           ? `${b.destination.bank_name}`
                           : b.destination?.provider || 'your account'}
-                        {b.reference ? ` · ref ${b.reference}` : ''}
+                        {b.reference ? `, ref ${b.reference}` : ''}
                       </p>
                     </div>
                     <span

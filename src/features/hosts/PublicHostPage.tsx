@@ -1,11 +1,11 @@
-import { BadgeCheck, MapPin, Star } from 'lucide-react';
+import { BadgeCheck, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Seo } from '@/lib/seo/seo';
 import { hostsApi, type PublicHost } from '@/lib/api/hosts';
-import { PropertyCard, EventCard, ServiceCard, StatCard, StatGrid } from '@/components/cards';
+import { PropertyCard, EventCard, ServiceCard } from '@/components/cards';
 import { Avatar } from '@/components/ui/Photo';
-import { EmptyState, ErrorState, LoadingState, SectionHeading } from '@/components/ui';
+import { EmptyState, ErrorState, LoadingState } from '@/components/ui';
 import { ReportDialog } from '@/components/modals';
 import { track } from '@/lib/track';
 import type { Property } from '@/types';
@@ -45,79 +45,73 @@ export function PublicHostPage() {
       <header className="host-public-head">
         <Avatar name={host.name} size="lg" />
         <div>
-          <span className="eyebrow">{host.type === 'business' ? 'Business host' : 'Host'}</span>
-          <h1>
-            {host.name}
-            {host.verified && <BadgeCheck size={22} className="verified" aria-label="Verified host" />}
-          </h1>
+          <h1>{host.name}</h1>
           <p>
-            {host.city && (
-              <>
-                <MapPin size={14} /> {[host.city, host.region].filter(Boolean).join(', ')} ·{' '}
-              </>
+            {host.verified && (
+              <span>
+                <BadgeCheck size={16} aria-hidden="true" /> Verified
+              </span>
             )}
-            On Lotnis since {since}
+            {host.stats.rating ? (
+              <span>
+                <Star size={14} fill="currentColor" aria-hidden="true" /> {host.stats.rating}
+              </span>
+            ) : null}
+            {host.city && <span>{[host.city, host.region].filter(Boolean).join(', ')}</span>}
+            <span>On Lotnis since {since}</span>
+            {host.stats.past_events > 0 && (
+              <span>
+                {host.stats.past_events} event{host.stats.past_events === 1 ? '' : 's'} hosted
+              </span>
+            )}
           </p>
         </div>
       </header>
-      <StatGrid cols={4}>
-        <StatCard label="Listings" value={host.stats.listings} />
-        <StatCard label="Upcoming events" value={host.stats.upcoming_events} />
-        <StatCard label="Events hosted" value={host.stats.past_events} />
-        <StatCard
-          label="Average rating"
-          value={
-            host.stats.rating ? (
-              <>
-                <Star size={16} fill="currentColor" /> {host.stats.rating}
-              </>
-            ) : (
-              '—'
-            )
-          }
-        />
-      </StatGrid>
-      <SectionHeading title="Places to stay" />
-      {host.listings.length ? (
-        <div className="card-grid">
-          {host.listings.map((l) => (
-            <PropertyCard
-              key={l.id}
-              property={
-                {
-                  ...l,
-                  property_images: l.image ? [{ public_url: l.image, sort_order: 0 }] : [],
-                } as unknown as Property
-              }
-            />
-          ))}
-        </div>
-      ) : (
-        <EmptyState>No live listings right now.</EmptyState>
+      {!host.listings.length && !host.events.length && !host.services?.length && (
+        <EmptyState>Nothing listed right now. Check back soon.</EmptyState>
+      )}
+      {host.listings.length > 0 && (
+        <section>
+          <h2>Spaces</h2>
+          <div className="svc-grid">
+            {host.listings.map((l) => (
+              <PropertyCard
+                key={l.id}
+                property={
+                  {
+                    ...l,
+                    property_images: l.image ? [{ public_url: l.image, sort_order: 0 }] : [],
+                  } as unknown as Property
+                }
+              />
+            ))}
+          </div>
+        </section>
       )}
       {host.services && host.services.length > 0 && (
-        <>
-          <SectionHeading title="Services" />
+        <section>
+          <h2>Services</h2>
           <div className="svc-grid">
             {host.services.map((v) => (
               <ServiceCard key={v.id} s={v} />
             ))}
           </div>
-        </>
+        </section>
       )}
-      <SectionHeading title="Upcoming events" />
-      {host.events.length ? (
-        <div className="card-grid ev-grid">
-          {host.events.map((e) => (
-            <EventCard key={e.id} ev={e} />
-          ))}
-        </div>
-      ) : (
-        <EmptyState>No upcoming events.</EmptyState>
+      {host.events.length > 0 && (
+        <section>
+          <h2>Upcoming events</h2>
+          <div className="ev-grid">
+            {host.events.map((e) => (
+              <EventCard key={e.id} ev={e} />
+            ))}
+          </div>
+        </section>
       )}
-      <p className="muted-inline">
+      <p>
         <button
-          className="link-btn"
+          type="button"
+          className="button button-quiet"
           onClick={() => {
             track('property', host.listings[0]?.id, 'click_host');
             setReporting(true);

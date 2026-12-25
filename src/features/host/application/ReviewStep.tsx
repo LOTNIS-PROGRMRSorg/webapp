@@ -36,8 +36,8 @@ export function ReviewStep({ form, set, text, profile, uploading, upload, has, g
               'Payouts',
               [
                 form.payoutMethod === 'bank'
-                  ? `${form.bankName} · ${form.bankAccountNumber}`
-                  : `${form.momoProvider} · ${form.momoNumber}`,
+                  ? `${form.bankName}, ${form.bankAccountNumber}`
+                  : `${form.momoProvider}, ${form.momoNumber}`,
               ],
             ],
           ] as ReadonlyArray<readonly [StepKey, string, string[]]>

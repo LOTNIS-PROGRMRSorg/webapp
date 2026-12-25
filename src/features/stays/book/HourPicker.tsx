@@ -72,8 +72,8 @@ export function HourPicker({
           <span>
             <b>How long?</b>
             <small>
-              {prettyTime(clock(startH * 60))} – {prettyTime(clock((startH + hours) * 60))}
-              {minHours > 1 ? ` · minimum ${minHours} hours` : ''}
+              {prettyTime(clock(startH * 60))} to {prettyTime(clock((startH + hours) * 60))}
+              {minHours > 1 ? `, minimum ${minHours} hours` : ''}
             </small>
           </span>
           <div className="stepper-input">

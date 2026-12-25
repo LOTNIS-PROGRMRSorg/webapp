@@ -1,6 +1,7 @@
 import { ReportDialog } from '@/components/modals';
 import { useEffect, useState } from 'react';
-import { CalendarDays, Clock, MapPin } from 'lucide-react';
+import { ChevronDown, Loader2 } from 'lucide-react';
+import { SuccessMark } from '@/components/checkout';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Seo } from '@/lib/seo/seo';
 import {
@@ -15,6 +16,8 @@ import {
 } from '@/features/events/eventUi';
 import { eventApi, OrderView } from '@/lib/api/events';
 import { errText } from './eventShared';
+import { showsCode, voidLabel } from './ticketState';
+import '@/features/events/events.css';
 
 // ── Order page (receipt, tickets, refund requests) ────────────────────────────
 
@@ -41,7 +44,7 @@ export function OrderPage() {
             v = await eventApi.confirm(id, saved.reference, saved.token);
             forgetPayment(id);
           } catch {
-            /* shown as pending below */
+            /* shown as unconfirmed below, and tried again shortly */
           }
         }
         setView(v);
@@ -51,6 +54,16 @@ export function OrderPage() {
   useEffect(() => {
     load(); /* eslint-disable-next-line react-hooks/exhaustive-deps */
   }, [id, token]);
+
+  // Paid but not confirmed yet: keep asking for a minute, so the page updates by itself.
+  const pending = view?.order.status === 'pending';
+  const [checks, setChecks] = useState(0);
+  useEffect(() => {
+    if (!pending || checks >= 10) return;
+    const t = window.setTimeout(() => void load().finally(() => setChecks((n) => n + 1)), 6000);
+    return () => window.clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pending, checks]);
 
   const requestRefund = async () => {
     setBusy(true);
@@ -71,171 +84,252 @@ export function OrderPage() {
   if (error)
     return (
       <div className="page">
-        <div className="error-state">{error}</div>
+        <div className="list-empty">
+          <h1>We couldn’t open this order</h1>
+          <p>{error}</p>
+          <button type="button" className="button button-primary" onClick={() => void load()}>
+            Try again
+          </button>
+        </div>
       </div>
     );
   if (!view)
     return (
       <div className="page">
-        <div className="empty-state">Loading your order…</div>
+        <div className="skeleton-hero" aria-busy="true" />
       </div>
     );
   const { order, event, tickets } = view;
   const paid = ['paid', 'partially_refunded', 'refunded'].includes(order.status);
   const refundable = tickets.filter((t) => t.refundable);
+  const vote = order.kind === 'vote';
+  const heading = paid
+    ? vote
+      ? 'Your votes are in'
+      : 'You’re going'
+    : pending
+      ? 'Waiting for your payment'
+      : order.status === 'needs_refund'
+        ? 'Your payment is being refunded'
+        : 'This order isn’t active';
+  const message = paid
+    ? vote
+      ? `Thank you for voting in ${event.title}.`
+      : `Your tickets for ${event.title} are ready. We’ve emailed them to you too.`
+    : pending
+      ? 'If you’ve paid, please don’t pay again: this page updates as soon as the payment is confirmed. If you didn’t pay, nothing has been charged and you can start again from the event.'
+      : order.status === 'needs_refund'
+        ? 'The tickets sold out before your payment was confirmed. You’ll be refunded in full.'
+        : 'It expired or was cancelled, so there are no tickets on it.';
 
   return (
-    <div className="page ev-order">
+    <div className="page od">
       <Seo title="Your order" description="Your tickets and receipt." noindex />
       <div className="done-card">
-        <svg className="done-check" viewBox="0 0 52 52" aria-hidden="true">
-          <circle cx="26" cy="26" r="24" />
-          <path d="M14 27l8 8 16-17" />
-        </svg>
-        <h1>
-          {paid
-            ? order.kind === 'vote'
-              ? 'Votes counted.'
-              : "You're going."
-            : order.status === 'pending'
-              ? 'Waiting for payment'
-              : `Order ${order.status.replace('_', ' ')}`}
-        </h1>
-        <p className="lead">
-          {paid ? (
-            <>
-              {order.kind === 'vote' ? 'Thanks for voting in' : 'Your tickets for'} <b>{event.title}</b>{' '}
-              {order.kind === 'vote' ? '.' : 'are ready — we emailed them to you too.'}
-            </>
-          ) : order.status === 'pending' ? (
-            'If you paid, this page updates in a moment. If not, go back to the event and try again — your tickets are held for 10 minutes.'
-          ) : (
-            'This order is no longer active.'
-          )}
+        {paid && <SuccessMark />}
+        {pending && <Loader2 size={32} className="spin" aria-hidden="true" />}
+        <h1>{heading}</h1>
+        <p className="lead" role="status">
+          {message}
         </p>
-        <p className="muted-inline">
-          <CalendarDays size={14} /> {fmtRange(event.starts_at, event.ends_at)} · <MapPin size={14} />{' '}
-          {event.venue_name}, {event.city}
+        <p className="od-when">
+          <b>{fmtRange(event.starts_at, event.ends_at)}</b>
+          {[event.venue_name, event.city].filter(Boolean).join(', ')}
         </p>
-        {event.postponed && (
-          <div className="callout callout-warn">
-            <Clock size={20} />
-            <div>
-              <b>Postponed</b>
-              <p>New date {fmtDateTime(event.starts_at)}. Your tickets are still valid.</p>
-            </div>
-          </div>
-        )}
-        {event.status === 'cancelled' && (
-          <div className="callout callout-danger">
-            <Clock size={20} />
-            <div>
-              <b>This event was cancelled</b>
-              <p>You'll be refunded in full (the payment-processing fee is not refundable).</p>
-            </div>
-          </div>
-        )}
       </div>
+      {event.postponed && (
+        <div className="callout callout-warn">
+          <div>
+            <b>Postponed to {fmtDateTime(event.starts_at)}</b>
+            <p>Your tickets are still valid.</p>
+          </div>
+        </div>
+      )}
+      {event.status === 'cancelled' && (
+        <div className="callout callout-danger">
+          <div>
+            <b>This event was cancelled</b>
+            <p>You’ll be refunded in full (the payment-processing fee is not refundable).</p>
+          </div>
+        </div>
+      )}
 
-      {order.kind === 'ticket' && tickets.length > 0 && (
-        <section className="ev-tickets">
-          <h2>Your tickets</h2>
-          <div className="ev-ticket-grid">
+      {!vote && tickets.length > 0 && (
+        <section className="od-block">
+          <h2>{tickets.length === 1 ? 'Your ticket' : 'Your tickets'}</h2>
+          <div className="od-tickets">
             {tickets.map((t) => (
-              <article className={`ev-ticket ev-ticket-${t.status}`} key={t.id}>
-                <div className="ev-ticket-top">
-                  <b>{t.ticket_type?.name}</b>
-                  <TicketStatusPill status={t.status} />
+              <article className={`od-ticket${showsCode(t.status) ? '' : ' is-off'}`} key={t.id}>
+                <div className="od-qr">
+                  {showsCode(t.status) ? (
+                    <QrImage value={t.code} size={132} label={`QR code for ticket ${t.code}`} />
+                  ) : (
+                    <span>{voidLabel(t.status)}</span>
+                  )}
                 </div>
-                {t.status === 'valid' || t.status === 'used' ? (
-                  <QrImage value={t.code} size={170} label={`QR code for ticket ${t.code}`} />
-                ) : (
-                  <div className="qr-void">
-                    {t.status === 'refund_pending'
-                      ? 'Refund pending'
-                      : t.status === 'refunded'
-                        ? 'Refunded'
-                        : 'Not valid'}
-                  </div>
-                )}
-                <code>{t.code}</code>
-                <small>{t.holder_name || t.holder_email}</small>
-                {refundable.length > 0 && t.refundable && (
-                  <label className="check">
-                    <input
-                      type="checkbox"
-                      checked={picked.includes(t.id)}
-                      onChange={(e) =>
-                        setPicked(e.target.checked ? [...picked, t.id] : picked.filter((x) => x !== t.id))
-                      }
-                    />{' '}
-                    Select for refund
-                  </label>
-                )}
-                <Link className="button button-secondary" to={`/tickets/${t.code}`}>
-                  Open ticket
-                </Link>
+                <div>
+                  <h3>{t.ticket_type?.name}</h3>
+                  <p>{t.holder_name || t.holder_email}</p>
+                  <code>{t.code}</code>
+                  {t.status !== 'valid' && <TicketStatusPill status={t.status} />}
+                  <Link className="text-link" to={`/tickets/${t.code}`}>
+                    Open ticket
+                  </Link>
+                </div>
               </article>
             ))}
           </div>
         </section>
       )}
 
-      {order.kind === 'vote' && view.votes && (
-        <section className="ev-tickets">
-          <h2>Your votes</h2>
-          <ul className="policy-ticks">
-            {view.votes.map((v) => (
-              <li key={v.nominee_id}>
-                {v.votes.toLocaleString()} vote{v.votes > 1 ? 's' : ''}
-              </li>
-            ))}
-          </ul>
-        </section>
-      )}
-
-      <section className="ev-receipt">
-        <h2>Receipt</h2>
-        <div className="ev-lines">
-          <div>
-            <span>{order.kind === 'vote' ? 'Votes' : 'Tickets'}</span>
-            <b>{cedis(order.subtotal, order.currency)}</b>
-          </div>
+      <section className="od-block">
+        <h2>{paid ? 'Receipt' : 'Order summary'}</h2>
+        <dl className="osum-rows">
+          {vote && view.votes ? (
+            <div>
+              <dt>
+                {view.votes.reduce((sum, v) => sum + v.votes, 0).toLocaleString()} vote
+                {view.votes.reduce((sum, v) => sum + v.votes, 0) === 1 ? '' : 's'}
+              </dt>
+              <dd>{cedis(order.subtotal, order.currency)}</dd>
+            </div>
+          ) : (
+            <div>
+              <dt>{vote ? 'Votes' : 'Tickets'}</dt>
+              <dd>{cedis(order.subtotal, order.currency)}</dd>
+            </div>
+          )}
           {order.service_fee > 0 && (
             <div>
-              <span>Lotnis service fee</span>
-              <b>{cedis(order.service_fee, order.currency)}</b>
+              <dt>Lotnis service fee</dt>
+              <dd>{cedis(order.service_fee, order.currency)}</dd>
             </div>
           )}
           {order.processing_fee > 0 && (
             <div>
-              <span>Payment processing</span>
-              <b>{cedis(order.processing_fee, order.currency)}</b>
+              <dt>Payment processing</dt>
+              <dd>{cedis(order.processing_fee, order.currency)}</dd>
             </div>
           )}
-          <div className="ev-total">
-            <span>Paid</span>
-            <b>{cedis(order.total, order.currency)}</b>
-          </div>
           {order.refunded_amount > 0 && (
             <div>
-              <span>Refunded</span>
-              <b>−{cedis(order.refunded_amount, order.currency)}</b>
+              <dt>Refunded</dt>
+              <dd>−{cedis(order.refunded_amount, order.currency)}</dd>
             </div>
           )}
+        </dl>
+        <div className="osum-total">
+          <span>{paid ? 'Paid' : 'Total'}</span>
+          <b>{cedis(order.total, order.currency)}</b>
         </div>
-        <small className="muted-inline">
-          Order {order.id.slice(0, 8).toUpperCase()} · {order.buyer_email}
-        </small>
+        <p className="osum-note">
+          Order {order.id.slice(0, 8).toUpperCase()}, {order.buyer_email}
+        </p>
       </section>
 
-      {paid && (
-        <div className="order-report">
-          <button className="button button-quiet" onClick={() => setReporting(true)}>
-            Report a problem with this event
-          </button>
-        </div>
+      {!vote && paid && (
+        <section className="od-block">
+          <h2>Refunds</h2>
+          <p className="od-text">
+            {view.refund.eligible
+              ? `You can ask for ${view.refund.percent === 100 ? 'a full refund' : `a ${view.refund.percent}% refund`} of the ticket price. The payment-processing fee isn’t refundable.`
+              : view.refund.reason === 'no_refunds'
+                ? 'This organiser doesn’t offer refunds, except if the event is cancelled.'
+                : view.refund.reason === 'too_late'
+                  ? 'The refund window for this event has closed.'
+                  : view.refund.reason === 'event_started'
+                    ? 'The event has started, so tickets can no longer be refunded.'
+                    : view.refund.reason === 'postponed_carry_over'
+                      ? 'The event was postponed and tickets stay valid for the new date.'
+                      : 'Refunds are not available right now.'}
+          </p>
+          {refundable.length > 0 && (
+            <details className="od-refund">
+              <summary>
+                Ask for a refund <ChevronDown size={16} aria-hidden="true" />
+              </summary>
+              {refundable.map((t) => (
+                <label className="check" key={t.id}>
+                  <input
+                    type="checkbox"
+                    checked={picked.includes(t.id)}
+                    onChange={(e) => setPicked(e.target.checked ? [...picked, t.id] : picked.filter((x) => x !== t.id))}
+                  />
+                  <span>
+                    {t.ticket_type?.name}, {t.holder_name || t.holder_email}
+                  </span>
+                </label>
+              ))}
+              <label className="fld">
+                <span>
+                  Reason <small>(optional)</small>
+                </span>
+                <textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
+              </label>
+              <button
+                type="button"
+                className="button button-primary"
+                disabled={!picked.length || busy}
+                onClick={requestRefund}
+              >
+                {busy
+                  ? 'Sending…'
+                  : picked.length
+                    ? `Request refund for ${picked.length} ticket${picked.length === 1 ? '' : 's'}`
+                    : 'Choose tickets to refund'}
+              </button>
+            </details>
+          )}
+          {msg && (
+            <div
+              className={msg.startsWith('Refund requested') ? 'notice notice-ok' : 'form-error'}
+              role={msg.startsWith('Refund requested') ? 'status' : 'alert'}
+            >
+              <span>{msg}</span>
+            </div>
+          )}
+          {view.refund_requests.length > 0 && (
+            <ul className="od-requests">
+              {view.refund_requests.map((r) => (
+                <li key={r.id}>
+                  <div>
+                    <b>{cedis(r.amount, order.currency)}</b>
+                    <small>
+                      {[
+                        r.trigger === 'buyer_request' ? 'Your request' : r.trigger.replace('_', ' '),
+                        fmtDate(r.created_at),
+                        r.admin_note,
+                        r.refund_reference && `Ref ${r.refund_reference}`,
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
+                    </small>
+                  </div>
+                  <span
+                    className={`status status-${r.status === 'processed' ? 'confirmed' : r.status === 'rejected' || r.status === 'failed' ? 'cancelled' : 'pending'}`}
+                  >
+                    {r.status === 'processed' ? 'Sent' : r.status}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
       )}
+
+      <div className="od-links">
+        <Link className="button button-secondary" to={`/events/${event.slug}`}>
+          Event page
+        </Link>
+        <Link className="button button-quiet" to="/events">
+          More events
+        </Link>
+        {paid && (
+          <button type="button" className="button button-quiet" onClick={() => setReporting(true)}>
+            Report a problem
+          </button>
+        )}
+      </div>
       {reporting && (
         <ReportDialog
           kind="ticket_order"
@@ -245,81 +339,6 @@ export function OrderPage() {
           onClose={() => setReporting(false)}
         />
       )}
-
-      {order.kind === 'ticket' && paid && (
-        <section className="ev-refunds">
-          <h2>Refunds</h2>
-          {view.refund.eligible ? (
-            <p>
-              You can ask for {view.refund.percent === 100 ? 'a full refund' : `a ${view.refund.percent}% refund`} of
-              the ticket price. The payment-processing fee isn't refundable.
-            </p>
-          ) : (
-            <p className="muted-inline">
-              {view.refund.reason === 'no_refunds'
-                ? "This organiser doesn't offer refunds, except if the event is cancelled."
-                : view.refund.reason === 'too_late'
-                  ? 'The refund window for this event has closed.'
-                  : view.refund.reason === 'event_started'
-                    ? 'The event has started, so tickets can no longer be refunded.'
-                    : view.refund.reason === 'postponed_carry_over'
-                      ? 'The event was postponed and tickets stay valid for the new date.'
-                      : 'Refunds are not available right now.'}
-            </p>
-          )}
-          {refundable.length > 0 && (
-            <div className="stack">
-              <label className="fld">
-                Reason <small>optional</small>
-                <textarea rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
-              </label>
-              <button className="button button-primary" disabled={!picked.length || busy} onClick={requestRefund}>
-                {busy
-                  ? 'Sending…'
-                  : `Request refund for ${picked.length || 'selected'} ticket${picked.length === 1 ? '' : 's'}`}
-              </button>
-            </div>
-          )}
-          {msg && (
-            <div className={msg.startsWith('Refund requested') ? 'notice notice-ok' : 'form-error'}>
-              <span>{msg}</span>
-            </div>
-          )}
-          {view.refund_requests.length > 0 && (
-            <div className="booking-list">
-              {view.refund_requests.map((r) => (
-                <div className="booking-row" key={r.id}>
-                  <div>
-                    <strong>
-                      {cedis(r.amount, order.currency)} ·{' '}
-                      {r.trigger === 'buyer_request' ? 'Your request' : r.trigger.replace('_', ' ')}
-                    </strong>
-                    <p>
-                      {fmtDate(r.created_at)}
-                      {r.admin_note ? ` · ${r.admin_note}` : ''}
-                      {r.refund_reference ? ` · ref ${r.refund_reference}` : ''}
-                    </p>
-                  </div>
-                  <span
-                    className={`status status-${r.status === 'processed' ? 'confirmed' : r.status === 'rejected' || r.status === 'failed' ? 'cancelled' : 'pending'}`}
-                  >
-                    {r.status === 'processed' ? 'Sent' : r.status}
-                  </span>
-                  <span />
-                </div>
-              ))}
-            </div>
-          )}
-        </section>
-      )}
-      <div className="bk-actions bk-actions-center">
-        <Link className="button button-quiet" to={`/events/${event.slug}`}>
-          Back to event
-        </Link>
-        <Link className="button button-quiet" to="/events">
-          More events
-        </Link>
-      </div>
     </div>
   );
 }

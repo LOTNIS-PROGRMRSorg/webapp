@@ -16,7 +16,7 @@ export function HostEvents() {
   }, []);
   return (
     <section className="host-page">
-      <PageHeader eyebrow="Events" title="Your events">
+      <PageHeader title="Your events">
         <Link className="button button-primary" to="/host/events/new">
           Create an event <ArrowRight size={16} />
         </Link>
@@ -40,12 +40,12 @@ export function HostEvents() {
                 <div>
                   <strong>{e.title}</strong>
                   <p>
-                    {fmtDateTime(e.starts_at)} · {e.venue_name}, {e.city}
+                    {fmtDateTime(e.starts_at)}, {e.venue_name}, {e.city}
                   </p>
                   <small>
-                    {e.stats.tickets_sold} sold · {e.stats.tickets_scanned} scanned · {cedis(e.stats.gross, e.currency)}{' '}
-                    gross{e.stats.votes_total ? ` · ${e.stats.votes_total.toLocaleString()} votes` : ''}
-                    {e.stats.refund_requests_pending ? ` · ${e.stats.refund_requests_pending} refund request(s)` : ''}
+                    {e.stats.tickets_sold} sold, {e.stats.tickets_scanned} scanned, {cedis(e.stats.gross, e.currency)}{' '}
+                    gross{e.stats.votes_total ? `, ${e.stats.votes_total.toLocaleString()} votes` : ''}
+                    {e.stats.refund_requests_pending ? `, ${e.stats.refund_requests_pending} refund request(s)` : ''}
                   </small>
                 </div>
               </div>

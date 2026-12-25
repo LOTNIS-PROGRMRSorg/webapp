@@ -38,7 +38,7 @@ function Row({ o, onOpen }: { o: Option; onOpen: () => void }) {
       </div>
       <div className="rv-row-price">
         <b>{o.price}</b>
-        <small>/ {o.per}</small>
+        <small>per {o.per}</small>
       </div>
       {o.note ? null : (
         <button type="button" className={`rv-toggle${o.on ? ' on' : ''}`} onClick={o.onPick} aria-pressed={o.on}>
@@ -57,7 +57,7 @@ function Row({ o, onOpen }: { o: Option; onOpen: () => void }) {
   );
 }
 
-const join = (parts: Array<string | number | null | undefined | false>) => parts.filter(Boolean).join(' · ');
+const join = (parts: Array<string | number | null | undefined | false>) => parts.filter(Boolean).join(', ');
 
 /** Choose the whole place or one or more rooms, as a short list: small photo, key facts, price, one tap to add. */
 export function SpaceStep({
@@ -117,7 +117,7 @@ export function SpaceStep({
       on: ids.includes(r.id),
       note:
         !ids.includes(r.id) && lockedUnit !== null && unit !== lockedUnit
-          ? `Let by the ${periodLabel(unit)} — book it separately`
+          ? `Priced by the ${periodLabel(unit)}, so book it separately`
           : undefined,
       onPick: () => onToggle(r.id),
     });

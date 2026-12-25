@@ -1,4 +1,3 @@
-import { ArrowRight } from 'lucide-react';
 import { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -32,20 +31,20 @@ export function StepperActions({
         </Link>
       ) : (
         <button type="button" className="button button-quiet" onClick={onBack}>
-          ← Back
+          Back
         </button>
       )}
-      <span className="muted-inline">
-        Step {index + 1} of {count}
+      <span className="stepper-count">
+        {index + 1} of {count}
       </span>
       {extra}
       {last ? (
         <button className="button button-primary" disabled={busy}>
-          {busy ? 'Saving…' : submitLabel} <ArrowRight size={16} />
+          {busy ? 'One moment…' : submitLabel}
         </button>
       ) : (
         <button type="button" className="button button-primary" onClick={onNext} disabled={busy}>
-          Continue <ArrowRight size={16} />
+          Continue
         </button>
       )}
     </div>

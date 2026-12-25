@@ -1,56 +1,36 @@
-import {
-  ArrowRight,
-  CalendarCheck,
-  CreditCard,
-  LogOut,
-  Plus,
-  Search,
-  ShieldCheck,
-  Ticket,
-  Undo2,
-  Wallet,
-} from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { breadcrumbLd, faqLd, Seo } from '@/lib/seo/seo';
-import { LINES } from '@/lib/lines';
+import type { ReactNode } from 'react';
 import './how.css';
 
 // Everything that explains how Lotnis works lives here, so the home page can stay short.
 
-const STEPS_GUEST: Array<[string, string, typeof Search]> = [
-  ['Find it', 'Search spaces by place and type, or browse events by city and date.', Search],
-  ['Choose', 'Pick your dates for a stay, or your tickets for an event. The full price is shown first.', CalendarCheck],
-  ['Pay securely', 'Mobile money (MTN, Telecel, AirtelTigo) or card, handled by Paystack.', CreditCard],
-  ["You're set", 'Stays live in My trips. Tickets arrive by email with a QR code for the gate.', Ticket],
+type Step = [title: string, text: string];
+const STEPS_GUEST: Step[] = [
+  ['Find it', 'Search spaces by place and type, or browse events by city and date.'],
+  ['Choose', 'Pick your dates for a stay, or your tickets for an event. The full price is shown first.'],
+  ['Pay securely', 'Mobile money (MTN, Telecel, AirtelTigo) or card, handled by Paystack.'],
+  ["You're set", 'Stays live in My trips. Tickets arrive by email with a QR code for the gate.'],
 ];
-const STEPS_HOST: Array<[string, string, typeof Search]> = [
-  ['Get verified', 'One application with ID, a selfie and payout details. We review each part.', ShieldCheck],
-  ['List it', 'Add a space with photos and prices, or create an event with tickets, gates and optional voting.', Plus],
-  [
-    'Take bookings',
-    'Guests pay through Lotnis. You see every booking, ticket and scan in one dashboard.',
-    CalendarCheck,
-  ],
-  ['Get paid', 'After the stay or event, straight to your MoMo or bank account — your choice.', Wallet],
+const STEPS_HOST: Step[] = [
+  ['Get verified', 'One application with ID, a selfie and payout details. We review each part.'],
+  ['List it', 'Add a space with photos and prices, or create an event with tickets, gates and optional voting.'],
+  ['Take bookings', 'Guests pay through Lotnis. You see every booking, ticket and scan in one dashboard.'],
+  ['Get paid', 'After the stay or event, straight to your MoMo or bank account, whichever you choose.'],
 ];
 
-const STEPS_SERVICE_GUEST: Array<[string, string, typeof Search]> = [
-  ['Find a pro', 'Browse providers by city or category, with photos, reviews and clear rates.', Search],
-  [
-    'Send a request',
-    'Choose a day, time and length of job, and say what you need. Some providers accept offers.',
-    CalendarCheck,
-  ],
-  ['Pay once accepted', 'You pay only after they accept. Lotnis holds the money safely.', CreditCard],
-  ['Confirm the job', 'Happy? Confirm and the provider is paid. Something wrong? Tell us and we step in.', ShieldCheck],
+const STEPS_SERVICE_GUEST: Step[] = [
+  ['Find a pro', 'Browse providers by city or category, with photos, reviews and clear rates.'],
+  ['Send a request', 'Choose a day, time and length of job, and say what you need. Some providers accept offers.'],
+  ['Pay once accepted', 'You pay only after they accept. Lotnis holds the money safely.'],
+  ['Confirm the job', 'Happy? Confirm and the provider is paid. Something wrong? Tell us and we step in.'],
 ];
-const STEPS_SERVICE_PRO: Array<[string, string, typeof Search]> = [
-  ['Get verified', 'Apply with your ID and payout details so customers can trust you.', ShieldCheck],
-  ['List your service', 'Add photos, your rate, your area and when you are free.', Plus],
-  ['Answer requests', 'Accept, counter with another price, or decline. Pause any time.', CalendarCheck],
-  ['Get paid', 'After the job is confirmed, straight to your MoMo or bank account.', Wallet],
+const STEPS_SERVICE_PRO: Step[] = [
+  ['Get verified', 'Apply with your ID and payout details so customers can trust you.'],
+  ['List your service', 'Add photos, your rate, your area and when you are free.'],
+  ['Answer requests', 'Accept, counter with another price, or decline. Pause any time.'],
+  ['Get paid', 'After the job is confirmed, straight to your MoMo or bank account.'],
 ];
-const LINE_EMOJI = { spaces: '🏠', events: '🎟️', services: '🛠️', food: '🍲' } as const;
 
 export const FAQS = [
   {
@@ -133,6 +113,23 @@ export const FAQS = [
   },
 ];
 
+function Steps({ title, steps, children }: { title: string; steps: Step[]; children: ReactNode }) {
+  return (
+    <section>
+      <h2>{title}</h2>
+      <ol className="how-steps">
+        {steps.map(([t, d]) => (
+          <li key={t}>
+            <h3>{t}</h3>
+            <p>{d}</p>
+          </li>
+        ))}
+      </ol>
+      <div className="how-actions">{children}</div>
+    </section>
+  );
+}
+
 export function HowItWorksPage() {
   return (
     <div className="page how">
@@ -148,167 +145,85 @@ export function HowItWorksPage() {
           ]),
         ]}
       />
-      <div className="page-head">
+      <header className="how-head">
+        <h1>How Lotnis works</h1>
+        <p className="lead">
+          Rent a space, go to an event, hire a local professional, and earn from what you offer. One account, with clear
+          prices and fair rules everywhere.
+        </p>
+      </header>
+
+      <Steps title="Booking a stay or an event" steps={STEPS_GUEST}>
+        <Link className="button button-primary" to="/explore">
+          Find a space
+        </Link>
+        <Link className="button button-secondary" to="/events">
+          Find an event
+        </Link>
+      </Steps>
+
+      <Steps title="Hiring someone" steps={STEPS_SERVICE_GUEST}>
+        <Link className="button button-primary" to="/services">
+          Find a service
+        </Link>
+        <Link className="text-link" to="/service-terms">
+          Read the service agreement
+        </Link>
+      </Steps>
+
+      <section className="how-trust">
         <div>
-          <span className="eyebrow">How it works</span>
-          <h1>Simple, fair and clear.</h1>
-          <p className="lead">
-            Rent a space, go to an event, hire a local professional — and earn from what you offer. One account, clear
-            prices and fair rules everywhere.
-          </p>
-        </div>
-      </div>
-
-      <section className="how-block" aria-label="What Lotnis offers">
-        <h2>What you can do on Lotnis</h2>
-        <div className="how-lines">
-          {LINES.map((l) => (
-            <Link key={l.key} to={l.path} className="how-line">
-              <span className="how-line-icon" aria-hidden="true">
-                {LINE_EMOJI[l.key]}
-              </span>
-              <h3>{l.label}</h3>
-              {l.status === 'soon' && <span className="how-soon">Coming soon</span>}
-              <p>{l.tagline}</p>
-              <b>
-                {l.status === 'live' ? 'Browse' : 'Learn more'} <ArrowRight size={14} />
-              </b>
-            </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="how-block">
-        <h2>If you're booking</h2>
-        <ol className="how-steps">
-          {STEPS_GUEST.map(([t, d, Icon], i) => (
-            <li key={t}>
-              <span className="how-n">{i + 1}</span>
-              <Icon size={22} />
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="how-actions">
-          <Link className="button button-primary" to="/explore">
-            Find a space <ArrowRight size={16} />
-          </Link>
-          <Link className="button button-secondary" to="/events">
-            Find an event
-          </Link>
-        </div>
-      </section>
-
-      <section className="how-block">
-        <h2>If you need a service</h2>
-        <p>Cleaners, photographers, tour guides, technicians and more — booked in minutes, paid safely.</p>
-        <ol className="how-steps">
-          {STEPS_SERVICE_GUEST.map(([t, d, Icon], i) => (
-            <li key={t}>
-              <span className="how-n">{i + 1}</span>
-              <Icon size={22} />
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="how-actions">
-          <Link className="button button-primary" to="/services">
-            Find a service <ArrowRight size={16} />
-          </Link>
-          <Link className="button button-quiet" to="/service-terms">
-            Read the service agreement
-          </Link>
-        </div>
-      </section>
-
-      <section className="how-block how-trust">
-        <div>
-          <h2>Verified people. Clear prices. Fair rules.</h2>
-          <ul className="policy-ticks">
-            <li>
-              <b>Verified hosts.</b> ID, selfie and contact checks before anyone can take a booking.
-            </li>
-            <li>
-              <b>The full price first.</b> Stay, service fee and deposit — or ticket, fee and processing — all shown
-              before you pay.
-            </li>
-            <li>
-              <b>Refunds worked out for you.</b> Each listing and event shows its refund rules up front.
-            </li>
-            <li>
-              <b>Fair move-outs.</b> 7 nights' notice, honest deposits, and evidence for any deduction.
-            </li>
-          </ul>
-          <p>
-            <Link to="/refund-policy">Stay refunds &amp; cancellations</Link> ·{' '}
-            <Link to="/ticket-terms">Ticket &amp; event terms</Link> · <Link to="/terms">Terms of Use</Link>
-          </p>
+          <h2>Verified people, clear prices, fair rules</h2>
+          <dl>
+            <dt>Verified hosts</dt>
+            <dd>ID, selfie and contact checks before anyone can take a booking.</dd>
+            <dt>The full price first</dt>
+            <dd>Stay, service fee and deposit, or ticket and processing fee, all shown before you pay.</dd>
+            <dt>Refunds worked out for you</dt>
+            <dd>Each listing and event shows its refund rules up front.</dd>
+            <dt>Fair move-outs</dt>
+            <dd>7 nights' notice, honest deposits, and evidence for any deduction.</dd>
+          </dl>
         </div>
         <figure className="how-policy">
-          <figcaption>Example · a stay with a Standard policy</figcaption>
-          {[
-            ['14+ days before check-in', 100],
-            ['7–13 days before', 50],
-            ['Under 7 days', 0],
-          ].map(([l, p]) => (
-            <div key={l as string}>
+          <figcaption>Cancelling a stay with a Standard policy</figcaption>
+          {(
+            [
+              ['14 or more days before check-in', 100],
+              ['7 to 13 days before', 50],
+              ['Under 7 days', 0],
+            ] as Array<[string, number]>
+          ).map(([l, p]) => (
+            <div key={l}>
               <span>{l}</span>
-              <div className="how-bar">
-                <i style={{ width: `${p}%` }} />
-              </div>
               <b>{p}%</b>
+              <i style={{ width: `${p}%` }} />
             </div>
           ))}
-          <p>of the stay price refunded. Your deposit is returned in full; the Lotnis service fee is not.</p>
+          <p>
+            of the stay price refunded. Your deposit is returned in full; the Lotnis service fee is not.{' '}
+            <Link to="/refund-policy">Read the refund policy</Link>
+          </p>
         </figure>
       </section>
 
-      <section className="how-block">
-        <h2>If you're hosting</h2>
-        <ol className="how-steps">
-          {STEPS_HOST.map(([t, d, Icon], i) => (
-            <li key={t}>
-              <span className="how-n">{i + 1}</span>
-              <Icon size={22} />
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="how-actions">
-          <Link className="button button-primary" to="/host">
-            Start hosting <ArrowRight size={16} />
-          </Link>
-          <Link className="button button-quiet" to="/host-agreement">
-            Read the host agreement
-          </Link>
-        </div>
-      </section>
+      <Steps title="Hosting" steps={STEPS_HOST}>
+        <Link className="button button-primary" to="/host">
+          Start hosting
+        </Link>
+        <Link className="text-link" to="/host-agreement">
+          Read the host agreement
+        </Link>
+      </Steps>
+
+      <Steps title="Offering a service" steps={STEPS_SERVICE_PRO}>
+        <Link className="button button-primary" to="/host/services/new">
+          Offer your service
+        </Link>
+      </Steps>
 
       <section className="how-block">
-        <h2>If you're a service provider</h2>
-        <p>Turn your skills into steady work, on your own schedule and in your own area.</p>
-        <ol className="how-steps">
-          {STEPS_SERVICE_PRO.map(([t, d, Icon], i) => (
-            <li key={t}>
-              <span className="how-n">{i + 1}</span>
-              <Icon size={22} />
-              <h3>{t}</h3>
-              <p>{d}</p>
-            </li>
-          ))}
-        </ol>
-        <div className="how-actions">
-          <Link className="button button-primary" to="/host/services/new">
-            Offer your service <ArrowRight size={16} />
-          </Link>
-        </div>
-      </section>
-
-      <section className="how-block">
-        <h2>Questions, answered</h2>
+        <h2>Questions</h2>
         <div className="how-faq">
           {FAQS.map((f, i) => (
             <details key={f.id} id={f.id} open={i === 0}>
@@ -318,9 +233,8 @@ export function HowItWorksPage() {
           ))}
         </div>
       </section>
-      <p className="muted-inline">
-        <Undo2 size={14} /> <LogOut size={14} /> Still stuck? Email{' '}
-        <a href="mailto:support@lotnis.com">support@lotnis.com</a>.
+      <p className="how-help">
+        Still stuck? Email <a href="mailto:support@lotnis.com">support@lotnis.com</a>.
       </p>
     </div>
   );

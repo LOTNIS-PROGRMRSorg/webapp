@@ -1,79 +1,72 @@
-import { Ticket, Trophy } from 'lucide-react';
+import { Ticket } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { EventCard as EventCardData } from '@/lib/api/events';
-import { cedisShort, fmtDate, fmtTime } from '@/lib/dates';
-import { eventPhase, PHASE_LABEL } from '@/features/events/eventPhase';
+import { cedisShort, fmtDate } from '@/lib/dates';
+import { eventPhase } from '@/features/events/eventPhase';
 import { FavoriteButton } from '@/features/favorites/Favorites';
-import { track } from '@/lib/track';
-import { ShareMenu } from '@/components/share/ShareMenu';
-import { SITE_URL } from '@/lib/seo/seo';
-import { eventShare } from '@/lib/shareCopy';
+import './cards.css';
 
-/** A complete, image-led event card linking to the public event page. */
+/** The one thing about this event that would change someone's mind, if there is one. */
+function tagOf(ev: EventCardData, phase: string): { text: string; warm?: boolean } | null {
+  if (ev.status === 'cancelled') return { text: 'Cancelled', warm: true };
+  if (ev.postponed) return { text: 'Postponed', warm: true };
+  if (phase === 'ongoing') return { text: 'Happening now' };
+  if (phase === 'past') return null;
+  if (ev.voting_enabled && ev.status === 'published') return { text: 'Voting' };
+  return null;
+}
+
+/** An event as a card: the poster, the day and city, how much. */
 export function EventCard({ ev }: { ev: EventCardData }) {
   const phase = eventPhase(ev);
-  const price =
-    phase === 'past'
-      ? 'Ended'
-      : ev.sold_out
-        ? 'Sold out'
-        : ev.sales_paused
-          ? 'Sales paused'
-          : ev.from_price == null
-            ? 'Tickets'
-            : ev.from_price === 0
-              ? 'Free'
-              : `From ${cedisShort(ev.from_price, ev.currency)}`;
-  const url = `${SITE_URL}/events/${ev.slug}`;
-  const share = eventShare(ev, url);
+  const tag = tagOf(ev, phase);
   return (
-    <Link className={`ev-card${phase === 'past' ? ' ev-card-ended' : ''}`} to={`/events/${ev.slug}`}>
-      <div className="fav-actions">
-        <ShareMenu
-          url={url}
-          title={share.title}
-          text={share.description}
-          heading="Share this event"
-          className="fav-share"
-          onShare={() => track('event', ev.id, 'click_share')}
-        />
-        <FavoriteButton type="event" id={ev.id} label={ev.title} />
-      </div>
-      <div className="ev-card-img">
+    <article className={`card${phase === 'past' ? ' is-over' : ''}`}>
+      <div className="card-media">
         {ev.cover_image_url ? (
           <img
             src={ev.cover_image_url}
-            alt={`${ev.title} — ${ev.category} in ${ev.city}`}
+            alt={`${ev.title}, ${ev.category} in ${ev.city}`}
             loading="lazy"
             decoding="async"
           />
         ) : (
-          <div className="ev-card-ph" aria-hidden="true">
-            <Ticket size={34} />
-          </div>
+          <span className="card-ph">
+            <Ticket size={32} strokeWidth={1.4} />
+          </span>
         )}
-        <span className="ev-category">{ev.category}</span>
-        <span className={`ev-phase ev-phase-${phase}`}>{PHASE_LABEL[phase]}</span>
-        <div className="ev-flags">
-          {ev.postponed && <span className="ev-flag ev-flag-warn">Postponed</span>}
-          {ev.status === 'cancelled' && <span className="ev-flag ev-flag-bad">Cancelled</span>}
-          {ev.voting_enabled && ev.status === 'published' && (
-            <span className="ev-flag">
-              <Trophy size={12} aria-hidden="true" /> Voting
-            </span>
+      </div>
+      {tag && <span className={`card-tag${tag.warm ? ' is-warm' : ''}`}>{tag.text}</span>}
+      <div className="card-save">
+        <FavoriteButton type="event" id={ev.id} label={ev.title} />
+      </div>
+      <div className="card-body">
+        <h3>
+          <Link className="card-link" to={`/events/${ev.slug}`}>
+            {ev.title}
+          </Link>
+        </h3>
+        <p>
+          {fmtDate(ev.starts_at, { weekday: 'short', day: 'numeric', month: 'short' })} in {ev.city}
+        </p>
+        <p className="card-price">
+          {phase === 'past' ? (
+            'Ended'
+          ) : ev.sold_out ? (
+            'Sold out'
+          ) : ev.sales_paused ? (
+            'Sales paused'
+          ) : ev.from_price == null ? (
+            'Tickets'
+          ) : ev.from_price === 0 ? (
+            <strong>Free</strong>
+          ) : (
+            <>
+              From <strong>{cedisShort(ev.from_price, ev.currency)}</strong>
+            </>
           )}
-        </div>
-      </div>
-      <div className="ev-card-body">
-        <h3>{ev.title}</h3>
-        <p className="ev-card-meta">
-          {fmtDate(ev.starts_at, { weekday: 'short', day: 'numeric', month: 'short' })} · {fmtTime(ev.starts_at)}
         </p>
-        <p className="ev-card-meta">
-          {ev.venue_name}, {ev.city}
-        </p>
-        <p className={`ev-card-price${ev.sold_out || ev.sales_paused ? ' ev-soldout' : ''}`}>{price}</p>
       </div>
-    </Link>
+    </article>
   );
 }

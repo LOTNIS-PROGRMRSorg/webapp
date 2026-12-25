@@ -310,9 +310,9 @@ export function HostEventForm() {
     <section className="host-page host-form-page">
       <Seo title={id ? 'Edit event' : 'Create event'} description="Create an event" noindex />
       <Link className="back-link" to={id ? `/host/events/${id}` : '/host/events'}>
-        ← {id ? 'Back to event' : 'Your events'}
+        {id ? 'Back to event' : 'Your events'}
       </Link>
-      <PageHeader eyebrow="Events" title={id ? 'Edit event' : 'Create an event'} />
+      <PageHeader title={id ? 'Edit event' : 'Create an event'} />
       <ol className="stepper stepper-wide" aria-label="Event setup progress">
         {steps.map(([k, label], i) => (
           <li
@@ -857,16 +857,16 @@ export function HostEventForm() {
             <h2 className="form-section">Check everything</h2>
             <div className="ev-review-sum">
               {[
-                ['Event', `${form.title} · ${form.category}`],
+                ['Event', `${form.title}, ${form.category}`],
                 [
                   'When',
                   form.starts_at && form.ends_at
-                    ? `${fmtDateTime(fromLocalInput(form.starts_at)!)} → ${fmtDateTime(fromLocalInput(form.ends_at)!)}`
+                    ? `${fmtDateTime(fromLocalInput(form.starts_at)!)} to ${fmtDateTime(fromLocalInput(form.ends_at)!)}`
                     : '—',
                 ],
                 [
                   'Where',
-                  `${form.venue_name}, ${[loc.street, cityName].filter(Boolean).join(', ')}${loc.lat !== null ? ' · pinned on the map' : ''}`,
+                  `${form.venue_name}, ${[loc.street, cityName].filter(Boolean).join(', ')}${loc.lat !== null ? ', pinned on the map' : ''}`,
                 ],
                 [
                   'Cover image',
@@ -882,7 +882,7 @@ export function HostEventForm() {
                             (d) =>
                               `${d.name} (${Number(d.price || 0) === 0 ? 'free' : `GH₵${Number(d.price)}`}, ${d.unlimited ? 'unlimited' : d.quantity})`,
                           )
-                          .join(' · ') || 'None yet — add them next',
+                          .join(', ') || 'None yet — add them next',
                       ],
                     ]
                   : []),
@@ -896,7 +896,7 @@ export function HostEventForm() {
                   'Refunds',
                   form.refund_policy === 'none'
                     ? 'No refunds (except if you cancel)'
-                    : tiers.map((t) => `${t.days_before}+ days before: ${t.percent}%`).join(' · '),
+                    : tiers.map((t) => `${t.days_before}+ days before: ${t.percent}%`).join(', '),
                 ],
                 [
                   'If postponed',
@@ -909,7 +909,7 @@ export function HostEventForm() {
                 [
                   'Voting',
                   form.voting_enabled
-                    ? `On — ${fmtDateTime(fromLocalInput(form.voting_opens_at) || new Date().toISOString())} → ${fmtDateTime(fromLocalInput(form.voting_closes_at) || new Date().toISOString())}`
+                    ? `On — ${fmtDateTime(fromLocalInput(form.voting_opens_at) || new Date().toISOString())} to ${fmtDateTime(fromLocalInput(form.voting_closes_at) || new Date().toISOString())}`
                     : 'Off',
                 ],
               ].map(([k, v]) => (
@@ -933,7 +933,7 @@ export function HostEventForm() {
             </Link>
           ) : (
             <button type="button" className="button button-quiet" onClick={() => goTo(stepIndex - 1)}>
-              ← Back
+              Back
             </button>
           )}
           <span className="muted-inline">

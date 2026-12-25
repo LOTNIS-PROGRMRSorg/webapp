@@ -40,7 +40,7 @@ export function OrdersTab({ id, currency }: { id: string; currency: string }) {
                 <div>
                   <strong>{o.buyer_name || o.buyer_email}</strong>
                   <p>
-                    {o.kind === 'vote' ? 'Votes' : `${o.tickets?.length ?? 0} ticket(s)`} · {o.buyer_email} ·{' '}
+                    {o.kind === 'vote' ? 'Votes' : `${o.tickets?.length ?? 0} ticket(s)`}, {o.buyer_email},{' '}
                     {fmtDateTime(o.paid_at || o.created_at)}
                   </p>
                 </div>

@@ -387,21 +387,17 @@ export function ExitCasePage() {
   return (
     <section className="page">
       <Link className="back-link" to={back}>
-        ← {role === 'host' ? 'Move-outs' : 'My trips'}
+        {role === 'host' ? 'Move-outs' : 'My trips'}
       </Link>
       <div className="page-head">
         <div>
-          <span className="eyebrow">
-            {exit.kind === 'early_departure' ? 'Leaving early' : 'Checkout'} ·{' '}
-            {role === 'host' ? 'Host view' : 'Your case'}
-          </span>
           <h1>{booking.property?.name}</h1>
           <p className="lead">
-            {booking.start_date} → {booking.end_date}
+            {booking.start_date} to {booking.end_date}
             {exit.kind === 'early_departure' && (
               <>
                 {' '}
-                · leaving <b>{exit.actual_checkout ?? exit.planned_checkout}</b>
+                , leaving <b>{exit.actual_checkout ?? exit.planned_checkout}</b>
               </>
             )}
           </p>

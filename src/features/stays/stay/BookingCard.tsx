@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ArrowRight, Minus, Plus, ShieldCheck } from 'lucide-react';
+import { Minus, Plus, ShieldCheck } from 'lucide-react';
 import { api } from '@/lib/api';
 import { endDateFor, money, periodLabel, RentalUnitCode, unitNoun } from '@/lib/format';
 import type { Property, Room, StayQuote } from '@/types';
@@ -125,13 +125,13 @@ export function BookingCard({
       <div className="st-card-price">
         {unitPrice != null ? (
           <>
-            <b>{money(currency, unitPrice).replace(/\.00$/, '')}</b> <span>/ {periodLabel(unit)}</span>
+            <b>{money(currency, unitPrice).replace(/\.00$/, '')}</b> <span>per {periodLabel(unit)}</span>
           </>
         ) : cheapestRoom ? (
           <>
             <small>Rooms from</small>{' '}
             <b>{money(cheapestRoom.currency || currency, cheapestRoom.price_per_period).replace(/\.00$/, '')}</b>{' '}
-            <span>/ {periodLabel(cheapestRoom.pricing_period || property.pricing_period)}</span>
+            <span>per {periodLabel(cheapestRoom.pricing_period || property.pricing_period)}</span>
           </>
         ) : (
           <b>Price on request</b>
@@ -140,7 +140,7 @@ export function BookingCard({
 
       {rooms.length > 0 && (
         <label className={`st-field st-field-full${nudge && needsRoom && !roomId ? ' st-field-nudge' : ''}`}>
-          <small>What would you like to book?</small>
+          <small>Book</small>
           <select value={roomId} onChange={(e) => setRoomId(e.target.value)}>
             {needsRoom ? <option value="">Choose a room</option> : <option value="">The whole property</option>}
             {rooms.map((r) => (
@@ -264,9 +264,7 @@ export function BookingCard({
         {property.is_paused ? (
           'Not taking bookings right now'
         ) : (
-          <>
-            {hourly ? 'Choose a time' : needsHost ? 'Request to book' : 'Reserve'} <ArrowRight size={17} />
-          </>
+          <>{hourly ? 'Choose a time' : needsHost ? 'Request to book' : 'Reserve'}</>
         )}
       </button>
       <p className="st-small">
@@ -277,7 +275,7 @@ export function BookingCard({
           <ShieldCheck size={16} />
           <span>
             <b>{policy.name} cancellation</b>
-            {policy.description ? ` · ${policy.description}` : ''}
+            {policy.description ? `. ${policy.description}` : ''}
           </span>
         </a>
       )}

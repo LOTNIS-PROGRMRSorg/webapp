@@ -53,7 +53,7 @@ export function HostServicesPage() {
       thumb={<Thumb src={s.image} fallback={s.kind === 'event' ? <Ticket size={18} /> : <Building2 size={18} />} />}
       title={s.name}
       subtitle={sub}
-      meta={`${numbers(s.id).views} views · ${numbers(s.id).clicks} clicks (30 days)${s.is_paused && s.pause_reason ? ` · “${s.pause_reason}”` : ''}`}
+      meta={`${numbers(s.id).views} views, ${numbers(s.id).clicks} clicks (30 days)${s.is_paused && s.pause_reason ? `, “${s.pause_reason}”` : ''}`}
       status={
         s.is_paused ? (
           <StatusPill status="paused" />
@@ -100,7 +100,7 @@ export function HostServicesPage() {
   return (
     <div className="host-page">
       <Seo title="Services" description="Pause or resume your listings and events." noindex />
-      <PageHeader eyebrow="Your listings and events" title="Pause & statistics" />
+      <PageHeader title="Pause & statistics" />
       <p className="lead">
         Pause anything you can't take bookings or sales for right now. A paused listing or event stays visible with a
         notice, but nobody can book or buy until you resume it. Guests who already paid are not affected.
@@ -125,7 +125,7 @@ export function HostServicesPage() {
       {data.properties.length ? (
         <RowList>
           {data.properties.map((p) =>
-            row(p, `/host/listings/property/${p.id}`, [p.sub_type, p.city].filter(Boolean).join(' · ')),
+            row(p, `/host/listings/property/${p.id}`, [p.sub_type, p.city].filter(Boolean).join(', ')),
           )}
         </RowList>
       ) : (
@@ -145,11 +145,7 @@ export function HostServicesPage() {
       {data.events.length ? (
         <RowList>
           {data.events.map((e) =>
-            row(
-              e,
-              `/host/listings/event/${e.id}`,
-              `${e.starts_at ? fmtDate(e.starts_at) : ''} · ${e.venue_name ?? ''}`,
-            ),
+            row(e, `/host/listings/event/${e.id}`, `${e.starts_at ? fmtDate(e.starts_at) : ''}, ${e.venue_name ?? ''}`),
           )}
         </RowList>
       ) : (
@@ -169,7 +165,7 @@ export function HostServicesPage() {
       {data.services?.length ? (
         <RowList>
           {data.services.map((v) =>
-            row(v, `/host/listings/service/${v.id}`, `${v.category ?? 'Service'} · ${v.city ?? ''}`),
+            row(v, `/host/listings/service/${v.id}`, `${v.category ?? 'Service'}, ${v.city ?? ''}`),
           )}
         </RowList>
       ) : (

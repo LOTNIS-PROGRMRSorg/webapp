@@ -1,5 +1,5 @@
 import { PillAnchorTabs } from '@/components/tabs';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Seo } from '@/lib/seo/seo';
 import { eventApi, EventDetail } from '@/lib/api/events';
@@ -13,12 +13,14 @@ import {
   AboutSection,
   EventHero,
   EventNotices,
-  EventSidebar,
+  GoodToKnow,
   OrganiserTerms,
   eventJsonLd,
   ReviewsSection,
 } from './detail';
-import { useEventPalette } from './detail/useEventPalette';
+import { cedis, fmtDate } from '@/features/events/eventUi';
+import { HostCard } from '@/components/cards';
+import '@/features/events/events.css';
 
 // ── Event page ────────────────────────────────────────────────────────────────
 
@@ -40,7 +42,9 @@ export function EventPage() {
         href: `/events/${ev.slug}`,
       });
   }, [ev]);
-  const theme = useEventPalette(ev?.cover_image_url, ev?.slug ?? slug);
+  const tickets = useRef<HTMLElement>(null);
+  const counted = useRef(false);
+  const [ticketsInView, setTicketsInView] = useState(false);
   const [reviews, setReviews] = useState<Awaited<ReturnType<typeof eventApi.reviews>>>([]);
   useEffect(() => {
     setEv(null);
@@ -70,13 +74,28 @@ export function EventPage() {
     if (id) window.setTimeout(() => document.getElementById(id)?.scrollIntoView({ block: 'start' }), 50);
   }, [ev, wanted]);
 
+  // Phones: the price bar steps aside while the tickets themselves are on screen.
+  useEffect(() => {
+    const el = tickets.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([entry]) => setTicketsInView(entry.isIntersecting), { threshold: 0.05 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [ev]);
+
   if (error)
     return (
       <div className="page">
         <Link className="back-link" to="/events">
-          ← All events
+          All events
         </Link>
-        <div className="error-state">{error}</div>
+        <div className="list-empty">
+          <h1>We couldn’t open this event</h1>
+          <p>{error}</p>
+          <Link className="button button-secondary" to="/events">
+            See what’s on
+          </Link>
+        </div>
       </div>
     );
   if (!ev)
@@ -88,16 +107,26 @@ export function EventPage() {
 
   const cancelled = ev.status === 'cancelled';
   const ended = new Date(ev.ends_at) < new Date();
+  const canBuy = !cancelled && !ended && ev.status === 'published';
   const sections = [
     { id: 'about', label: 'About' },
-    { id: 'tickets', label: cancelled || ended ? 'Tickets' : 'Get tickets' },
     ...(ev.voting ? [{ id: 'vote', label: 'Vote' }] : []),
-    { id: 'reviews', label: `Reviews${ev.rating ? ` (${ev.rating.count})` : ''}` },
+    ...(ev.refund_summary.length || ev.terms ? [{ id: 'refunds', label: 'Refunds' }] : []),
+    ...(reviews.length ? [{ id: 'reviews', label: 'Reviews' }] : []),
   ];
+  // Counted once per visit, whichever way someone gets to the tickets.
+  const countTickets = () => {
+    if (counted.current) return;
+    counted.current = true;
+    track('event', ev.id, 'click_tickets');
+  };
+  const goToTickets = () => {
+    countTickets();
+    tickets.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
-    <div className="page evd" style={theme}>
-      <div className="evd-backdrop" aria-hidden="true" />
+    <div className="page evd">
       <Seo
         title={`${ev.title} — tickets, ${ev.city}`}
         description={ev.summary || ev.description.slice(0, 160)}
@@ -109,32 +138,61 @@ export function EventPage() {
         noindex={ev.status !== 'published'}
       />
       <Link className="back-link" to="/events">
-        ← All events
+        All events
       </Link>
-      <EventHero ev={ev} canBuy={!cancelled && !ended && ev.status === 'published'} />
       <EventNotices ev={ev} />
-      <PillAnchorTabs
-        label="Event sections"
-        sections={sections}
-        onJump={(id) => {
-          if (id === 'tickets') track('event', ev.id, 'click_tickets');
-          if (id === 'vote') track('event', ev.id, 'click_vote');
-        }}
-      />
+      <EventHero ev={ev} canBuy={canBuy} onTickets={goToTickets} />
       <div className="evd-layout">
         <div className="evd-main">
+          {ev.voting && (
+            <PillAnchorTabs
+              label="Event sections"
+              sections={sections}
+              onJump={(id) => {
+                if (id === 'vote') track('event', ev.id, 'click_vote');
+              }}
+            />
+          )}
           <AboutSection ev={ev} />
-          <section className="evd-block" id="tickets">
-            <h2 className="evd-h2">{cancelled || ended ? 'Tickets' : 'Choose your tickets'}</h2>
-            <TicketBuyer ev={ev} disabled={cancelled || ended || ev.status !== 'published'} />
-            <OrganiserTerms ev={ev} />
-          </section>
           {ev.voting && <VoteShowcase ev={ev} />}
+          <GoodToKnow ev={ev} />
+          {ev.host?.name && (
+            <section className="evd-block">
+              <h2>Your organiser</h2>
+              <HostCard host={ev.host} label="Organised by" />
+            </section>
+          )}
+          <OrganiserTerms ev={ev} />
           <ReviewsSection ev={ev} reviews={reviews} />
         </div>
-        <EventSidebar ev={ev} />
+        <aside className="evd-buy" id="tickets" ref={tickets} aria-labelledby="tickets-title">
+          <h2 id="tickets-title">{canBuy ? 'Tickets' : ended ? 'Ticket sales have ended' : 'Tickets'}</h2>
+          <TicketBuyer ev={ev} disabled={!canBuy} onStart={countTickets} />
+        </aside>
       </div>
       <ReportSection kind="event" target={{ event_id: ev.id }} subject={ev.title} />
+      {canBuy && (
+        <div className="evd-bar" data-hidden={ticketsInView || undefined}>
+          <div>
+            <b>
+              {ev.from_price == null
+                ? 'Tickets'
+                : ev.from_price === 0
+                  ? 'Free entry'
+                  : `From ${cedis(ev.from_price, ev.currency)}`}
+            </b>
+            <small>{fmtDate(ev.starts_at, { weekday: 'short', day: 'numeric', month: 'short' })}</small>
+          </div>
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={goToTickets}
+            tabIndex={ticketsInView ? -1 : 0}
+          >
+            Get tickets
+          </button>
+        </div>
+      )}
     </div>
   );
 }

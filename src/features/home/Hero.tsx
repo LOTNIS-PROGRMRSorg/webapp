@@ -1,86 +1,130 @@
-import { useEffect, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
-import { formatPrice, periodLabel, primaryImage } from '@/lib/format';
-import type { Property } from '@/types';
+import { useEffect, useRef, useState } from 'react';
+import { AnimatePresence } from 'motion/react';
+import * as m from 'motion/react-m';
+import { EASE } from '@/components/motion';
+import type { LineKey } from '@/lib/lines';
+import { HeroSearch } from './HeroSearch';
+import type { HeroScene } from './heroScene';
 import { IMAGES } from './homeShared';
 
-const HERO_IMAGES = [
-  {
-    desktop: `${IMAGES}/hero-terracotta-hallway.webp`,
-    mobile: `${IMAGES}/hero-terracotta-hallway-portrait.webp`,
-    label: 'Warm terracotta hallway',
+type HeroLine = Exclude<LineKey, 'food'>;
+const SCENES: Record<HeroLine, { title: string; text: string; wide: string; tall: string }> = {
+  spaces: {
+    title: 'Find your place in Ghana.',
+    text: 'Homes, rooms, offices and venues from verified hosts, by the night or by the year.',
+    wide: `${IMAGES}/hero-terracotta-hallway.webp`,
+    tall: `${IMAGES}/hero-terracotta-hallway-portrait.webp`,
   },
-  {
-    desktop: `${IMAGES}/hero-carousel/hero-coast.webp`,
-    mobile: `${IMAGES}/hero-carousel/hero-coast-portrait.webp`,
-    label: 'Coastal guesthouse terrace',
+  events: {
+    title: 'Go somewhere worth talking about.',
+    text: 'Concerts, parties and awards nights, with your ticket in your inbox.',
+    wide: `${IMAGES}/categories/events.webp`,
+    tall: `${IMAGES}/categories/events.webp`,
   },
-  {
-    desktop: `${IMAGES}/hero-carousel/hero-market.webp`,
-    mobile: `${IMAGES}/hero-carousel/hero-market-portrait.webp`,
-    label: 'Accra evening market',
+  experiences: {
+    title: 'Do something you will remember.',
+    text: 'Tours, classes, tastings and shows, led by people who know the place.',
+    wide: `${IMAGES}/hero-carousel/hero-market.webp`,
+    tall: `${IMAGES}/hero-carousel/hero-market-portrait.webp`,
   },
-];
+  services: {
+    title: 'Good hands, close to home.',
+    text: 'Photographers, plumbers, cleaners and more. Agree the price before anyone starts.',
+    wide: `${IMAGES}/hero-carousel/hero-coast.webp`,
+    tall: `${IMAGES}/hero-carousel/hero-coast-portrait.webp`,
+  },
+};
 
-export function Hero({ heroStay }: { heroStay?: Property }) {
-  const [activeImage, setActiveImage] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const image = HERO_IMAGES[activeImage];
+/** What the page says before anyone has chosen: all of it, not just spaces. */
+const WELCOME = {
+  title: 'All of Ghana, in one place.',
+  text: 'Somewhere to stay, something to do, somewhere to be tonight, and someone to help. Book it and pay by mobile money or card.',
+};
 
-  useEffect(() => {
-    if (paused) return;
-    const timer = window.setInterval(() => {
-      setActiveImage((current) => (current + 1) % HERO_IMAGES.length);
-    }, 3000);
-    return () => window.clearInterval(timer);
-  }, [paused]);
-
+/** The depth scene is for machines that will enjoy it: a real pointer, a wide screen, no request for less. */
+const wantsScene = () => {
+  const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
   return (
-    <section
-      className="lp-hero"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
-      onFocus={() => setPaused(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) setPaused(false);
-      }}
-    >
-      <picture className="lp-hero-media">
-        <source media="(max-width: 640px)" srcSet={image.mobile} />
-        <img key={image.desktop} src={image.desktop} alt="" fetchPriority={activeImage === 0 ? 'high' : 'auto'} />
-      </picture>
-      <div className="lp-container lp-hero-content">
-        <h1>Everything you need, from people you can trust.</h1>
-        <p>Rent a space, find an event, and discover trusted people across Ghana.</p>
+    !saver &&
+    window.matchMedia('(min-width: 1000px) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches
+  );
+};
+
+export function Hero() {
+  const [line, setLine] = useState<HeroLine>('spaces');
+  const [chosen, setChosen] = useState(false);
+  const stage = useRef<HTMLDivElement>(null);
+  const scene = useRef<HeroScene | null>(null);
+  const lineRef = useRef(line);
+  lineRef.current = line;
+  const [live, setLive] = useState(false);
+
+  // Loaded after the page has settled, so the photograph itself is always what paints first.
+  useEffect(() => {
+    if (!wantsScene()) return;
+    let gone = false;
+    const canvas = document.createElement('canvas');
+    canvas.className = 'hero-canvas';
+    canvas.setAttribute('aria-hidden', 'true');
+    const start = async () => {
+      const { createHeroScene } = await import('./heroScene');
+      if (gone || !stage.current) return;
+      stage.current.append(canvas);
+      const made = await createHeroScene(canvas, SCENES.spaces.wide);
+      if (gone) return made?.destroy();
+      if (!made) return canvas.remove();
+      scene.current = made;
+      made.show(SCENES[lineRef.current].wide);
+      setLive(true);
+    };
+    const timer = window.setTimeout(() => start().catch(() => canvas.remove()), 700);
+    return () => {
+      gone = true;
+      window.clearTimeout(timer);
+      scene.current?.destroy();
+      scene.current = null;
+      canvas.remove();
+    };
+  }, []);
+  useEffect(() => scene.current?.show(SCENES[line].wide), [line, live]);
+
+  const now = SCENES[line];
+  const { title, text } = chosen ? now : WELCOME;
+  const choose = (next: HeroLine) => {
+    setChosen(true);
+    setLine(next);
+  };
+  return (
+    <section className={`hero${live ? ' is-live' : ''}`} aria-label="Search Lotnis">
+      <div className="hero-stage" ref={stage}>
+        <AnimatePresence initial={false}>
+          <m.picture
+            key={live ? 'under-scene' : line}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.9, ease: EASE }}
+          >
+            <source media="(max-width: 760px)" srcSet={now.tall} />
+            <img src={live ? SCENES.spaces.wide : now.wide} alt="" fetchPriority="high" />
+          </m.picture>
+        </AnimatePresence>
       </div>
-      {heroStay && (
-        <Link className="lp-hero-stay" to={`/stays/${heroStay.id}`}>
-          <img src={primaryImage(heroStay)} alt="" />
-          <span>
-            <strong>{heroStay.name}</strong>
-            <small>
-              Featured space{heroStay.city ? ` · ${heroStay.city}` : ''}
-              {heroStay.price != null
-                ? ` · from ${formatPrice(heroStay.currency, heroStay.price)} a ${periodLabel(heroStay.pricing_period)}`
-                : ''}
-            </small>
-          </span>
-          <ArrowRight size={16} />
-        </Link>
-      )}
-      <div className="lp-hero-dots" role="tablist" aria-label="Hero images">
-        {HERO_IMAGES.map((heroImage, index) => (
-          <button
-            key={heroImage.desktop}
-            type="button"
-            role="tab"
-            aria-label={`Show ${heroImage.label}`}
-            aria-selected={activeImage === index}
-            className={activeImage === index ? 'is-active' : ''}
-            onClick={() => setActiveImage(index)}
-          />
-        ))}
+      <div className="hero-inner">
+        <AnimatePresence mode="wait" initial={false}>
+          <m.div
+            className="hero-copy"
+            key={chosen ? line : 'welcome'}
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.36, ease: EASE }}
+          >
+            <h1>{title}</h1>
+            <p>{text}</p>
+          </m.div>
+        </AnimatePresence>
+        <HeroSearch line={line} onLine={choose} />
       </div>
     </section>
   );

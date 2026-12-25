@@ -12,8 +12,7 @@
   align-items: center;
   gap: 12px;
   padding: 11px 0;
-  border-bottom: 1px solid var(--c-line-soft);
-  font-size: 0.95rem;
+  font-size: 1rem;
   color: var(--c-ink);
 }
 .amenities li svg {

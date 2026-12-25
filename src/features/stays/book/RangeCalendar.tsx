@@ -65,6 +65,7 @@ function Month({
             inside && 'in',
             day === today && 'today',
             disabled && 'off',
+            past && 'past',
             endable && 'endable',
           ]
             .filter(Boolean)

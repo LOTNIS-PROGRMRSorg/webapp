@@ -1,6 +1,6 @@
-import { CalendarClock, ShieldCheck } from 'lucide-react';
 import { FormEvent, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuthModal } from '@/features/auth/AuthModal';
 import { getSession } from '@/lib/api';
 import { marketApi, UNIT_NOUN, type ServiceDetail } from '@/lib/api/market';
 import { money } from '@/lib/format';
@@ -10,6 +10,7 @@ import { hhmm, minutesFor, nextDates, prettyDate, slotsFor } from './slots';
 /** Pick a day and a time the provider is free, choose how long, optionally offer a lower price, and send the request. */
 export function RequestForm({ s }: { s: ServiceDetail }) {
   const navigate = useNavigate();
+  const { openSignIn } = useAuthModal();
   const dates = useMemo(() => nextDates(21), []);
   const [date, setDate] = useState('');
   const [start, setStart] = useState('');
@@ -37,7 +38,7 @@ export function RequestForm({ s }: { s: ServiceDetail }) {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (!getSession()) {
-      navigate(`/auth?next=${encodeURIComponent(`/services/${s.id}`)}`);
+      openSignIn(`/services/${s.id}`);
       return;
     }
     if (!start) return setError('Choose a day and a start time.');
@@ -67,18 +68,13 @@ export function RequestForm({ s }: { s: ServiceDetail }) {
   const unavailable = s.is_paused;
   return (
     <form id="request-service" className="svc-ask" onSubmit={submit}>
-      <div className="svc-ask-heading">
-        <h2>Request this service</h2>
-        <p>Choose a time and tell the provider what you need.</p>
-      </div>
-      <div className="svc-ask-price">
-        <strong>{money(s.currency, s.rate)}</strong> <span>/ {UNIT_NOUN[s.pricing_unit]}</span>
-        {s.allow_negotiation && <em>Negotiable</em>}
-      </div>
+      <h2 className="svc-ask-price">
+        <strong>{money(s.currency, s.rate)}</strong> per {UNIT_NOUN[s.pricing_unit]}
+      </h2>
 
       <fieldset disabled={unavailable}>
         <div className="fld">
-          <span>Choose a day</span>
+          <span>Day</span>
           <div className="svc-days" role="group" aria-label="Choose a day">
             {dates.map((d) => {
               const n = slotsByDate[d].length;
@@ -95,18 +91,14 @@ export function RequestForm({ s }: { s: ServiceDetail }) {
                     setStart('');
                   }}
                 >
-                  <small>{prettyDate(d).split(' ')[0]}</small>
+                  <small>{prettyDate(d).split(' ')[0].replace(',', '')}</small>
                   <b>{prettyDate(d).split(' ')[1]}</b>
                   <small>{prettyDate(d).split(' ')[2]}</small>
                 </button>
               );
             })}
           </div>
-          <small>
-            {hasAvailableDates
-              ? 'Scroll to see more dates. Times are shown in Ghana time.'
-              : 'No times available in the next 21 days for this duration.'}
-          </small>
+          {!hasAvailableDates && <small>Nothing free in the next three weeks for a job this long.</small>}
         </div>
 
         {!perJob && (
@@ -132,7 +124,7 @@ export function RequestForm({ s }: { s: ServiceDetail }) {
         {date && (
           <div className="fld">
             <span>
-              Start time <small>{slots.length ? prettyDate(date) : 'Nothing free that day'}</small>
+              Start time <small>(Ghana time)</small>
             </span>
             <div className="svc-times">
               {slots.map((t) => (
@@ -159,7 +151,7 @@ export function RequestForm({ s }: { s: ServiceDetail }) {
               placeholder="Area and landmark, e.g. East Legon, near the Total station"
               maxLength={300}
             />
-            <small>The provider sees the exact place only after you have paid.</small>
+            <small>They only see the exact place after you have paid.</small>
           </label>
         )}
         <label className="fld">
@@ -171,7 +163,7 @@ export function RequestForm({ s }: { s: ServiceDetail }) {
             maxLength={1000}
             placeholder="What do you need done?"
           />
-          <small>Phone numbers and links are hidden — keep the conversation in Lotnis.</small>
+          <small>Phone numbers and links are hidden. You can chat here once you’ve sent this.</small>
         </label>
 
         {s.allow_negotiation && (
@@ -205,9 +197,12 @@ export function RequestForm({ s }: { s: ServiceDetail }) {
 
       <div className="svc-ask-total">
         <span>
-          Estimated total ·{' '}
-          {minutes >= 60 ? `${Math.floor(minutes / 60)}h${minutes % 60 ? ` ${minutes % 60}m` : ''}` : `${minutes} min`}{' '}
-          job
+          {start ? `${prettyDate(date)}, ${hhmm(start)}` : 'Estimated total'}
+          <small>
+            {minutes >= 60
+              ? `${Math.floor(minutes / 60)} h${minutes % 60 ? ` ${minutes % 60} min` : ''}`
+              : `${minutes} min`}
+          </small>
         </span>
         <b>{money(s.currency, bargain && offered ? offered : list)}</b>
       </div>
@@ -216,12 +211,11 @@ export function RequestForm({ s }: { s: ServiceDetail }) {
           {error}
         </div>
       )}
-      <button className="button button-primary button-wide" disabled={busy || unavailable}>
-        <CalendarClock size={16} /> {unavailable ? 'Paused right now' : busy ? 'Sending…' : 'Send request'}
+      <button className="button button-primary button-lg button-wide" disabled={busy || unavailable}>
+        {unavailable ? 'Paused right now' : busy ? 'Sending…' : 'Send request'}
       </button>
       <p className="svc-ask-note">
-        <ShieldCheck size={15} /> You pay only after the provider accepts. Lotnis holds the money and the provider is
-        paid when you say the job went well.
+        You only pay once they accept. Lotnis holds the money until you say the job went well.
       </p>
     </form>
   );

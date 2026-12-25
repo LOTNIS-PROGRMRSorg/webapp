@@ -1,6 +1,5 @@
 import { PillTabs } from '@/components/tabs';
 import { useEffect, useMemo, useState } from 'react';
-import { Heart, Home, Ticket, UtensilsCrossed, Wrench } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { EventCard } from '@/components/cards';
 import { areaOf, SpaceCard } from '@/features/stays/explore/SpaceCard';
@@ -8,12 +7,13 @@ import '@/features/stays/explore/explore.css';
 import { favoritesApi } from '@/lib/api/favorites';
 import type { EventCard as EventCardData } from '@/lib/api/events';
 import type { Property } from '@/types';
+import { PageHeader } from '@/components/ui';
 import { Seo } from '@/lib/seo/seo';
 import { useFavorites } from './Favorites';
 
 type Tab = 'all' | 'spaces' | 'events';
 
-/** Everything the person has saved, across the services Lotnis offers. Food and services join when they launch. */
+/** Everything the person has saved, across the services Lotnis offers. */
 export function FavoritesPage() {
   const { has, toggle } = useFavorites();
   const [data, setData] = useState<{ events: EventCardData[]; properties: Property[] } | null>(null);
@@ -32,29 +32,24 @@ export function FavoritesPage() {
   const events = useMemo(() => (data?.events ?? []).filter((e) => has('event', e.id)), [data, has]);
   const total = spaces.length + events.length;
 
-  const tabs: Array<[Tab, string, number]> = [
-    ['all', 'All', total],
-    ['spaces', 'Spaces', spaces.length],
-    ['events', 'Events', events.length],
+  const tabs: Array<[Tab, string]> = [
+    ['all', 'All'],
+    ['spaces', 'Spaces'],
+    ['events', 'Events'],
   ];
 
   return (
-    <div className="page ev-page fav-page">
+    <div className="page">
       <Seo title="Favourites" description="The spaces and events you saved on Lotnis." noindex />
-      <header className="ev-page-heading">
-        <div>
-          <span className="eyebrow">Saved for later</span>
-          <h1>Your favourites</h1>
-        </div>
-        <span className="ev-page-heading-note">Spaces and events you’ve saved, all in one place</span>
-      </header>
-
-      <PillTabs
-        label="Favourites by service"
-        value={tab}
-        onChange={setTab}
-        tabs={tabs.map(([key, label, count]) => ({ key, label, count }))}
-      />
+      <PageHeader title="Saved" />
+      {spaces.length > 0 && events.length > 0 && (
+        <PillTabs
+          label="Saved, by kind"
+          value={tab}
+          onChange={setTab}
+          tabs={tabs.map(([key, label]) => ({ key, label }))}
+        />
+      )}
 
       {error ? (
         <div className="error-state" role="alert">
@@ -63,10 +58,9 @@ export function FavoritesPage() {
       ) : !data ? (
         <div className="skeleton-hero" aria-busy="true" />
       ) : total === 0 ? (
-        <div className="empty-state ev-empty">
-          <Heart size={28} aria-hidden="true" />
+        <div className="list-empty">
           <h2>Nothing saved yet</h2>
-          <p>Tap the heart on any space or event and it will show up here.</p>
+          <p>Tap the heart on any space or event to keep it here.</p>
           <div className="fav-empty-links">
             <Link className="button button-primary" to="/explore">
               Browse spaces
@@ -78,11 +72,9 @@ export function FavoritesPage() {
         </div>
       ) : (
         <>
-          {tab !== 'events' && spaces.length > 0 && (
+          {(tab !== 'events' || !events.length) && spaces.length > 0 && (
             <section className="fav-section" aria-label="Saved spaces">
-              <h2>
-                <Home size={18} aria-hidden="true" /> Spaces
-              </h2>
+              <h2>Spaces</h2>
               <div className="sp-grid">
                 {spaces.map((p) => (
                   <SpaceCard
@@ -96,24 +88,14 @@ export function FavoritesPage() {
               </div>
             </section>
           )}
-          {tab !== 'spaces' && events.length > 0 && (
+          {(tab !== 'spaces' || !spaces.length) && events.length > 0 && (
             <section className="fav-section" aria-label="Saved events">
-              <h2>
-                <Ticket size={18} aria-hidden="true" /> Events
-              </h2>
+              <h2>Events</h2>
               <div className="ev-grid">
                 {events.map((ev) => (
                   <EventCard key={ev.id} ev={ev} />
                 ))}
               </div>
-            </section>
-          )}
-          {tab !== 'events' && tab !== 'spaces' && (
-            <section className="fav-soon" aria-label="Coming soon">
-              <p>
-                <UtensilsCrossed size={16} aria-hidden="true" /> <Wrench size={16} aria-hidden="true" /> Food and
-                services are coming — you’ll be able to save those here too.
-              </p>
             </section>
           )}
         </>
