@@ -7,13 +7,20 @@ import { EXPERIENCE_THEMES } from '@/lib/experiences';
 import { LINES, type LineKey } from '@/lib/lines';
 import { PERIODS, type Period, SPACE_TYPES } from './homeShared';
 
-type HeroLine = Exclude<LineKey, 'food'>;
-const TABS = (['spaces', 'events', 'experiences', 'services'] as HeroLine[]).filter(
+export type HeroLine = Exclude<LineKey, 'food'> | 'all';
+const LIVE = (['spaces', 'events', 'experiences', 'services'] as LineKey[]).filter(
   (key) => LINES.find((l) => l.key === key)?.status === 'live',
-);
-const label = (key: HeroLine) => LINES.find((l) => l.key === key)!.label;
+) as HeroLine[];
+const TABS: HeroLine[] = ['all', ...LIVE];
+const label = (key: HeroLine) => (key === 'all' ? 'All' : LINES.find((l) => l.key === key)!.label);
 
-/** One search, three questions. The fields change with the line; the button never moves. */
+const WHAT_HINT = {
+  all: 'Hotel, concert, tour, plumber',
+  events: 'Artist, event or venue',
+  services: 'Plumber, photographer, DJ',
+};
+
+/** One search, asked the way each line needs it. The fields change with the line; the button never moves. */
 export function HeroSearch({ line, onLine }: { line: HeroLine; onLine: (line: HeroLine) => void }) {
   const navigate = useNavigate();
   const [where, setWhere] = useState('');
@@ -27,7 +34,9 @@ export function HeroSearch({ line, onLine }: { line: HeroLine; onLine: (line: He
     const params = new URLSearchParams();
     const place = where.trim();
     const text = what.trim();
-    if (line === 'spaces') {
+    if (line === 'all') {
+      if (text || place) params.set('q', [text, place].filter(Boolean).join(' '));
+    } else if (line === 'spaces') {
       if (place) params.set('query', place);
       if (period) params.set('pricingPeriod', period);
       if (space) params.set('subType', space);
@@ -41,7 +50,7 @@ export function HeroSearch({ line, onLine }: { line: HeroLine; onLine: (line: He
     } else if (text || place) {
       params.set('q', [text, place].filter(Boolean).join(' '));
     }
-    const path = line === 'spaces' ? '/explore' : `/${line}`;
+    const path = line === 'all' ? '/search' : line === 'spaces' ? '/explore' : `/${line}`;
     navigate(params.size ? `${path}?${params}` : path);
   };
 
@@ -119,11 +128,11 @@ export function HeroSearch({ line, onLine }: { line: HeroLine; onLine: (line: He
         ) : (
           <>
             <label className="hsearch-field grow">
-              <span>{line === 'events' ? 'What' : 'What do you need'}</span>
+              <span>{line === 'services' ? 'What do you need' : 'What'}</span>
               <input
                 value={what}
                 onChange={(e) => setWhat(e.target.value)}
-                placeholder={line === 'events' ? 'Artist, event or venue' : 'Plumber, photographer, DJ'}
+                placeholder={WHAT_HINT[line]}
                 autoComplete="off"
               />
             </label>

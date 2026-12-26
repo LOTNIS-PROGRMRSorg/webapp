@@ -8,6 +8,7 @@ import { applyPreview } from '../api/share.js';
 import { PLACEHOLDER, SITE } from './site-url.mjs';
 
 const SECTIONS = {
+  search: ['Search everything', 'Spaces, events, experiences and local services across Ghana, in one search.'],
   explore: [
     'Spaces to rent in Ghana',
     'Rooms, homes, offices, shops and venues from verified hosts, by the night, week, month or year.',

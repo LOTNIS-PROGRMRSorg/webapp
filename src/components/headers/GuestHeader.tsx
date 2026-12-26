@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Menu, X } from 'lucide-react';
+import { Menu, Search, X } from 'lucide-react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { Link, NavLink, useLocation } from 'react-router-dom';
@@ -97,6 +97,9 @@ export function GuestHeader({ session, onSignOut }: { session: AuthUser | null; 
         </nav>
 
         <div className="hdr-actions" ref={menuRef}>
+          <Link className="hdr-search" to="/search" aria-label="Search everything">
+            <Search size={20} strokeWidth={1.8} aria-hidden="true" />
+          </Link>
           <AuthLink className="hdr-host" to={hostLink}>
             {hostLabel}
           </AuthLink>

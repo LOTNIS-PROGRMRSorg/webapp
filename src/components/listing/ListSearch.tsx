@@ -18,7 +18,8 @@ export function ListSearch({
   onSubmit: (value: string) => void;
   placeholder: string;
   label: string;
-  onFilters: () => void;
+  /** Leave out on pages with nothing to filter. */
+  onFilters?: () => void;
   filterCount?: number;
   /** One extra control inside the field, such as "Near me". */
   action?: ReactNode;
@@ -56,10 +57,12 @@ export function ListSearch({
           <Search size={18} aria-hidden="true" /> <span>Search</span>
         </button>
       </form>
-      <button type="button" className="ls-filters" onClick={onFilters}>
-        <SlidersHorizontal size={18} strokeWidth={1.8} aria-hidden="true" /> <span>Filters</span>
-        {filterCount > 0 && <b aria-label={`${filterCount} on`}>{filterCount}</b>}
-      </button>
+      {onFilters && (
+        <button type="button" className="ls-filters" onClick={onFilters}>
+          <SlidersHorizontal size={18} strokeWidth={1.8} aria-hidden="true" /> <span>Filters</span>
+          {filterCount > 0 && <b aria-label={`${filterCount} on`}>{filterCount}</b>}
+        </button>
+      )}
     </div>
   );
 }

@@ -6,10 +6,10 @@ import type { AuthUser } from '@/types';
 const ITEMS = [
   { to: '/', label: 'Home', icon: House, match: /^\/$/ },
   {
-    to: '/explore',
-    label: 'Explore',
+    to: '/search',
+    label: 'Search',
     icon: Search,
-    match: /^\/(explore|in\/|rent\/|events$|experiences$|services$|map)/,
+    match: /^\/(search|explore|in\/|rent\/|events$|experiences$|services$|map)/,
   },
   { to: '/favorites', label: 'Saved', icon: Heart, match: /^\/(favorites|recent)/, account: true },
   {

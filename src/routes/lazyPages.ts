@@ -47,4 +47,5 @@ export const JobPage = lazyNamed(() => import('@/features/services/jobs/JobPage'
 export const MyJobsPage = lazyNamed(() => import('@/features/services/jobs/MyJobsPage'), 'default');
 export const MyServices = lazyNamed(() => import('@/features/host/myservices/MyServices'), 'default');
 export const ServiceForm = lazyNamed(() => import('@/features/host/myservices/ServiceForm'), 'default');
+export const SearchPage = lazyNamed(() => import('@/features/search/SearchPage'), 'SearchPage');
 export const ExperiencesPage = lazyNamed(() => import('@/features/experiences/ExperiencesPage'), 'ExperiencesPage');

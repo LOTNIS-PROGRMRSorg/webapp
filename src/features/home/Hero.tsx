@@ -2,13 +2,18 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import * as m from 'motion/react-m';
 import { EASE } from '@/components/motion';
-import type { LineKey } from '@/lib/lines';
-import { HeroSearch } from './HeroSearch';
+import { HeroSearch, type HeroLine } from './HeroSearch';
 import type { HeroScene } from './heroScene';
 import { IMAGES } from './homeShared';
 
-type HeroLine = Exclude<LineKey, 'food'>;
 const SCENES: Record<HeroLine, { title: string; text: string; wide: string; tall: string }> = {
+  // What the page says before anyone has chosen: all of it, not just spaces.
+  all: {
+    title: 'All of Ghana, in one place.',
+    text: 'Somewhere to stay, something to do, somewhere to be tonight, and someone to help. Book it and pay by mobile money or card.',
+    wide: `${IMAGES}/hero-terracotta-hallway.webp`,
+    tall: `${IMAGES}/hero-terracotta-hallway-portrait.webp`,
+  },
   spaces: {
     title: 'Find your place in Ghana.',
     text: 'Homes, rooms, offices and venues from verified hosts, by the night or by the year.',
@@ -35,12 +40,6 @@ const SCENES: Record<HeroLine, { title: string; text: string; wide: string; tall
   },
 };
 
-/** What the page says before anyone has chosen: all of it, not just spaces. */
-const WELCOME = {
-  title: 'All of Ghana, in one place.',
-  text: 'Somewhere to stay, something to do, somewhere to be tonight, and someone to help. Book it and pay by mobile money or card.',
-};
-
 /** The depth scene is for machines that will enjoy it: a real pointer, a wide screen, no request for less. */
 const wantsScene = () => {
   const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
@@ -51,8 +50,7 @@ const wantsScene = () => {
 };
 
 export function Hero() {
-  const [line, setLine] = useState<HeroLine>('spaces');
-  const [chosen, setChosen] = useState(false);
+  const [line, setLine] = useState<HeroLine>('all');
   const stage = useRef<HTMLDivElement>(null);
   const scene = useRef<HeroScene | null>(null);
   const lineRef = useRef(line);
@@ -89,11 +87,6 @@ export function Hero() {
   useEffect(() => scene.current?.show(SCENES[line].wide), [line, live]);
 
   const now = SCENES[line];
-  const { title, text } = chosen ? now : WELCOME;
-  const choose = (next: HeroLine) => {
-    setChosen(true);
-    setLine(next);
-  };
   return (
     <section className={`hero${live ? ' is-live' : ''}`} aria-label="Search Lotnis">
       <div className="hero-stage" ref={stage}>
@@ -114,17 +107,17 @@ export function Hero() {
         <AnimatePresence mode="wait" initial={false}>
           <m.div
             className="hero-copy"
-            key={chosen ? line : 'welcome'}
+            key={line}
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.36, ease: EASE }}
           >
-            <h1>{title}</h1>
-            <p>{text}</p>
+            <h1>{now.title}</h1>
+            <p>{now.text}</p>
           </m.div>
         </AnimatePresence>
-        <HeroSearch line={line} onLine={choose} />
+        <HeroSearch line={line} onLine={setLine} />
       </div>
     </section>
   );

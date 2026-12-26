@@ -49,7 +49,7 @@
       "destination": "/api/share?city=:city"
     },
     {
-      "source": "/:section(explore|events|experiences|services|map|food|how-it-works)",
+      "source": "/:section(search|explore|events|experiences|services|map|food|how-it-works)",
       "destination": "/_previews/:section.html"
     },
     {

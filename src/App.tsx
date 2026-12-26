@@ -50,6 +50,7 @@ import {
   PublicHostPage,
   ServiceStatsPage,
   MapExplorePage,
+  SearchPage,
   ServicesPage,
   ServiceDetailPage,
   JobPage,
@@ -84,6 +85,7 @@ export default function App() {
               <Suspense fallback={<PageLoader />}>
                 <Routes>
                   <Route path="/" element={<HomePage />} />
+                  <Route path="/search" element={<SearchPage />} />
                   <Route path="/explore" element={<ExplorePage />} />
                   <Route path="/rent/:type" element={<ExplorePage />} />
                   <Route path="/in/:city" element={<ExplorePage />} />

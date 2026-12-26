@@ -71,24 +71,6 @@ button {
   line-height: 1.65;
   max-width: 520px;
 }
-.search-box {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: var(--c-white);
-  border-radius: var(--r-md);
-  padding: 7px 8px 7px 16px;
-  margin-top: 30px;
-  max-width: 650px;
-  box-shadow: 0 8px 20px color-mix(in srgb, var(--c-ink) 7%, transparent);
-}
-.search-box input {
-  border: 0;
-  outline: 0;
-  width: 100%;
-  color: var(--ink);
-  background: transparent;
-}
 .section {
   padding: 80px 8vw;
 }
@@ -267,15 +249,6 @@ button {
   .form-grid,
   .placeholder-columns {
     grid-template-columns: 1fr;
-  }
-  .search-box {
-    flex-wrap: wrap;
-  }
-  .search-box input {
-    min-width: 150px;
-  }
-  .search-box .button {
-    width: 100%;
   }
   .booking-row {
     grid-template-columns: 1fr;

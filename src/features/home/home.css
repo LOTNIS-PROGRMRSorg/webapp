@@ -597,6 +597,12 @@
   .hero-inner {
     padding-bottom: var(--space-6);
   }
+  .hsearch-tabs {
+    gap: clamp(12px, 4.4vw, 20px);
+  }
+  .hsearch-tabs button {
+    font-size: var(--text-base);
+  }
   .hsearch-form {
     display: grid;
     grid-template-columns: 1fr 1fr;
