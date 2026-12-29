@@ -1,6 +1,7 @@
 import { useLayoutEffect } from 'react';
 import type { Property } from '@/types';
 import { sortedImages } from '@/features/stays/bookingUi';
+import { isSample } from './pages.js';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // SEO layer.
@@ -9,8 +10,9 @@ import { sortedImages } from '@/features/stays/bookingUi';
 //   Open Graph / Twitter card tags and JSON-LD for the current page. It edits the
 //   tags that already exist in index.html (instead of adding duplicates), so a
 //   crawler always sees exactly one of each.
-// • index.html carries the same defaults, so crawlers that don't run JavaScript
-//   still get a sensible title/description for every URL.
+// • The same words reach crawlers before any JavaScript runs: they live in pages.js, shared with
+//   scripts/section-previews.mjs and api/share.js.
+// • The Organization and WebSite blocks are in index.html, on every page.
 // • Private pages (account, host dashboard, payment, move-outs) are noindex.
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -18,8 +20,6 @@ import { sortedImages } from '@/features/stays/bookingUi';
 export const SITE_URL = import.meta.env.VITE_SITE_URL as string;
 export const SITE_NAME = 'Lotnis';
 export const DEFAULT_IMAGE = `${SITE_URL}/og-lotnis-ghana.jpg`;
-export const DEFAULT_DESCRIPTION =
-  'Spaces to rent, events to go to, experiences to try and people to hire, all across Ghana. Verified hosts, the full price up front, and payment by mobile money or card.';
 
 export const abs = (pathOrUrl: string) =>
   /^https?:\/\//.test(pathOrUrl) ? pathOrUrl : `${SITE_URL}${pathOrUrl.startsWith('/') ? '' : '/'}${pathOrUrl}`;
@@ -124,31 +124,6 @@ export function Seo({
 
 // ── Structured data builders ────────────────────────────────────────────────
 
-export const organizationLd = () => ({
-  '@type': 'Organization',
-  '@id': `${SITE_URL}/#organization`,
-  name: SITE_NAME,
-  url: SITE_URL,
-  logo: `${SITE_URL}/android-chrome-512x512.png`,
-  email: 'support@lotnis.com',
-  areaServed: { '@type': 'Country', name: 'Ghana' },
-  description: DEFAULT_DESCRIPTION,
-});
-
-export const websiteLd = () => ({
-  '@type': 'WebSite',
-  '@id': `${SITE_URL}/#website`,
-  url: SITE_URL,
-  name: SITE_NAME,
-  inLanguage: 'en-GH',
-  publisher: { '@id': `${SITE_URL}/#organization` },
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/search?q={search_term_string}` },
-    'query-input': 'required name=search_term_string',
-  },
-});
-
 export const breadcrumbLd = (items: Array<{ name: string; path: string }>) => ({
   '@type': 'BreadcrumbList',
   itemListElement: items.map((item, i) => ({
@@ -212,7 +187,8 @@ export function propertyLd(p: Property) {
     category: p.sub_type ?? p.category,
     sku: p.id,
     brand: { '@type': 'Brand', name: SITE_NAME },
-    ...(p.rating && p.review_count
+    // Example listings carry made-up ratings, which must never be given to search engines as real ones.
+    ...(p.rating && p.review_count && !isSample(p.id)
       ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: p.rating, reviewCount: p.review_count } }
       : {}),
     ...(low !== undefined

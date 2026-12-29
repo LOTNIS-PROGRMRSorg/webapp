@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '@/lib/api';
-import type { SpaceCopy } from '@/lib/seo/content';
+import type { SpaceCopy } from '@/lib/seo/content.js';
 import type { CatalogCity } from '@/types';
 import { apiQuery, essentialByKey, Filters, RADII, unitWord } from './exploreFilters';
 

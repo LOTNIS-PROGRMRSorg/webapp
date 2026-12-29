@@ -1,4 +1,4 @@
-import type { CityCopy, SpaceCopy } from '@/lib/seo/content';
+import type { CityCopy, SpaceCopy } from '@/lib/seo/content.js';
 import { Link } from 'react-router-dom';
 
 export function AboutSection({ space, city }: { space?: SpaceCopy; city?: CityCopy }) {

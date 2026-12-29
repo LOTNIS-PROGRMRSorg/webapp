@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import { SECTIONS } from '@/lib/seo/pages.js';
 import { breadcrumbLd, faqLd, Seo } from '@/lib/seo/seo';
 import type { ReactNode } from 'react';
 import './how.css';
@@ -109,7 +110,7 @@ export const FAQS = [
     id: 'host-pay',
     question: 'When do hosts get paid?',
     answer:
-      'After delivery: stays 24–48 hours after check-in, event tickets 48 hours after the event ends, and votes 48 hours after voting closes. That is how cancelled events can always be refunded.',
+      'After delivery: stays 24–48 hours after check-in, event tickets 48 hours after the event ends, votes 48 hours after voting closes, and services once the job is confirmed done. That is how cancelled events can always be refunded.',
   },
 ];
 
@@ -134,8 +135,7 @@ export function HowItWorksPage() {
   return (
     <div className="page how">
       <Seo
-        title="How Lotnis works"
-        description="How to rent a space, buy event tickets or hire a local service provider on Lotnis, how payments and refunds work, and how hosts, organisers and providers get paid."
+        {...SECTIONS['/how-it-works']}
         path="/how-it-works"
         jsonLd={[
           faqLd(FAQS),

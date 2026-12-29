@@ -6,6 +6,7 @@ import { Modal, ModalCloseButton } from '@/components/modals';
 import { Rail } from '@/components/rail';
 import { PillTabs } from '@/components/tabs';
 import { eventApi, EventCard as EventCardData } from '@/lib/api/events';
+import { SECTIONS } from '@/lib/seo/pages.js';
 import { Seo, SITE_URL } from '@/lib/seo/seo';
 import { groupEventsByCity, listByPriority } from '../eventPhase';
 import { errText } from './eventShared';
@@ -97,7 +98,6 @@ export function EventsPage() {
     setParams(new URLSearchParams(), { replace: true });
   };
 
-  const title = [category, city && `in ${city}`].filter(Boolean).join(' ') || 'Events and tickets in Ghana';
   const heading = city ? `${category || 'Events'} in ${city}` : category || 'Events in Ghana';
   const chips = [
     ...(query ? [{ label: `“${query}”`, clear: () => set({ query: '' }) }] : []),
@@ -111,9 +111,9 @@ export function EventsPage() {
   return (
     <div className="page list-page">
       <Seo
-        title={`${title} — buy tickets`}
-        description="Find concerts, parties, workshops, festivals and awards nights across Ghana. Buy tickets with mobile money or card — no account needed — and get them instantly by email."
-        path={`/events${params.toString() ? `?${params}` : ''}`}
+        title={narrowed ? `${heading}: tickets` : SECTIONS['/events'].title}
+        description={SECTIONS['/events'].description}
+        path="/events"
         jsonLd={[
           {
             '@context': 'https://schema.org',

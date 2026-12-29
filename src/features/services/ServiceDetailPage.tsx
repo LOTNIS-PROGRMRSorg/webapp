@@ -10,6 +10,7 @@ import { ErrorState, Review } from '@/components/ui';
 import { ReportSection } from '@/features/reports/ReportSection';
 import { marketApi, UNIT_NOUN, type ServiceDetail } from '@/lib/api/market';
 import { money } from '@/lib/format';
+import { isSample } from '@/lib/seo/pages.js';
 import { Seo, SITE_URL } from '@/lib/seo/seo';
 import { ShareMenu } from '@/components/share/ShareMenu';
 import { useTrackView } from '@/lib/track';
@@ -113,13 +114,15 @@ export default function ServiceDetailPage() {
   return (
     <div className="page svc-detail">
       <Seo
-        title={`${s.title} — ${s.category?.name ?? 'Service'} in ${s.city ?? 'Ghana'}`}
+        title={`${s.title} in ${s.city ?? 'Ghana'}`}
         description={s.summary || s.description.slice(0, 150)}
         path={`/services/${s.id}`}
+        noindex={isSample(s.id)}
+        follow
         image={s.photos[0]}
       />
-      <Link className="back-link" to="/services">
-        All services
+      <Link className="back-link" to={s.category ? `/hire/${s.category.slug}` : '/services'}>
+        {s.category ? `All ${s.category.name.toLowerCase()}` : 'All services'}
       </Link>
       {s.is_paused && (
         <div className="callout callout-warn">

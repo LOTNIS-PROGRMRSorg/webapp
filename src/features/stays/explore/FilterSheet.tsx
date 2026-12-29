@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LayoutGrid, Star } from 'lucide-react';
 import { Modal, ModalCloseButton } from '@/components/modals';
-import { SPACE_COPY } from '@/lib/seo/content';
+import { SPACE_COPY } from '@/lib/seo/content.js';
 import { ESSENTIALS, EXTRAS, Filters, PRESETS, RADII, TYPE_ICONS, UNITS } from './exploreFilters';
 
 /** Everything except "where": the search box handles places, the tabs handle the broad type. */

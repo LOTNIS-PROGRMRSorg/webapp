@@ -38,7 +38,7 @@ export function PublicHostPage() {
   return (
     <div className="page host-public">
       <Seo
-        title={`${host.name} — host on Lotnis`}
+        title={`${host.name} on Lotnis`}
         description={`${host.name} hosts ${host.stats.listings} space${host.stats.listings === 1 ? '' : 's'} and ${host.stats.upcoming_events} upcoming event${host.stats.upcoming_events === 1 ? '' : 's'} on Lotnis.`}
         path={`/hosts/${host.id}`}
       />

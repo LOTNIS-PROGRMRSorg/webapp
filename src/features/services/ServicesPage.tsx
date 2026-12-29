@@ -1,13 +1,14 @@
 import { LocateFixed, Map as MapIcon } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ServiceCard } from '@/components/cards';
 import { PillTabs } from '@/components/tabs';
 import { CityRow } from './CityRow';
 import { ActiveFilters, CardSkeletons, FilterChoice, ListSearch } from '@/components/listing';
 import { CategoryIcon } from '@/components/maps/CategoryIcon';
 import { Modal, ModalCloseButton } from '@/components/modals';
-import { Seo } from '@/lib/seo/seo';
+import { hirePage, SECTIONS } from '@/lib/seo/pages.js';
+import { breadcrumbLd, Seo } from '@/lib/seo/seo';
 import { marketApi, type ServiceCard as Card, type ServiceCategory } from '@/lib/api/market';
 import { LANGUAGES } from '@/lib/serviceCatalog';
 import './services.css';
@@ -27,7 +28,9 @@ const ROWS_STEP = 3;
 /** Browse people who can do a job: by type, by price, and by how close they are. */
 export default function ServicesPage() {
   const [params, setParams] = useSearchParams();
-  const category = params.get('category') ?? '';
+  const { category: trade } = useParams(); // /hire/:category
+  const navigate = useNavigate();
+  const category = trade ?? params.get('category') ?? '';
   const language = params.get('language') ?? '';
   const q = params.get('q') ?? '';
   const sort = params.get('sort') ?? (params.get('lat') ? 'nearest' : 'top');
@@ -189,7 +192,11 @@ export default function ServicesPage() {
   const set = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params);
     Object.entries(patch).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)));
-    setParams(next, { replace: true });
+    if (!('category' in patch)) return setParams(next, { replace: true });
+    // Each trade has its own address, so it can be shared and found.
+    next.delete('category');
+    const path = patch.category ? `/hire/${patch.category}` : '/services';
+    navigate(`${path}${next.size ? `?${next}` : ''}`, { replace: true });
   };
   const nearMe = () => {
     setLocationError('');
@@ -227,6 +234,8 @@ export default function ServicesPage() {
 
   const near = lat != null && lng != null;
   const categoryName = cats.find((c) => c.slug === category)?.name;
+  const hire = category ? hirePage({ slug: category, name: categoryName }) : null;
+  const seo = hire ?? { ...SECTIONS['/services'], path: '/services' };
   const chips = [
     ...(q ? [{ label: `“${q}”`, clear: () => set({ q: null }) }] : []),
     ...(near ? [{ label: 'Near you', clear: nearMe }] : []),
@@ -236,11 +245,24 @@ export default function ServicesPage() {
   return (
     <div className="page list-page">
       <Seo
-        title="Hire a local pro"
-        description="Photographers, plumbers, cleaners, DJs and more near you. Request a time, agree a price and pay safely through Lotnis."
-        path="/services"
+        title={seo.title}
+        description={seo.description}
+        path={seo.path}
+        noindex={Boolean(q || language || near || (category && items && !total))}
+        follow
+        jsonLd={
+          hire && categoryName
+            ? [
+                breadcrumbLd([
+                  { name: 'Home', path: '/' },
+                  { name: 'Services', path: '/services' },
+                  { name: categoryName, path: hire.path },
+                ]),
+              ]
+            : []
+        }
       />
-      <h1>{categoryName ?? 'Find someone good for the job'}</h1>
+      <h1>{categoryName ? seo.h1 : SECTIONS['/services'].h1}</h1>
       <ListSearch
         value={text}
         onChange={setText}
@@ -363,6 +385,19 @@ export default function ServicesPage() {
             See all services
           </button>
         </div>
+      )}
+
+      {cats.length > 0 && (
+        <nav className="svc-trades" aria-labelledby="svc-trades-title">
+          <h2 id="svc-trades-title">Browse by service</h2>
+          <ul>
+            {cats.map((c) => (
+              <li key={c.slug}>
+                <Link to={`/hire/${c.slug}`}>{c.name}</Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
       )}
 
       <section className="list-host">

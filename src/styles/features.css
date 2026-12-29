@@ -964,3 +964,28 @@
     background-position: -200% 0;
   }
 }
+
+/* What a host account covers: the gate and the start of the application. */
+.host-offers {
+  display: grid;
+  gap: var(--space-4);
+  margin: var(--space-6) 0;
+  padding: 0;
+  list-style: none;
+}
+.host-offers li {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.host-offers svg {
+  flex: none;
+  color: var(--c-brand);
+}
+.host-offers b,
+.host-offers span {
+  display: block;
+}
+.host-offers span {
+  color: var(--c-muted);
+}

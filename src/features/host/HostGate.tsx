@@ -4,11 +4,12 @@ import { Link } from 'react-router-dom';
 import { api } from '@/lib/api';
 import type { HostAccess } from '@/types';
 import { fmtDateTime } from '@/lib/dates';
+import { OfferList } from './OfferList';
 
 const REQUIREMENT_LABELS: Record<string, string> = {
   identity: 'Identity (government ID & selfie)',
   phone: 'Phone number',
-  ownership: 'Proof of address / ownership',
+  ownership: 'Proof of address',
   business: 'Business registration',
   tax: 'Tax information',
   payout: 'Payout details',
@@ -90,7 +91,7 @@ export function HostGate({ children }: { children: (access: HostAccess) => React
     ['In the queue', 'A reviewer picks up your application.'],
     ['Being verified', 'We check each item: ID, phone, address, payout.'],
     ['Decision', 'Approved, or we tell you exactly what to fix.'],
-    ['Dashboard unlocks', 'List spaces, take bookings, get paid.'],
+    ['Dashboard unlocks', 'List spaces, events and services, and get paid.'],
   ];
   return (
     <section className="page gate-page">
@@ -100,8 +101,9 @@ export function HostGate({ children }: { children: (access: HostAccess) => React
             <>
               {header(
                 'Become a Lotnis host',
-                'List rooms, homes, villas, offices, garages or warehouses by the night, week, month or year. We verify every host before listings go live.',
+                'Rent out a space, sell tickets to an event or offer a service, all from one account. We verify every host before anything goes live.',
               )}
+              <OfferList />
               <Link className="button button-primary" to="/host/apply">
                 Start your application <ArrowRight size={16} />
               </Link>

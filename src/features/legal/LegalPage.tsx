@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { NavLink } from 'react-router-dom';
+import { SECTIONS } from '@/lib/seo/pages.js';
 import { breadcrumbLd, faqLd, Seo, webPageLd } from '@/lib/seo/seo';
 import { Doc, UPDATED } from './legalShared';
 import { TERMS } from './termsDoc';
@@ -19,8 +20,7 @@ export function LegalPage({ doc }: { doc: Doc }) {
   return (
     <div className="page legal">
       <Seo
-        title={doc.title}
-        description={doc.intro}
+        {...SECTIONS[doc.path]}
         path={doc.path}
         jsonLd={[
           webPageLd(doc.title, doc.intro, doc.path),

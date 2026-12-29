@@ -128,7 +128,7 @@ export function EventPage() {
   return (
     <div className="page evd">
       <Seo
-        title={`${ev.title} — tickets, ${ev.city}`}
+        title={`${ev.title}, ${ev.city}`}
         description={ev.summary || ev.description.slice(0, 160)}
         path={`/events/${ev.slug}`}
         image={ev.cover_image_url}

@@ -7,6 +7,7 @@ import { PillTabs } from '@/components/tabs';
 import { eventApi } from '@/lib/api/events';
 import { EXPERIENCE_THEMES, type Experience, type ExperienceTheme, loadTheme } from '@/lib/experiences';
 import { lineByKey } from '@/lib/lines';
+import { SECTIONS } from '@/lib/seo/pages.js';
 import { Seo } from '@/lib/seo/seo';
 import '@/features/services/services.css';
 
@@ -132,12 +133,11 @@ export function ExperiencesPage() {
   const retry = () => setAttempt((n) => n + 1);
   const results = Object.values(outcomes);
   const done = results.length === EXPERIENCE_THEMES.length && !results.includes('some');
-  const { seo } = lineByKey('experiences');
   const options = city && !cities.includes(city) ? [city, ...cities] : cities;
 
   return (
     <div className="page list-page">
-      <Seo title={seo.title} description={seo.description} path="/experiences" />
+      <Seo {...SECTIONS['/experiences']} path="/experiences" />
       <div className="exp-head">
         <h1>{[theme?.label ?? 'Experiences', city && `in ${city}`].filter(Boolean).join(' ')}</h1>
         {options.length > 0 && (

@@ -3,7 +3,7 @@ import { LayoutGrid, LocateFixed, MapPin, Search, X } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '@/lib/api';
 import { norm } from '@/lib/maps/places';
-import { CITY_COPY, SPACE_COPY } from '@/lib/seo/content';
+import { CITY_COPY, SPACE_COPY } from '@/lib/seo/content.js';
 import type { CatalogCity, Property } from '@/types';
 import { Filters } from './exploreFilters';
 import { areaOf, kindOf } from './SpaceCard';

@@ -89,6 +89,7 @@ export default function App() {
                   <Route path="/search" element={<SearchPage />} />
                   <Route path="/explore" element={<ExplorePage />} />
                   <Route path="/rent/:type" element={<ExplorePage />} />
+                  <Route path="/rent/:type/:city" element={<ExplorePage />} />
                   <Route path="/in/:city" element={<ExplorePage />} />
                   <Route path="/stays/:id" element={<StayPage />} />
                   <Route path="/stays/:id/photos" element={<PhotosPage />} />
@@ -254,6 +255,7 @@ export default function App() {
                   <Route path="/events" element={<EventsPage />} />
                   <Route path="/experiences" element={<ExperiencesPage />} />
                   <Route path="/services" element={<ServicesPage />} />
+                  <Route path="/hire/:category" element={<ServicesPage />} />
                   <Route path="/services/:id" element={<ServiceDetailPage />} />
                   <Route path="/map" element={<MapExplorePage />} />
                   <Route

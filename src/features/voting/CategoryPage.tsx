@@ -37,7 +37,7 @@ export function CategoryPage() {
   return (
     <div className="page vt-page">
       <Seo
-        title={`Vote for ${category.name} — ${event.title}`}
+        title={`Vote for ${category.name}, ${event.title}`}
         description={`Vote for your favourite in ${category.name} at ${event.title}. ${costLine(page)}.`}
         path={categoryPath(event.slug, category.id)}
         image={event.cover_image_url}
@@ -61,7 +61,7 @@ export function CategoryPage() {
         </div>
         <ShareMenu
           url={url}
-          title={`${category.name} — ${event.title}`}
+          title={`${category.name}, ${event.title}`}
           text={`Vote in ${category.name} at ${event.title}! ${costLine(page)}.`}
           heading="Share this category"
           label="Share"

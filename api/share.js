@@ -3,10 +3,12 @@
 // WhatsApp, Facebook, X, Telegram and Google read a page's Open Graph tags from the raw HTML —
 // they don't run JavaScript — so the single-page app's own tags never reach them. vercel.json routes
 // /events/:slug, /events/:slug/vote/:category, /events/:slug/vote/:category/:contestant, /stays/:id, /services/:id,
-// /hosts/:id, /rent/:type and /in/:city here. This function loads the normal app shell (index.html), swaps in tags for that exact page (the contestant's
+// /hosts/:id, /rent/:type(/:city), /in/:city and /hire/:category here, and any address nothing else answers. This function loads the normal app shell (index.html), swaps in tags for that exact page (the contestant's
 // picture, "Vote for {name} as {category}", the price of a vote…) and returns it. Browsers then boot the
-// app as usual. If the API is slow or down the untouched shell is returned, so pages never break.
+// app as usual. If the API is slow or down the plain shell is returned, so pages never break. Something that no longer
+// exists, or never did, answers 404 (still with the app, which says so), so search engines drop it.
 
+import { hirePage, isSample, MAIN_LINKS, nameOf, rentLinks, slugOf, spacePage } from '../src/lib/seo/pages.js';
 import { eventShare, propertyShare, serviceShare } from '../src/lib/shareCopy.js';
 
 const API = (process.env.API_URL || process.env.VITE_API_URL || '').replace(/\/$/, '');
@@ -36,26 +38,48 @@ const previewImage = (site, url) =>
     ? `${site}/_vercel/image?url=${encodeURIComponent(url)}&w=1200&q=75`
     : url;
 
-const words = (slug) =>
-  String(slug)
-    .split('-')
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join(' ');
 const count = (n, one) => `${n} ${one}${n === 1 ? '' : 's'}`;
 
 /** Replace (or add) <meta {attr}="{key}" content="…">. */
 function setMeta(html, attr, key, value) {
   const tag = `<meta ${attr}="${key}" content="${esc(value)}" />`;
   const re = new RegExp(`<meta\\s+${attr}="${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`, 'i');
-  return re.test(html) ? html.replace(re, tag) : html.replace('</head>', `    ${tag}\n  </head>`);
+  return re.test(html) ? html.replace(re, () => tag) : html.replace('</head>', () => `    ${tag}\n  </head>`);
 }
 const dropMeta = (html, attr, key) =>
   html.replace(new RegExp(`\\s*<meta\\s+${attr}="${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}"[^>]*>`, 'i'), '');
 
+/**
+ * The page in plain HTML, below the loading mark, until the app takes over: its heading, a line about it, what is on it
+ * and the way to everything else. It says what the page itself says, so it is never different for a search engine.
+ */
+export function pageBody({ h1, text, items = [], links = [] }) {
+  const list = (rows) => `<ul>${rows.map((l) => `<li><a href="${esc(l.to)}">${esc(l.label)}</a></li>`).join('')}</ul>`;
+  const seen = new Set(items.map((i) => i.to));
+  return [
+    '<main class="first-html">',
+    `<h1>${esc(h1)}</h1>`,
+    text ? `<p>${esc(text)}</p>` : '',
+    items.length ? list(items) : '',
+    `<nav aria-label="Lotnis">${list([{ to: '/', label: 'Lotnis' }, ...links, ...MAIN_LINKS].filter((l) => !seen.has(l.to) && seen.add(l.to)))}</nav>`,
+    '</main>',
+  ].join('');
+}
+const withBody = (html, body) =>
+  html.replace(/<!--page-->[\s\S]*?<!--\/page-->/, () => `<!--page-->${body}<!--/page-->`);
+const setRobots = (html, value) => setMeta(html, 'name', 'robots', value);
+
+/** For pages that are nobody's search result: private ones, and ones that do not exist. */
+export function hidden(html) {
+  return setRobots(withBody(html, ''), 'noindex,follow').replace(/\s*<link\s+rel="canonical"[^>]*>/i, '');
+}
+
 export function applyPreview(html, p) {
-  let out = html.replace(/<title>[\s\S]*?<\/title>/i, `<title>${esc(p.title)}</title>`);
+  let out = html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${esc(p.title)}</title>`);
+  out = withBody(out, p.body ? pageBody(p.body) : '');
+  if (p.noindex) out = setRobots(out, 'noindex,follow');
   out = setMeta(out, 'name', 'description', p.description);
-  out = out.replace(/<link\s+rel="canonical"[^>]*>/i, `<link rel="canonical" href="${esc(p.url)}" />`);
+  out = out.replace(/<link\s+rel="canonical"[^>]*>/i, () => `<link rel="canonical" href="${esc(p.url)}" />`);
   out = setMeta(out, 'property', 'og:type', 'website');
   out = setMeta(out, 'property', 'og:title', p.title);
   out = setMeta(out, 'property', 'og:description', p.description);
@@ -80,10 +104,42 @@ async function get(path) {
     signal: AbortSignal.timeout(6000),
     headers: { accept: 'application/json' },
   });
-  if (!res.ok) return null;
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(`API ${res.status}`);
   const body = await res.json();
-  if (body?.success) return body.data;
-  return body?.id ? body : null; // /property/:id answers with the bare listing
+  return body?.success ? body.data : body; // some routes answer with the bare data
+}
+
+const SPACES = '/explore/search?page=1&limit=100';
+const spaceItem = (p) => ({ to: `/stays/${p.id}`, label: `${p.name}, ${p.city || 'Ghana'}` });
+
+/** /rent/:type, /in/:city and /rent/:type/:city, with the listings on them. */
+async function spacesPreview(type, city, fetchData) {
+  // A neighbourhood shows its city's listings, so it points at that city's page.
+  const { locations } = await fetchData('/catalog/options');
+  const slug = slugOf(city);
+  const known =
+    city &&
+    (locations.cities.find((c) => c.slug === slug) ||
+      locations.cities.find((c) => c.aliases.some((a) => slugOf(a) === slug)));
+  const name = city ? known?.name || nameOf(slug) : undefined;
+  const query = [type && `subType=${encodeURIComponent(type)}`, name && `city=${encodeURIComponent(name)}`]
+    .filter(Boolean)
+    .join('&');
+  const [found, all] = await Promise.all([fetchData(`${SPACES}&${query}`), fetchData(SPACES)]);
+  const page = spacePage({ type, city: name });
+  return {
+    title: `${clip(page.title, 90)} | Lotnis`,
+    description: clip(page.description, 160),
+    url: `${SITE}${page.path}`,
+    noindex: !found.total,
+    body: {
+      h1: page.h1,
+      text: page.intro,
+      items: found.data.slice(0, 24).map(spaceItem),
+      links: rentLinks(all.data).filter((l) => (type ? l.type === type : l.city === slugOf(name))),
+    },
+  };
 }
 
 /** "GH₵500 / month", or "From GH₵300 / month" when only rooms are priced. */
@@ -96,22 +152,29 @@ function stayPrice(p) {
   return `From ${money(r.currency || p.currency, r.price_per_period)} / ${per(r.pricing_period || p.pricing_period)}`;
 }
 
-/** Build the preview for a request, or null to serve the app shell unchanged. */
-export async function previewFor({ slug, cat, nominee, stay, service, host, type, city }, origin, fetchData = get) {
+/** Build the preview for a request, or null when there is no such page. Throws if the API cannot answer. */
+export async function previewFor(
+  { slug, cat, nominee, stay, service, host, type, city, category },
+  origin,
+  fetchData = get,
+) {
   const site = SITE;
-  if (city) {
+  if (type || city) return spacesPreview(type, city, fetchData);
+  if (category) {
+    const known = (await fetchData('/services/categories')).find((c) => c.slug === category);
+    if (!known) return null;
+    const found = await fetchData(`/services?category=${encodeURIComponent(category)}&sort=top&page=1&limit=24`);
+    const page = hirePage({ slug: category, name: known.name });
     return {
-      title: `Spaces to rent in ${clip(words(city), 60)} | Lotnis`,
-      description: `Rooms, homes, offices and venues in ${clip(words(city), 60)} from verified hosts, with the full price up front.`,
-      url: `${site}/in/${encodeURIComponent(city)}`,
-    };
-  }
-  if (type) {
-    const kind = clip(words(type), 40);
-    return {
-      title: `${kind}: spaces to rent in Ghana | Lotnis`,
-      description: 'Rent by the night, week, month or year from verified hosts, with the full price up front.',
-      url: `${site}/rent/${encodeURIComponent(type)}`,
+      title: `${page.title} | Lotnis`,
+      description: clip(page.description, 160),
+      url: `${site}${page.path}`,
+      noindex: !found.total,
+      body: {
+        h1: page.h1,
+        text: page.description,
+        items: found.data.map((v) => ({ to: `/services/${v.id}`, label: `${v.title}, ${v.city || 'Ghana'}` })),
+      },
     };
   }
   if (host) {
@@ -127,6 +190,7 @@ export async function previewFor({ slug, cat, nominee, stay, service, host, type
       description:
         [offers.join(', '), h.verified ? 'Verified host' : '', h.city].filter(Boolean).join('. ') || 'Host on Lotnis',
       url: `${site}/hosts/${encodeURIComponent(host)}`,
+      body: { h1: h.name, text: [offers.join(', '), h.city].filter(Boolean).join('. ') },
     };
   }
   if (service) {
@@ -140,6 +204,12 @@ export async function previewFor({ slug, cat, nominee, stay, service, host, type
       image: previewImage(origin, sv.photos?.[0]),
       imageAlt: sv.title,
       url,
+      noindex: isSample(sv.id),
+      body: {
+        h1: sv.title,
+        text: sv.description || sv.summary,
+        links: sv.category ? [{ to: `/hire/${sv.category.slug}`, label: hirePage(sv.category).title }] : [],
+      },
     };
   }
   if (stay) {
@@ -154,6 +224,12 @@ export async function previewFor({ slug, cat, nominee, stay, service, host, type
       image: previewImage(origin, images[0]?.public_url),
       imageAlt: `${p.name} in ${p.city || 'Ghana'}`,
       url,
+      noindex: isSample(p.id),
+      body: {
+        h1: p.name,
+        text: [stayPrice(p), p.description || p.tagline].filter(Boolean).join('. '),
+        links: rentLinks([p]),
+      },
     };
   }
   if (!slug) return null;
@@ -190,7 +266,8 @@ export async function previewFor({ slug, cat, nominee, stay, service, host, type
     description: clip(copy.description, 200),
     image: previewImage(origin, ev.cover_image_url),
     imageAlt: ev.title,
-    url: `${site}/events/${slug}`,
+    url: `${site}/events/${ev.slug || slug}`,
+    body: { h1: ev.title, text: [copy.description, ev.summary || ev.description].filter(Boolean).join(' ') },
   };
 }
 
@@ -207,14 +284,21 @@ export default async function handler(req, res) {
     res.status(502).send('Lotnis is temporarily unavailable. Please try again.');
     return;
   }
-  let html = shell;
-  try {
-    const preview = API ? await previewFor(q, origin) : null;
-    if (preview) html = applyPreview(shell, preview);
-  } catch {
-    /* keep the plain shell */
-  }
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=900');
-  res.status(200).send(html);
+  try {
+    const preview = 'missing' in q ? null : await previewFor(q, origin);
+    res.setHeader('Cache-Control', 'public, s-maxage=120, stale-while-revalidate=900');
+    res
+      .status(preview ? 200 : 404)
+      .send(
+        preview
+          ? applyPreview(shell, preview)
+          : hidden(shell).replace(/<title>[\s\S]*?<\/title>/i, '<title>Page not found | Lotnis</title>'),
+      );
+  } catch {
+    // The API is asleep or down: the app still opens and tries for itself. The shell's own address and text are the
+    // home page's, so they are left out rather than claimed for this page, and nothing is kept.
+    res.setHeader('Cache-Control', 'no-store');
+    res.status(200).send(withBody(shell, '').replace(/\s*<link\s+rel="canonical"[^>]*>/i, ''));
+  }
 }

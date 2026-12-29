@@ -6,6 +6,7 @@ import { PropertyCard } from '@/components/cards/ListingCard';
 import { ServiceCard } from '@/components/cards/ServiceCard';
 import { ListSearch } from '@/components/listing';
 import { Rail, RailSkeleton } from '@/components/rail/Rail';
+import { SECTIONS } from '@/lib/seo/pages.js';
 import { Seo } from '@/lib/seo/seo';
 import { searchAll, type SearchResults } from './searchAll';
 import './search.css';
@@ -63,8 +64,8 @@ export function SearchPage() {
   return (
     <div className="page list-page">
       <Seo
-        title={query ? `Search: ${query}` : 'Search everything'}
-        description="Spaces, events, experiences and local services across Ghana, in one search."
+        title={query ? `Search: ${query}` : SECTIONS['/search'].title}
+        description={SECTIONS['/search'].description}
         path="/search"
         noindex={Boolean(query)}
         follow

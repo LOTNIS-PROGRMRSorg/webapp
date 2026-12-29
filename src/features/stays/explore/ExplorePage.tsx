@@ -8,7 +8,8 @@ import { ResultsMap } from '@/components/maps/ResultsMap';
 import { useReveal } from '@/features/stays/bookingUi';
 import { resolveCity } from '@/lib/maps/places';
 import { breadcrumbLd, faqLd, itemListLd, Seo, webPageLd } from '@/lib/seo/seo';
-import { CITY_COPY, spaceBySlug } from '@/lib/seo/content';
+import { CITY_COPY, spaceBySlug } from '@/lib/seo/content.js';
+import { slugOf, spacePage } from '@/lib/seo/pages.js';
 import type { CatalogOptions, Property } from '@/types';
 import {
   apiQuery,
@@ -114,13 +115,13 @@ export function ExplorePage() {
   // ── Copy & SEO ────────────────────────────────────────────────────────────
   const space = spaceBySlug(filters.subType);
   const intent = intentOf(filters);
-  // Curated copy exists for the main cities; every other known place gets a sensible generic page.
+  // Curated copy exists for the main types and cities; anywhere else gets a sensible generic page.
+  const copy = spacePage({ type: filters.subType || undefined, city: filters.city || undefined });
   const city = filters.city
     ? (CITY_COPY.find((c) => c.name === filters.city) ?? {
-        slug: filters.city.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+        ...spacePage({ city: filters.city }),
+        slug: slugOf(filters.city),
         name: filters.city,
-        h1: `Places to rent in ${filters.city}`,
-        intro: `Rooms, homes, offices and other spaces to rent in ${filters.city}, from verified hosts with clear prices and fair refund rules.`,
         areas: [] as string[],
       })
     : undefined;
@@ -128,10 +129,10 @@ export function ExplorePage() {
   const place = city ? (filters.query ? `${filters.query}, ${city.name}` : city.name) : '';
   const where = place ? ` in ${place}` : '';
   const h1 =
-    space && city
-      ? `${cap(space.plural)} for rent in ${city.name}`
+    space && !filters.query
+      ? copy.h1
       : space
-        ? space.h1
+        ? `${cap(space.plural)} for rent${where || ' in Ghana'}`
         : intent === 'homes'
           ? `Homes to rent${where || ' in Ghana'}`
           : intent === 'stays'
@@ -154,27 +155,16 @@ export function ExplorePage() {
       : total === 1
         ? 'space'
         : 'spaces';
-  const lead =
-    space && !city
-      ? space.intro
-      : city && !space
-        ? city.intro
-        : space && city
-          ? `Browse ${space.plural} for rent in ${city.name}. Verified hosts, the full price up front and fair, clear refund rules.`
-          : 'Homes, rooms, offices, shops, warehouses and venues from verified hosts. Rent by the night, week, month or year.';
   // A neighbourhood alias (Santasi, Osu…) shows its parent city's listings, so it points search engines at that page.
   const parentCity = city && locations ? resolveCity(locations.cities, [city.name]) : undefined;
-  const baseCanonical = typeSlug
-    ? `/rent/${typeSlug}`
-    : citySlug
-      ? `/in/${parentCity?.slug ?? citySlug}`
-      : space && !city && !filters.pricingPeriod && !params.get('query')
-        ? `/rent/${space.slug}`
-        : city && !space
-          ? `/in/${city.slug}`
-          : '/explore';
+  const cityPath = parentCity?.slug ?? city?.slug;
+  const baseCanonical = space
+    ? `/rent/${space.slug}${cityPath ? `/${cityPath}` : ''}`
+    : cityPath
+      ? `/in/${cityPath}`
+      : '/explore';
   const thin = Boolean(
-    (!loading && total === 0) ||
+    (!loading && !error && total === 0) ||
     hasPoint ||
     filters.query ||
     filters.category ||
@@ -187,20 +177,19 @@ export function ExplorePage() {
     filters.parking ||
     filters.sort !== 'new' ||
     filters.page > 1 ||
-    (space && city) ||
     (filters.pricingPeriod && (space || city)),
   );
   const canonical =
     !thin && filters.pricingPeriod && !space && !city
       ? `/explore?pricingPeriod=${filters.pricingPeriod}`
       : baseCanonical;
-  const title = `${h1}${filters.pricingPeriod && !filters.query && intent !== 'stays' ? ` — ${unitWord[filters.pricingPeriod]}` : ''}`;
-  const description = `${total ? `${total} ${noun} to rent${city ? ` in ${city.name}` : ' in Ghana'}. ` : ''}${lead}`;
+  const title = `${h1 === copy.h1 ? copy.title : h1}${filters.pricingPeriod && !filters.query && intent !== 'stays' ? `, ${unitWord[filters.pricingPeriod]}` : ''}`;
+  const description = copy.description;
   const crumbs = [
     { name: 'Home', path: '/' },
     { name: 'Spaces', path: '/explore' },
     ...(space ? [{ name: cap(space.plural), path: `/rent/${space.slug}` }] : []),
-    ...(city ? [{ name: city.name, path: `/in/${city.slug}` }] : []),
+    ...(city ? [{ name: city.name, path: space ? `/rent/${space.slug}/${city.slug}` : `/in/${city.slug}` }] : []),
   ];
 
   // ── Active filters as removable chips (the place already shows in the search box) ────────────────────────────────────
@@ -546,7 +535,7 @@ export function ExplorePage() {
 
       <AboutSection space={space} city={city} />
 
-      <BrowseLinks />
+      <BrowseLinks type={space?.slug} city={cityPath} />
 
       {panelOpen && (
         <FilterSheet

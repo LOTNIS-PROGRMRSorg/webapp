@@ -20,6 +20,8 @@ export function LineLanding({ lineKey }: { lineKey: Exclude<LineKey, 'spaces'> }
         title={line.seo.title}
         description={line.seo.description}
         path={line.path}
+        noindex
+        follow
         jsonLd={[
           webPageLd(line.seo.title, line.seo.description, line.path),
           breadcrumbLd(crumbs),

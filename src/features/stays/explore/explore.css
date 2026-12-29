@@ -1024,7 +1024,7 @@
 }
 .ex-links {
   display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: var(--space-8);
   margin-top: var(--space-16);
 }
@@ -1039,9 +1039,6 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-.ex-links div:first-child ul {
-  columns: 2;
 }
 .ex-links a {
   display: inline-block;

@@ -5,10 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/generate-tokens.mjs --check && node scripts/generate-sitemap.mjs && tsc -b && vite build && node scripts/section-previews.mjs",
+    "build": "node scripts/generate-tokens.mjs --check && tsc -b && vite build && node scripts/section-previews.mjs",
     "lint": "eslint .",
     "preview": "vite preview",
-    "sitemap": "node scripts/generate-sitemap.mjs",
     "tokens": "node scripts/generate-tokens.mjs",
     "tokens:check": "node scripts/generate-tokens.mjs --check",
     "format": "prettier --write .",

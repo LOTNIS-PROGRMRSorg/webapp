@@ -6,6 +6,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import { api, getSession } from '@/lib/api';
 import { bookingMode, liveRooms, Photo, sortedImages, useReveal } from '@/features/stays/bookingUi';
 import { money, policyLine } from '@/lib/format';
+import { isSample } from '@/lib/seo/pages.js';
 import { breadcrumbLd, clip, placeLd, propertyLd, Seo } from '@/lib/seo/seo';
 import { createMap, drawCircle, loadMaps, mapsAuthFailed, mapsEnabled } from '@/lib/maps/maps';
 import { mapsLink } from '@/lib/maps/places';
@@ -255,9 +256,11 @@ export function StayPage() {
   return (
     <div className="page stay st-page">
       <Seo
-        title={`${name} — ${kind} for rent in ${property.city ?? 'Ghana'}`}
+        title={`${name}, ${kind.toLowerCase()} for rent in ${property.city ?? 'Ghana'}`}
         description={seoDesc}
         path={`/stays/${property.id}`}
+        noindex={isSample(property.id)}
+        follow
         image={images[0]?.public_url}
         imageAlt={`${name} in ${where}`}
         type="product"
@@ -499,7 +502,7 @@ export function PhotosPage() {
   return (
     <div className="page">
       <Seo
-        title={`${property.name} — all photos`}
+        title={`${property.name}: all photos`}
         description={`Photo gallery for ${property.name} in ${property.city ?? 'Ghana'}.`}
         path={`/stays/${id}`}
         image={flat[0]?.public_url}

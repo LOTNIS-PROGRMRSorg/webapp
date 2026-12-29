@@ -3,7 +3,7 @@ import { Field, FileField, StepProps } from './applicationShared';
 export function ContactStep({ form, set, text, profile, uploading, upload, has, goTo }: StepProps) {
   return (
     <>
-      <Field label="Phone number" hint="We verify this number — guests and Lotnis may call it.">
+      <Field label="Phone number" hint="We verify this number. Customers and Lotnis may call it.">
         <input required type="tel" placeholder="024 000 0000" {...text('phone')} />
       </Field>
       <Field label="Street address">

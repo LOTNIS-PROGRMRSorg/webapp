@@ -20,7 +20,7 @@ import {
   Wifi,
   Zap,
 } from 'lucide-react';
-import { cityBySlug } from '@/lib/seo/content';
+import { cityBySlug } from '@/lib/seo/content.js';
 
 export const PAGE_SIZE = 12;
 export const TYPE_ICONS: Record<string, typeof Home> = {

@@ -1,6 +1,7 @@
 import '@/features/home/home.css';
 import { useReveal } from '@/features/stays/bookingUi';
-import { DEFAULT_DESCRIPTION, organizationLd, Seo, websiteLd } from '@/lib/seo/seo';
+import { SECTIONS } from '@/lib/seo/pages.js';
+import { Seo } from '@/lib/seo/seo';
 import { EventsFeature } from './EventsFeature';
 import { ExperienceRail } from './ExperienceRail';
 import { FoodSoon } from './FoodSoon';
@@ -26,12 +27,7 @@ export function HomePage() {
   useReveal(loading || eventsLoading);
   return (
     <div className="home">
-      <Seo
-        title="Spaces, events, experiences and services in Ghana"
-        description={DEFAULT_DESCRIPTION}
-        path="/"
-        jsonLd={[organizationLd(), websiteLd()]}
-      />
+      <Seo {...SECTIONS['/']} path="/" />
       <Hero />
       <Lines />
       {(loading || stays.length > 0) && (

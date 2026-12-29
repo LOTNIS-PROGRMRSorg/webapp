@@ -30,7 +30,7 @@ export function NomineePage() {
   return (
     <div className="page vt-page">
       <Seo
-        title={`Vote for ${nominee.name} as ${category.name} — ${event.title}`}
+        title={`Vote for ${nominee.name} as ${category.name}, ${event.title}`}
         description={`Vote for ${nominee.name} as ${category.name} at ${event.title}. A vote costs ${price}.`}
         path={nomineePath(event.slug, category.id, nominee.id)}
         image={nominee.photo_url || event.cover_image_url}

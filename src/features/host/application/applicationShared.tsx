@@ -58,7 +58,7 @@ export const DRAFT_KEY = 'lotnis_host_application_draft';
 export const MOMO_PROVIDERS = ['MTN MoMo', 'Telecel Cash', 'AirtelTigo Money'];
 
 export const STEP_META: Record<StepKey, { title: string; blurb: string }> = {
-  account: { title: 'Account', blurb: 'How you will host' },
+  account: { title: 'Account', blurb: 'Who is offering on Lotnis' },
   contact: { title: 'Contact & address', blurb: 'Where we can reach you' },
   identity: { title: 'Identity', blurb: 'Confirm who you are' },
   business: { title: 'Business', blurb: 'Your registered business' },

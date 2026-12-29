@@ -20,6 +20,13 @@ const places: Item[] = [
   { to: '/in/takoradi', label: 'Takoradi' },
   { to: '/in/aburi', label: 'Aburi' },
 ];
+const rent: Item[] = [
+  { to: '/rent/apartment', label: 'Apartments' },
+  { to: '/rent/house', label: 'Houses' },
+  { to: '/rent/room', label: 'Rooms' },
+  { to: '/rent/office', label: 'Offices' },
+  { to: '/rent/venue', label: 'Venues' },
+];
 const lotnis: Item[] = [
   { to: '/how-it-works', label: 'How it works' },
   { to: '/host/start', label: 'Become a host', auth: true },
@@ -63,6 +70,7 @@ export function SiteFooter({ session }: { session: AuthUser | null }) {
             <p className="footer-line">Places, people and moments across Ghana.</p>
           </div>
           <Column title="Discover" items={discover} />
+          <Column title="Rent" items={rent} />
           <Column title="Places" items={places} />
           <Column title="Lotnis" items={[...lotnis, ...account]} />
         </div>

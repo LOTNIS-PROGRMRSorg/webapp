@@ -171,7 +171,7 @@ export const LINES: Line[] = [
     providerCta: "Tell us you're interested",
     providerMail: 'Sell my food on Lotnis',
     seo: {
-      title: 'Food delivery and catering in Ghana — coming soon',
+      title: 'Food delivery and catering in Ghana, coming soon',
       description:
         'Order local dishes, home-cooked meals, cakes and catering from cooks and kitchens near you. Coming soon to Lotnis.',
     },
@@ -230,7 +230,7 @@ export const LINES: Line[] = [
     browseCta: 'Find a pro',
     providerMail: 'Offer my service on Lotnis',
     seo: {
-      title: 'Book trusted service providers in Ghana — coming soon',
+      title: 'Book trusted service providers in Ghana, coming soon',
       description:
         'Find and book plumbers, electricians, tour guides, photographers, drivers, tutors and more. Any service, from anyone who can provide it. Coming soon to Lotnis.',
     },

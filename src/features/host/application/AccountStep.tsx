@@ -7,7 +7,7 @@ export function AccountStep({ form, set, text, profile, uploading, upload, has, 
       <div className="app-choice-row" role="radiogroup" aria-label="Account type">
         {(
           [
-            ['individual', 'Individual', 'I rent out my own space', User],
+            ['individual', 'Individual', 'I work for myself', User],
             ['business', 'Business', 'A registered company or agency', Briefcase],
           ] as const
         ).map(([value, title, sub, Icon]) => (
@@ -25,8 +25,8 @@ export function AccountStep({ form, set, text, profile, uploading, upload, has, 
           </button>
         ))}
       </div>
-      <Field label="Display name" hint="Shown to guests on your listings.">
-        <input required placeholder="e.g. Ama's Homes" {...text('displayName')} />
+      <Field label="Display name" hint="Shown on your spaces, events and services.">
+        <input required placeholder="e.g. Ama Mensah" {...text('displayName')} />
       </Field>
     </>
   );

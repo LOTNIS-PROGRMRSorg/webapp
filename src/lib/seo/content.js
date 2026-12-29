@@ -1,18 +1,7 @@
 // Unique, useful copy for the "rent a {type}" and "stays in {city}" landing pages.
-// Each page needs its own text (not just a filtered grid) to be worth indexing.
+// Plain JS so the page and the functions in api/ use the same words. Each page needs its own text (not just a filtered grid) to be worth indexing.
 
-export type SpaceCopy = {
-  slug: string;
-  label: string;
-  plural: string;
-  h1: string;
-  intro: string;
-  why: string[];
-  faqs: Array<{ question: string; answer: string }>;
-};
-export type CityCopy = { slug: string; name: string; h1: string; intro: string; areas: string[] };
-
-export const SPACE_COPY: SpaceCopy[] = [
+export const SPACE_COPY = [
   {
     slug: 'apartment',
     label: 'Apartment',
@@ -69,7 +58,7 @@ export const SPACE_COPY: SpaceCopy[] = [
     plural: 'villas',
     h1: 'Villas for rent in Ghana',
     intro:
-      'Villas for family holidays, events and long lets — with the details that matter listed up front: bedrooms, bathrooms, guest capacity, power backup and more.',
+      'Villas for family holidays, events and long lets, with the details that matter listed up front: bedrooms, bathrooms, guest capacity, power backup and more.',
     why: [
       'Whole-villa or individual suites',
       'Photo galleries for every space',
@@ -137,7 +126,7 @@ export const SPACE_COPY: SpaceCopy[] = [
     plural: 'offices',
     h1: 'Offices for rent in Ghana',
     intro:
-      'Office space on flexible terms — a desk-sized room or a whole floor, by the month or year. Capacity, furnishing, 24-hour access and power backup are listed on every office.',
+      'Office space on flexible terms: a desk-sized room or a whole floor, by the month or year. Capacity, furnishing, 24-hour access and power backup are listed on every office.',
     why: [
       'Monthly and yearly terms in whole calendar units',
       'Capacity, access hours and power backup shown up front',
@@ -152,7 +141,7 @@ export const SPACE_COPY: SpaceCopy[] = [
       {
         question: 'What notice do I give if I leave an office early?',
         answer:
-          "Lotnis asks for 7 nights' notice. If you give less, the shortfall is charged — never past your booking end — and any time the host re-lets is credited back to you.",
+          "Lotnis asks for 7 nights' notice. If you give less, the shortfall is charged, never past your booking end, and any time the host re-lets is credited back to you.",
       },
     ],
   },
@@ -182,7 +171,7 @@ export const SPACE_COPY: SpaceCopy[] = [
     plural: 'garages',
     h1: 'Garages and parking for rent in Ghana',
     intro:
-      'Secure garages and covered parking for a car, a workshop or storage — by the week, month or year, with access hours and ceiling height listed.',
+      'Secure garages and covered parking for a car, a workshop or storage, by the week, month or year, with access hours and ceiling height listed.',
     why: [
       'Ceiling height and access hours shown',
       'Weekly, monthly and yearly options',
@@ -231,7 +220,7 @@ export const SPACE_COPY: SpaceCopy[] = [
   },
 ];
 
-export const CITY_COPY: CityCopy[] = [
+export const CITY_COPY = [
   {
     slug: 'accra',
     name: 'Accra',
@@ -273,10 +262,10 @@ export const CITY_COPY: CityCopy[] = [
     slug: 'tema',
     name: 'Tema',
     h1: 'Places to rent in Tema',
-    intro: 'Warehouses, garages, offices and homes in Tema — close to the port and the Accra–Tema motorway.',
+    intro: 'Warehouses, garages, offices and homes in Tema, close to the port and the motorway to Accra.',
     areas: ['Community 1', 'Community 18', 'Tema Industrial Area'],
   },
 ];
 
-export const spaceBySlug = (slug?: string) => SPACE_COPY.find((s) => s.slug === slug);
-export const cityBySlug = (slug?: string) => CITY_COPY.find((c) => c.slug === slug);
+export const spaceBySlug = (slug) => SPACE_COPY.find((s) => s.slug === slug);
+export const cityBySlug = (slug) => CITY_COPY.find((c) => c.slug === slug);

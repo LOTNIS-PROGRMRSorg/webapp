@@ -4,6 +4,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { MarkerMap, markerKey, pinLabel } from '@/components/maps/MarkerMap';
 import { CategoryIcon } from '@/components/maps/CategoryIcon';
 import { PillTabs, PillToggles } from '@/components/tabs';
+import { SECTIONS } from '@/lib/seo/pages.js';
 import { Seo } from '@/lib/seo/seo';
 import { mapApi, marketApi, type MapArea, type MapMarker, type ServiceCategory } from '@/lib/api/market';
 import { mapsEnabled } from '@/lib/maps/maps';
@@ -118,7 +119,8 @@ export default function MapExplorePage() {
 
   return (
     <div className="mx">
-      <Seo title="Explore the map" description="Stays, events and services near you on one map." path="/map" />
+      <Seo {...SECTIONS['/map']} path="/map" />
+      <h1 className="sr-only">{SECTIONS['/map'].h1}</h1>
       <header className="mx-top">
         <form className="mx-search" role="search" onSubmit={onSearch}>
           <Search size={18} />

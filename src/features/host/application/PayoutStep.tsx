@@ -54,7 +54,9 @@ export function PayoutStep({ form, set, text, profile, uploading, upload, has, g
           </Field>
         </div>
       )}
-      <p className="muted-inline">Payouts are released after your guest checks in, minus Lotnis's commission.</p>
+      <p className="muted-inline">
+        You are paid after a guest checks in, an event ends or a job is done, minus Lotnis's commission.
+      </p>
     </>
   );
 }

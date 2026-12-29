@@ -41,6 +41,10 @@
       "destination": "/api/share?host=:id"
     },
     {
+      "source": "/rent/:type/:city",
+      "destination": "/api/share?type=:type&city=:city"
+    },
+    {
       "source": "/rent/:type",
       "destination": "/api/share?type=:type"
     },
@@ -49,12 +53,24 @@
       "destination": "/api/share?city=:city"
     },
     {
-      "source": "/:section(search|explore|events|experiences|services|map|food|how-it-works)",
+      "source": "/hire/:category",
+      "destination": "/api/share?category=:category"
+    },
+    {
+      "source": "/:section(search|explore|events|experiences|services|map|food|how-it-works|terms|privacy|refund-policy|ticket-terms|host-agreement|service-terms)",
       "destination": "/_previews/:section.html"
     },
     {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/:app(orders|tickets|my-tickets|scan|auth|recent|favorites|trips|notifications|moveouts|transactions|reserve|reservation|pay|booked|host|jobs)/:rest*",
+      "destination": "/_previews/app.html"
+    },
+    {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "destination": "/api/share?missing=1"
     }
   ],
   "headers": [
@@ -89,5 +105,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/sitemap.js": {
+      "maxDuration": 60
+    }
+  }
 }

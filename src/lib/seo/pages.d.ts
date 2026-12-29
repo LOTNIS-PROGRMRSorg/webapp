@@ -1,0 +1,10 @@
+export type PageCopy = { title: string; h1: string; description: string; noindex?: boolean };
+export type RentLink = { to: string; label: string; type: string; city: string; count: number };
+export const SECTIONS: Record<string, PageCopy>;
+export const MAIN_LINKS: Array<{ to: string; label: string }>;
+export function slugOf(name?: string | null): string;
+export function nameOf(slug?: string | null): string;
+export function isSample(id: string): boolean;
+export function spacePage(p: { type?: string; city?: string }): PageCopy & { intro: string; path: string };
+export function hirePage(p: { slug: string; name?: string }): PageCopy & { path: string };
+export function rentLinks(listings: Array<{ sub_type?: string | null; city?: string | null }>): RentLink[];

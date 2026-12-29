@@ -1,3 +1,4 @@
+import { OfferList } from '../OfferList';
 import { FormEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AlertTriangle, ArrowLeft, ArrowRight, Check } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -277,9 +278,10 @@ export function HostApplicationPage() {
         {access?.state === 'action_required' ? 'Fix and resubmit.' : 'Become a Lotnis host.'}
       </h1>
       <p className="lead">
-        We verify every host so guests can book with confidence. It takes about five minutes — your progress is saved as
-        you go.
+        Whether you rent out a space, run events or offer a service, we verify you once and you can do all three. It
+        takes about five minutes, and your progress is saved as you go.
       </p>
+      {access?.state === 'not_applied' && <OfferList />}
 
       <div className="app-layout">
         <ol className="app-steps" aria-label="Application steps">
