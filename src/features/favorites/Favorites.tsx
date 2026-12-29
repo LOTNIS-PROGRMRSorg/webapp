@@ -34,7 +34,11 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
     }
     favoritesApi
       .ids()
-      .then((r) => setSaved([...r.event.map((id) => key('event', id)), ...r.property.map((id) => key('property', id))]))
+      .then((r) =>
+        setSaved(
+          (['event', 'property', 'service'] as const).flatMap((type) => (r[type] ?? []).map((id) => key(type, id))),
+        ),
+      )
       .catch(() => {})
       .finally(() => setLoaded(true));
   }, [signedIn]);
@@ -67,7 +71,7 @@ export function FavoritesProvider({ children }: { children: ReactNode }) {
 
 export const useFavorites = () => useContext(FavoritesContext);
 
-/** Heart that saves/unsaves an event or space. Safe to place on top of a card link. */
+/** Heart that saves/unsaves an event, space or service. Safe to place on top of a card link. */
 export function FavoriteButton({ type, id, label }: { type: FavoriteType; id: string; label: string }) {
   const { has, toggle } = useFavorites();
   const on = has(type, id);

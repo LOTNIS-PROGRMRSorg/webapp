@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.lotnis.lotnis",
+      "sha256_cert_fingerprints": [
+        "E9:04:C8:D7:59:91:06:37:76:87:38:9D:6D:B2:97:87:C4:88:52:BD:24:C6:A5:94:B1:2D:FB:5C:39:67:A2:09"
+      ]
+    }
+  }
+]

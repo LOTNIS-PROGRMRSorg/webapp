@@ -1,0 +1,24 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["53C6A5RA8W.com.lotnis.lotnis"],
+        "components": [
+          { "/": "/events/*", "?": { "tab": "vote" }, "exclude": true, "comment": "Voting stays on the website" },
+          { "/": "/events/*/*", "exclude": true, "comment": "Voting stays on the website" },
+          { "/": "/" },
+          { "/": "/explore" },
+          { "/": "/map" },
+          { "/": "/favorites" },
+          { "/": "/experiences" },
+          { "/": "/events" },
+          { "/": "/events/?*" },
+          { "/": "/services" },
+          { "/": "/services/?*" },
+          { "/": "/stays/?*" },
+          { "/": "/scan/?*" }
+        ]
+      }
+    ]
+  }
+}

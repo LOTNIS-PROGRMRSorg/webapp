@@ -267,13 +267,13 @@ export const marketApi = {
       longitude?: number | null;
       notes?: string;
     },
-  ) => post<Job>(`/services/${serviceId}/requests`, body),
+  ) => post<Job>(`/services/${serviceId}/requests`, { check: true, ...body }),
 
   jobs: (as: 'customer' | 'host', status?: string) =>
     request<JobRow[]>(`/services/requests/mine?${qs({ as, status })}`),
   job: (id: string) => request<Job>(`/services/requests/${id}`),
   respond: (id: string, action: 'accept' | 'counter' | 'decline', body: { amount?: number; message?: string } = {}) =>
-    post<Job>(`/services/requests/${id}/respond`, { action, ...body }),
+    post<Job>(`/services/requests/${id}/respond`, { action, check: true, ...body }),
   startPay: (id: string) =>
     post<{
       reference: string;
@@ -289,7 +289,9 @@ export const marketApi = {
   confirm: (id: string, satisfied: boolean, reason?: string) =>
     post<Job>(`/services/requests/${id}/confirm`, { satisfied, reason }),
   messages: (id: string) => request<ChatMessage[]>(`/services/requests/${id}/messages`),
-  send: (id: string, body: string) => post<ChatMessage>(`/services/requests/${id}/messages`, { body }),
+  /** With `check`, a message holding contact details is refused so the person can be warned; without it they are hidden. */
+  send: (id: string, body: string, check: boolean) =>
+    post<ChatMessage>(`/services/requests/${id}/messages`, { body, check }),
   review: (id: string, rating: number, comment?: string) =>
     post<{ id: string }>(`/services/requests/${id}/review`, { rating, comment }),
 

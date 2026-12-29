@@ -120,6 +120,19 @@
   border-radius: var(--r-lg);
   background: var(--c-surface);
 }
+.job-chat-safety {
+  display: flex;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.45;
+  color: var(--c-muted);
+}
+.job-chat-safety svg {
+  flex: none;
+  margin-top: 1px;
+  color: var(--c-ink);
+}
 .job-chat-list {
   display: grid;
   align-content: start;

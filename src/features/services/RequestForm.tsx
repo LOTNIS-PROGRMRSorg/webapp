@@ -163,7 +163,7 @@ export function RequestForm({ s }: { s: ServiceDetail }) {
             maxLength={1000}
             placeholder="What do you need done?"
           />
-          <small>Phone numbers and links are hidden. You can chat here once you’ve sent this.</small>
+          <small>Leave out phone numbers, emails and social accounts. You can chat here once you’ve sent this.</small>
         </label>
 
         {s.allow_negotiation && (

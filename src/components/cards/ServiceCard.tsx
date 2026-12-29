@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { CategoryIcon } from '@/components/maps/CategoryIcon';
 import type { ServiceCard as ServiceCardData } from '@/lib/api/market';
 import { UNIT_NOUN } from '@/lib/api/market';
+import { FavoriteButton } from '@/features/favorites/Favorites';
 import { formatPrice } from '@/lib/format';
 import './cards.css';
 
@@ -19,6 +20,9 @@ export function ServiceCard({ s, onHover }: { s: ServiceCardData; onHover?: (id:
             <CategoryIcon icon={s.category?.icon} size={34} />
           </span>
         )}
+      </div>
+      <div className="card-save">
+        <FavoriteButton type="service" id={s.id} label={s.title} />
       </div>
       <div className="card-body">
         <h3>

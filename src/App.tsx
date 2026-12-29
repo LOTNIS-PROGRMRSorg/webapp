@@ -64,6 +64,7 @@ import { AppShell } from '@/layouts/AppShell';
 import { HostEntry } from '@/features/host/HostEntry';
 import { AuthRedirect } from '@/features/auth/AuthRedirect';
 import { AuthModalProvider } from '@/features/auth/AuthModal';
+import { OpenInApp } from '@/features/app/OpenInApp';
 import { FavoritesProvider } from '@/features/favorites/Favorites';
 import { AuthCallbackPage } from '@/features/auth/AuthCallbackPage';
 import { TripsPage } from '@/features/account/TripsPage';
@@ -276,6 +277,7 @@ export default function App() {
               </Suspense>
             </ErrorBoundary>
           </AppShell>
+          <OpenInApp />
         </FavoritesProvider>
       </AuthModalProvider>
     </MotionProvider>

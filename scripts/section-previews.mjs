@@ -1,5 +1,5 @@
 // Runs after `vite build`. Chat apps read a page's tags without running JavaScript, so each main section gets its
-// own copy of index.html with its own title and description (the picture stays the Lotnis logo card).
+// own copy of index.html with its own title and description (the picture stays the Lotnis one from index.html).
 // vercel.json sends /events, /services… to these files; single events, spaces and services go to api/share.js.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';

@@ -397,8 +397,7 @@ export default function JobPage() {
             </section>
           )}
           <p className="job-trust">
-            Keep messages and payment inside Lotnis so you stay protected. Never pay or share contact details outside
-            it.
+            Pay only through Lotnis. Money sent any other way cannot be protected or refunded.
           </p>
         </div>
         <ChatPanel jobId={job.id} enabled={job.can.message} />

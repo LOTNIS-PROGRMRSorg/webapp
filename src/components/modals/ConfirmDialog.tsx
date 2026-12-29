@@ -6,6 +6,7 @@ export function ConfirmDialog({
   title,
   body,
   confirmLabel = 'Confirm',
+  cancelLabel = 'Cancel',
   danger,
   onConfirm,
   onClose,
@@ -13,6 +14,7 @@ export function ConfirmDialog({
   title: string;
   body: ReactNode;
   confirmLabel?: string;
+  cancelLabel?: string;
   danger?: boolean;
   onConfirm: () => Promise<unknown> | unknown;
   onClose: () => void;
@@ -38,7 +40,7 @@ export function ConfirmDialog({
         </div>
       )}
       <div className="form-actions">
-        <ModalCloseButton onClose={onClose} />
+        <ModalCloseButton onClose={onClose}>{cancelLabel}</ModalCloseButton>
         <button
           type="button"
           className={`button ${danger ? 'button-danger' : 'button-primary'}`}

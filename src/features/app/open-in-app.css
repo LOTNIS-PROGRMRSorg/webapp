@@ -1,0 +1,19 @@
+.app-sheet {
+  gap: var(--space-3);
+}
+.app-sheet-top {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-bottom: var(--space-2);
+}
+.app-sheet-top img {
+  flex: none;
+  border-radius: 14px;
+  box-shadow: 0 0 0 1px var(--c-line-soft);
+}
+.app-sheet-top p {
+  margin: 0;
+  color: var(--c-ink-muted);
+  line-height: 1.45;
+}

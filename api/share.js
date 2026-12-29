@@ -10,7 +10,7 @@
 import { eventShare, propertyShare, serviceShare } from '../src/lib/shareCopy.js';
 
 const API = (process.env.API_URL || process.env.VITE_API_URL || '').replace(/\/$/, '');
-const SITE = (process.env.SITE_URL || process.env.VITE_SITE_URL || '').replace(/\/$/, '');
+const SITE = 'https://lotnis.com';
 
 const esc = (s) =>
   String(s ?? '')
@@ -66,6 +66,7 @@ export function applyPreview(html, p) {
     // The default image's size no longer applies to this picture.
     out = dropMeta(out, 'property', 'og:image:width');
     out = dropMeta(out, 'property', 'og:image:height');
+    out = dropMeta(out, 'property', 'og:image:type');
     out = setMeta(out, 'name', 'twitter:image', p.image);
   }
   out = setMeta(out, 'name', 'twitter:card', 'summary_large_image');
@@ -97,7 +98,7 @@ function stayPrice(p) {
 
 /** Build the preview for a request, or null to serve the app shell unchanged. */
 export async function previewFor({ slug, cat, nominee, stay, service, host, type, city }, origin, fetchData = get) {
-  const site = SITE || origin;
+  const site = SITE;
   if (city) {
     return {
       title: `Spaces to rent in ${clip(words(city), 60)} | Lotnis`,
@@ -136,7 +137,7 @@ export async function previewFor({ slug, cat, nominee, stay, service, host, type
     return {
       title: copy.title,
       description: clip(copy.description, 200),
-      image: previewImage(site, sv.photos?.[0]),
+      image: previewImage(origin, sv.photos?.[0]),
       imageAlt: sv.title,
       url,
     };
@@ -150,7 +151,7 @@ export async function previewFor({ slug, cat, nominee, stay, service, host, type
     return {
       title: copy.title,
       description: clip(copy.description, 200),
-      image: previewImage(site, images[0]?.public_url),
+      image: previewImage(origin, images[0]?.public_url),
       imageAlt: `${p.name} in ${p.city || 'Ghana'}`,
       url,
     };
@@ -168,7 +169,7 @@ export async function previewFor({ slug, cat, nominee, stay, service, host, type
       return {
         title: `Vote for ${n.name} as ${category.name}, ${event.title}`,
         description: `Vote for ${n.name} as ${category.name} at ${event.title}. A vote costs ${price}.`,
-        image: previewImage(site, n.photo_url || event.cover_image_url),
+        image: previewImage(origin, n.photo_url || event.cover_image_url),
         imageAlt: `${n.name}, ${category.name}`,
         url: `${site}/events/${slug}/vote/${cat}/${nominee}`,
       };
@@ -176,7 +177,7 @@ export async function previewFor({ slug, cat, nominee, stay, service, host, type
     return {
       title: `Vote for ${category.name}, ${event.title}`,
       description: `Vote for your favourite in ${category.name} at ${event.title}. A vote costs ${price}. ${category.nominee_count} contestant${category.nominee_count === 1 ? '' : 's'}.`,
-      image: previewImage(site, event.cover_image_url),
+      image: previewImage(origin, event.cover_image_url),
       imageAlt: event.title,
       url: `${site}/events/${slug}/vote/${cat}`,
     };
@@ -187,7 +188,7 @@ export async function previewFor({ slug, cat, nominee, stay, service, host, type
   return {
     title: copy.title,
     description: clip(copy.description, 200),
-    image: previewImage(site, ev.cover_image_url),
+    image: previewImage(origin, ev.cover_image_url),
     imageAlt: ev.title,
     url: `${site}/events/${slug}`,
   };
